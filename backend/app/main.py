@@ -38,7 +38,8 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # its INFO lines carry ful
 log = logging.getLogger("bag-autopsy")
 
 DEMO_FIXTURE = Path(__file__).with_name("demo_fixture.json")
-BASE58 = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
+# fullmatch, not match + "$": "$" also matches before a trailing newline.
+BASE58 = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MIN", "30"))
 REPORT_TTL = 60
 TIMEOUT = httpx.Timeout(10, connect=5)  # per attempt; net.request retries up to 3 times
@@ -95,7 +96,7 @@ async def version():
 
 
 async def _positions(wallet: str, network: str) -> dict:
-    if not BASE58.match(wallet):
+    if not BASE58.fullmatch(wallet):
         raise HTTPException(400, "Not a valid Solana wallet address")
     key = f"report:{wallet}:{network}"
     if (hit := coingecko.cached(key)) is not None:
@@ -109,7 +110,9 @@ async def _positions(wallet: str, network: str) -> dict:
         except Exception as e:  # never a bare 500 with a stack trace; log it and fail closed
             log.error("positions crashed", extra={"wallet": wallet, "error": net.redact(repr(e))})
             raise HTTPException(502, "Report failed, try again shortly")
-    coingecko.store(key, report, REPORT_TTL)
+    # A report missing data because an upstream call failed is not cached, so the next tap retries it.
+    if not report.pop("_partial", False):
+        coingecko.store(key, report, REPORT_TTL)
     return report
 
 
@@ -134,7 +137,7 @@ async def demo():
 @app.get("/token/{mint}")
 async def token(mint: str):
     """CoinGecko facts behind a verdict, for the app's detail view. Every field names its endpoint."""
-    if not BASE58.match(mint):
+    if not BASE58.fullmatch(mint):
         raise HTTPException(400, "Not a valid Solana token address")
     if not coingecko.plan():
         raise HTTPException(503, "CoinGecko key not set")

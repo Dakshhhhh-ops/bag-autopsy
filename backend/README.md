@@ -32,7 +32,7 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 
 - `GET /health` returns `{"ok": true, "coingecko_key": bool, "coingecko_plan": "pro"|"demo"|null}`.
 - `GET /version` returns `{"app": "bag-autopsy-api", "git_sha": "<RENDER_GIT_COMMIT or null>"}`.
-- `GET /positions/{wallet}?network=mainnet|devnet` returns the full report, cached for 60 s per wallet and network. It lists the top 25 positions by value. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
+- `GET /positions/{wallet}?network=mainnet|devnet` returns the full report, cached for 60 s per wallet and network. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists the top 25 positions by value. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
 - `GET /demo` returns the report for `DEMO_WALLET`. If that is unset or nothing could be priced, it serves `app/demo_fixture.json`.
 - `GET /token/{mint}` returns the CoinGecko facts behind a verdict for the detail view: `price_usd`, `reserve_usd`, `gt_score`, `gt_score_details`, `gt_verified`, `mint_authority`, `freeze_authority`, `is_honeypot`, `holders_count`, plus `field_sources` (the CoinGecko endpoint and field each value came from), `sources` links and `attribution`. 400 for a bad address, 404 if CoinGecko has not indexed it, 502 if CoinGecko is down, 503 with no key.
 
