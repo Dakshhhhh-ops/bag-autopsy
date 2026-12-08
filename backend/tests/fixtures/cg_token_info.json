@@ -1,0 +1,22 @@
+{
+ "data": {
+  "id": "solana_x",
+  "type": "token",
+  "attributes": {
+   "address": "x",
+   "name": "x",
+   "symbol": "x",
+   "gt_score": 42.5,
+   "gt_score_details": {
+    "pool": 40,
+    "transaction": 30,
+    "creation": 50,
+    "info": 60,
+    "holders": 20
+   },
+   "mint_authority": "no",
+   "freeze_authority": "no",
+   "is_honeypot": "no"
+  }
+ }
+}

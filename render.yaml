@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bag-autopsy-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: CG_API_KEY
+        sync: false
+      - key: CG_PLAN
+        value: pro
+      - key: RPC_URL
+        value: https://api.mainnet-beta.solana.com
+      - key: DEVNET_RPC_URL
+        value: https://api.devnet.solana.com
+      - key: DEMO_WALLET
+        sync: false

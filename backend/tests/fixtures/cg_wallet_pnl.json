@@ -1,0 +1,56 @@
+{
+ "data": {
+  "id": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+  "type": "wallet_pnl",
+  "attributes": {
+   "wallet_address": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+   "total_realized_pnl_usd": "0",
+   "total_unrealized_pnl_usd": "0",
+   "total_tokens": 2,
+   "networks": [
+    {
+     "network": "solana",
+     "realized_pnl_usd": "0",
+     "unrealized_pnl_usd": "0",
+     "tokens": 2
+    }
+   ],
+   "token_stats": [
+    {
+     "network": "solana",
+     "address": "B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN",
+     "name": "RUG",
+     "symbol": "RUG",
+     "decimals": 6,
+     "realized_pnl_usd": "0",
+     "unrealized_pnl_usd": null,
+     "average_buy_price_usd": "0.0005",
+     "average_sell_price_usd": null,
+     "total_buy_count": 2,
+     "total_sell_count": 0,
+     "total_buy_token_amount": "1",
+     "total_sell_token_amount": "0",
+     "total_buy_usd": "1",
+     "total_sell_usd": "0"
+    },
+    {
+     "network": "solana",
+     "address": "mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump",
+     "name": "MOON",
+     "symbol": "MOON",
+     "decimals": 6,
+     "realized_pnl_usd": "0",
+     "unrealized_pnl_usd": null,
+     "average_buy_price_usd": "0.000001",
+     "average_sell_price_usd": null,
+     "total_buy_count": 2,
+     "total_sell_count": 0,
+     "total_buy_token_amount": "1",
+     "total_sell_token_amount": "0",
+     "total_buy_usd": "1",
+     "total_sell_usd": "0"
+    }
+   ]
+  }
+ }
+}
