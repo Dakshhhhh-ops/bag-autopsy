@@ -1,6 +1,11 @@
+import logging
 import os
 
 import httpx
+
+from . import net
+
+log = logging.getLogger("bag-autopsy.rpc")
 
 TOKEN_PROGRAMS = {
     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": "spl-token",
@@ -14,29 +19,67 @@ def rpc_url(network: str) -> str:
     return os.getenv("RPC_URL", "https://api.mainnet-beta.solana.com")
 
 
-async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -> list[dict]:
-    """All SPL and Token-2022 accounts owned by wallet, flattened."""
-    out = []
+async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -> tuple[list[dict], list[str]]:
+    """(All SPL and Token-2022 accounts owned by wallet, flattened; warnings for anything skipped).
+
+    One failed program call or unparseable account keeps the rest; only every call failing raises."""
+    out, failed, warnings = [], [], []
     for program_id, label in TOKEN_PROGRAMS.items():
-        r = await client.post(rpc_url(network), json={
-            "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
-            "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
-        })
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            raise RuntimeError(f"RPC error: {body['error']}")
-        for acc in body["result"]["value"]:
-            info = acc["account"]["data"]["parsed"]["info"]
-            amt = info["tokenAmount"]
-            out.append({
-                "mint": info["mint"],
-                "token_program": label,
-                "token_account": acc["pubkey"],
-                "raw_amount": amt["amount"],
-                "decimals": amt["decimals"],
-                "amount": int(amt["amount"]) / 10 ** amt["decimals"],
-                "frozen": info.get("state") == "frozen",
-                "lamports": acc["account"]["lamports"],
+        try:
+            r = await net.request(client, "POST", rpc_url(network), json={
+                "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
+                "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
             })
-    return out
+            r.raise_for_status()
+            body = r.json()
+            if "error" in body:
+                raise RuntimeError(f"RPC error: {body['error']}")
+            values = body["result"]["value"]
+        except (httpx.HTTPError, RuntimeError, ValueError, KeyError, TypeError) as e:
+            log.warning("token accounts call failed", extra={"program": label, "error": net.redact(repr(e))})
+            failed.append(label)
+            warnings.append(f"Could not read {label} accounts from Solana RPC; they are missing from this report")
+            continue
+        bad = 0
+        for acc in values:
+            try:
+                out.append(_account(acc, label, wallet))
+            except (KeyError, TypeError, ValueError):  # e.g. base64 data instead of jsonParsed
+                bad += 1
+        if bad:
+            log.warning("unparsed token accounts skipped", extra={"program": label, "count": bad})
+            warnings.append(f"{bad} {label} accounts could not be read and are missing from this report")
+    if len(failed) == len(TOKEN_PROGRAMS):
+        raise RuntimeError("RPC failed for every token program")
+    return out, warnings
+
+
+def _account(acc: dict, label: str, wallet: str) -> dict:
+    info = acc["account"]["data"]["parsed"]["info"]
+    amt = info["tokenAmount"]
+    return {
+        "mint": info["mint"],
+        "token_program": label,
+        "token_account": acc["pubkey"],
+        "raw_amount": amt["amount"],
+        "decimals": amt["decimals"],
+        "amount": int(amt["amount"]) / 10 ** amt["decimals"],
+        "frozen": info.get("state") == "frozen",
+        "lamports": acc["account"]["lamports"],
+        "is_native": bool(info.get("isNative")),
+        "close_blocked_reason": close_blocked_reason(info, wallet),
+    }
+
+
+def close_blocked_reason(info: dict, wallet: str) -> str | None:
+    """Why the wallet could not close this account even when empty, or None."""
+    close_auth = info.get("closeAuthority")
+    if close_auth and close_auth != wallet:
+        return "Close authority belongs to another account"
+    for ext in info.get("extensions") or []:
+        name, state = ext.get("extension"), ext.get("state") or {}
+        if name == "transferFeeAmount" and int(state.get("withheldAmount") or 0) > 0:
+            return "Withheld transfer fees must be harvested before closing"
+        if name == "confidentialTransferAccount":
+            return "Confidential transfer account: balances must be emptied and the extension cleared first"
+    return None

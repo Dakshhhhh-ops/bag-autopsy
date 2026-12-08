@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import os
 from datetime import datetime, timezone
 
 import httpx
@@ -10,8 +12,10 @@ log = logging.getLogger("bag-autopsy")
 
 MAX_POSITIONS = 25
 # shortcut: spam-heavy wallets hold 1000+ mints; only this many get priced (majors first) to stay
-# inside CoinGecko rate limits. Raise it on a paid plan.
-MAX_PRICED_MINTS = 150
+# inside CoinGecko rate limits. Raise MAX_PRICED_MINTS on a paid plan.
+MAX_PRICED_MINTS = int(os.getenv("MAX_PRICED_MINTS", "150"))
+# Each airdrop lookup costs 1-6 transfer calls plus 1-2 OHLCV calls per receipt; only the top ones get it.
+MAX_AIRDROP_LOOKUPS = 10
 ATTRIBUTION = {"text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api"}
 
 
@@ -22,7 +26,7 @@ def _f(v) -> float | None:
         return None
 
 
-def _sources(mint: str, account: str, network: str) -> list[dict]:
+def _sources(mint: str, account: str | None, network: str) -> list[dict]:
     if network == "devnet":
         return [{"label": "Solscan (devnet)", "url": f"https://solscan.io/account/{account}?cluster=devnet"}]
     return [
@@ -32,16 +36,40 @@ def _sources(mint: str, account: str, network: str) -> list[dict]:
 
 
 async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
-    accounts = await solana.token_accounts(client, wallet, network)
+    accounts, warnings = await solana.token_accounts(client, wallet, network)
 
-    found, checked, pnl = {}, set(), {}
+    found, checked, pnl, pnl_complete, unpriced = {}, set(), {}, False, set()
     if network == "mainnet":
         held = [a for a in accounts if a["raw_amount"] != "0" and not a["frozen"]]
         mints = list(dict.fromkeys(a["mint"] for a in sorted(held, key=lambda a: not is_major(a["mint"]))))
-        if len(mints) > MAX_PRICED_MINTS:
-            log.info("pricing first %d of %d mints for %s", MAX_PRICED_MINTS, len(mints), wallet)
+        unpriced = set(mints[MAX_PRICED_MINTS:])
+        if unpriced:
+            log.info("pricing capped", extra={"wallet": wallet, "mints": len(mints), "priced": MAX_PRICED_MINTS})
+            warnings.append(f"Wallet holds {len(mints)} tokens; only the first {MAX_PRICED_MINTS} were priced")
         found, checked = await coingecko.markets(client, mints[:MAX_PRICED_MINTS])
-        pnl = await coingecko.wallet_pnl(client, wallet)
+        pnl, pnl_complete = await coingecko.wallet_pnl(client, wallet)
+        plan = coingecko.plan()  # read after the calls: a rejected pro key switches it to demo
+        if plan is None:
+            warnings.append("CoinGecko key not set: prices unavailable")
+        else:
+            missing = len(set(mints[:MAX_PRICED_MINTS]) - checked)
+            if missing:
+                warnings.append(f"Market data unavailable for {missing} tokens; they are marked REVIEW")
+            if plan == "demo":
+                warnings.append("CoinGecko demo key in use: cost basis unavailable")
+            elif not pnl_complete:
+                warnings.append("Cost basis data incomplete right now")
+
+    def judge(row: dict, a: dict):
+        if network == "devnet" and a["raw_amount"] != "0" and not a["frozen"]:
+            # Devnet tokens have no market; mark them burnable so the burn flow can be tested.
+            return "BURN", ["Devnet test token, no market data"]
+        if row["mint"] in unpriced and not is_major(row["mint"]):
+            return "REVIEW", [f"Not priced: this wallet holds over {MAX_PRICED_MINTS} tokens and only "
+                              f"the first {MAX_PRICED_MINTS} were checked"]
+        return decide(
+            mint=row["mint"], raw_amount=a["raw_amount"], frozen=a["frozen"], market_checked=row["mint"] in checked,
+            indexed=row["mint"] in found, reserve_usd=row["reserve_usd"], unrealized_pnl_usd=row["unrealized_pnl_usd"])
 
     rows = []
     for a in accounts:
@@ -60,8 +88,6 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             basis, basis_source = avg_buy * amount, "coingecko_wallet_pnl"
             if value is not None:
                 upnl = value - basis
-        # TODO: airdrop_value_at_receipt needs the wallet transfers endpoint plus a historical price
-        # at the receipt time; not built yet, so airdrops stay basis "unknown".
 
         row = {
             "mint": mint, "token_program": a["token_program"], "token_account": a["token_account"],
@@ -69,48 +95,75 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "image": attrs.get("image_url") if attrs.get("image_url") not in (None, "missing.png") else None,
             "amount": amount, "decimals": a["decimals"], "raw_amount": a["raw_amount"],
             "price_usd": price, "reserve_usd": reserve, "value_usd": value, "value_uncapped_usd": uncapped,
-            "cost_basis_usd": basis, "basis_source": basis_source, "unrealized_pnl_usd": upnl,
-            "gt_score": None, "frozen": a["frozen"], "sources": _sources(mint, a["token_account"], network),
+            "cost_basis_usd": basis, "basis_source": basis_source, "basis_received_at": None,
+            "unrealized_pnl_usd": upnl, "gt_score": None, "frozen": a["frozen"],
+            "is_native": a["is_native"], "close_blocked_reason": a["close_blocked_reason"],
+            "sources": _sources(mint, a["token_account"], network),
         }
-        if network == "devnet" and a["raw_amount"] != "0" and not a["frozen"]:
-            # Devnet tokens have no market; mark them burnable so the burn flow can be tested.
-            row["verdict"], row["reasons"] = "BURN", ["Devnet test token, no market data"]
-        else:
-            row["verdict"], row["reasons"] = decide(
-                mint=mint, raw_amount=a["raw_amount"], frozen=a["frozen"], market_checked=mint in checked,
-                indexed=bool(attrs), reserve_usd=reserve, unrealized_pnl_usd=upnl)
-        rows.append((row, a["lamports"], bool(attrs)))
+        row["verdict"], row["reasons"] = judge(row, a)
+        if row["verdict"] == "BURN" and a["close_blocked_reason"]:
+            row["reasons"].append(f"Account cannot be closed yet: {a['close_blocked_reason']}")
+        rows.append((row, a, bool(attrs)))
 
     rows.sort(key=lambda r: r[0]["value_usd"] if r[0]["value_usd"] is not None else -1, reverse=True)
-    if len(rows) > MAX_POSITIONS:
-        dropped = rows[MAX_POSITIONS:]
-        log.info("dropped %d positions beyond top %d for %s: %s", len(dropped), MAX_POSITIONS, wallet,
-                 [r[0]["mint"] for r in dropped])
-        rows = rows[:MAX_POSITIONS]
+    hidden = rows[MAX_POSITIONS:]
+    if hidden:
+        log.info("positions capped", extra={"wallet": wallet, "hidden": len(hidden), "kept": MAX_POSITIONS})
+    visible = rows[:MAX_POSITIONS]
 
     if network == "mainnet":
-        scores = await coingecko.gt_scores(client, [r[0]["mint"] for r in rows if r[2]])
-        for r in rows:
+        # Airdrop basis: only when PnL is complete and shows no buy, so "received, not bought" is a fact.
+        candidates = [
+            (row, a) for row, a, indexed in visible
+            if indexed and pnl_complete and row["basis_source"] == "unknown" and row["value_usd"] is not None
+            and a["raw_amount"] != "0" and not a["frozen"] and not is_major(row["mint"]) and row["verdict"] != "BURN"
+            and not (pnl.get(row["mint"]) or {}).get("total_buy_count")
+        ][:MAX_AIRDROP_LOOKUPS]
+        sem = asyncio.Semaphore(3)
+
+        async def airdrop(row: dict, a: dict):
+            async with sem:
+                got = await coingecko.airdrop_basis(client, wallet, row["mint"], int(a["raw_amount"]), a["decimals"],
+                                                    found[row["mint"]].get("top_pool_address"))
+            if got:
+                row["cost_basis_usd"], row["basis_received_at"] = got
+                row["basis_source"] = "airdrop_value_at_receipt"
+                row["unrealized_pnl_usd"] = row["value_usd"] - row["cost_basis_usd"]
+                row["verdict"], row["reasons"] = judge(row, a)
+
+        scores, _ = await asyncio.gather(
+            coingecko.gt_scores(client, [r[0]["mint"] for r in visible if r[2]]),
+            # return_exceptions: one failed airdrop lookup leaves that basis unknown, nothing more
+            asyncio.gather(*(airdrop(row, a) for row, a in candidates), return_exceptions=True),
+        )
+        for r in visible:
             r[0]["gt_score"] = scores.get(r[0]["mint"])
 
-    positions = [r[0] for r in rows]
+    positions = [r[0] for r in visible]
     bases = [p["cost_basis_usd"] for p in positions if p["cost_basis_usd"] is not None]
     pnls = [p["unrealized_pnl_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
     return {
         "wallet": wallet,
         "network": network,
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "coingecko_plan": coingecko.plan(),
+        "warnings": warnings,
         "summary": {
             "positions": len(positions),
-            "indexed": sum(r[2] for r in rows),
+            "hidden_positions": len(hidden),
+            "unpriced_mints": len(unpriced),
+            "indexed": sum(r[2] for r in visible),
             "priced": sum(p["price_usd"] is not None for p in positions),
             "value_now_usd": sum(p["value_usd"] or 0.0 for p in positions),
             "cost_basis_usd": sum(bases) if bases else None,
             "unrealized_pnl_usd": sum(pnls) if pnls else None,
-            "dead_count": sum(p["verdict"] == "BURN" for p in positions),
+            # Dead accounts beyond the top-25 cap still count: their rent is still reclaimable.
+            "dead_count": sum(r[0]["verdict"] == "BURN" for r in rows),
             "sell_count": sum(p["verdict"] == "SELL" for p in positions),
-            # Burning then closing returns the account's actual rent deposit (~0.00203928 SOL).
-            "rent_reclaimable_sol": sum(r[1] for r in rows if r[0]["verdict"] == "BURN") / 1e9,
+            # Burning then closing returns the account's actual rent deposit (~0.00203928 SOL);
+            # accounts whose close is blocked return nothing yet.
+            "rent_reclaimable_sol": sum(r[1]["lamports"] for r in rows
+                                        if r[0]["verdict"] == "BURN" and not r[1]["close_blocked_reason"]) / 1e9,
         },
         "positions": positions,
         "attribution": ATTRIBUTION,

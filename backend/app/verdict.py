@@ -54,6 +54,10 @@ def decide(
     if int(raw_amount) == 0:
         return "BURN", ["Empty account: close it to reclaim its rent deposit"]
 
+    # Majors are protected before any market check: missing or odd data must never burn USDC.
+    if is_major(mint):
+        return "KEEP", [f"Major token ({MAJOR_MINTS[mint]})"]
+
     if not market_checked:
         return "REVIEW", ["Market data unavailable right now, so no call is made"]
 
@@ -62,9 +66,6 @@ def decide(
 
     if reserve_usd is not None and reserve_usd < DEAD_RESERVE_USD:
         return "BURN", [f"Pool reserve is ${reserve_usd:,.2f}, under ${DEAD_RESERVE_USD:.0f}: no real market left"]
-
-    if is_major(mint):
-        return "KEEP", [f"Major token ({MAJOR_MINTS[mint]})"]
 
     if unrealized_pnl_usd is None:
         return "REVIEW", ["Cost basis unknown, so profit or loss cannot be judged"]

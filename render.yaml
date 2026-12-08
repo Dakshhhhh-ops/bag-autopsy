@@ -14,6 +14,8 @@ services:
         sync: false
       - key: CG_PLAN
         value: pro
+      - key: CG_DEMO_API_KEY
+        sync: false
       - key: RPC_URL
         value: https://api.mainnet-beta.solana.com
       - key: DEVNET_RPC_URL
