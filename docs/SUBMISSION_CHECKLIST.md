@@ -1,0 +1,107 @@
+# Submission checklist: Bag Autopsy
+
+Track: Long Tail, Seeker Mobile Apps with CoinGecko Data (Superteam Earn).
+Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data
+Rules checked against the listing on 9 Dec 2026. Re-read it on submit day in case it changed.
+
+## Dates (IST)
+
+| What | UTC | IST |
+|---|---|---|
+| Hackathon start (build window opens) | 1 Dec 2026, 00:00 | 1 Dec 2026, 05:30 |
+| CoinGecko Analyst access form closes (https://tally.so/r/4arjxO) | 12 Dec 2026, 23:59 | 13 Dec 2026, 05:29 |
+| **Submission deadline** | 15 Dec 2026, 23:59:59 | **16 Dec 2026, 05:29:59** |
+| Winners announced | 22 Dec 2026, 12:00 | 22 Dec 2026, 17:30 |
+| Free Analyst plan key stops working | 31 Dec 2026 | 31 Dec 2026 |
+
+Plan to submit on 15 Dec IST evening, not at 05:00 on 16 Dec. The listing is marked human-only, so Daksh fills and sends the form himself.
+
+## Submission form fields (all required unless marked)
+
+- [ ] Public GitHub repository: https://github.com/Dakshhhhh-ops/bag-autopsy
+- [ ] Link to installable APK (a GitHub release works): {TODO release URL}
+- [ ] Demo video link, up to 3 minutes, YouTube / Loom / X, viewable by anyone with the link, showing the wallet flow: {TODO}
+- [ ] Project name and one-line pitch
+- [ ] What role does CoinGecko API play in your project?
+- [ ] How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)?
+- [ ] Team members' X handles: {TODO Daksh's handle}
+- [ ] (Optional) Feedback on building with CoinGecko API
+
+Draft answers live in `README_SECTIONS.md`. Reuse them so the form and the README say the same thing.
+
+## Build requirements
+
+- [ ] App was scaffolded with `npx solana-mobile@latest create` from a template at https://templates.solanamobile.com/. Keep proof in git history (first commit = template).
+- [ ] Native Android app (Expo, React Native or Kotlin). Not a PWA, not Bubblewrap, not the Solana Mobile webshell, not a WebView wrapper.
+- [ ] Clearly more than a reskinned template: verdict engine, sell, burn, X-ray, receipts, CSV.
+- [ ] Wallet connect and sign work through Mobile Wallet Adapter (or Seeker Connect).
+- [ ] Connect + sign tested with Fake Wallet (https://github.com/solana-mobile/mobile-wallet-adapter/releases) on a clean emulator, from the release APK, not a dev build.
+- [ ] CoinGecko data is the core of the product (cost vs now, liquidity cap, verdict).
+- [ ] App works against devnet or mainnet (either is allowed).
+- [ ] Every CoinGecko call goes through the FastAPI backend. No API key in the APK.
+- [ ] No key ever committed. Check all history: `git log -p | grep -i -E "x-cg-|CG-[A-Za-z0-9]{10,}|api_key"` returns nothing real.
+- [ ] Unzip the release APK and grep it for the key prefix. Must find nothing.
+- [ ] Backend URL baked into the APK is live and will stay live until at least 22 Dec (judging). {TODO host}
+- [ ] Backend survives being hit by several judges at once (rate limits, caching, cold starts).
+- [ ] Backend keeps working after 31 Dec only if a paid/demo key is swapped in. Note it in the README.
+
+## README must contain
+
+- [ ] Setup steps
+- [ ] `.env.example` in the repo, no real keys
+- [ ] "How CoinGecko API is used" section (short)
+- [ ] "How Solana Mobile is used" section
+- [ ] 2 to 4 screenshots or GIFs
+- [ ] APK link (GitHub release)
+- [ ] Statement that everything was built from 1 Dec 2026 (this is a new project, so say so plainly)
+- [ ] Every claim in the README is backed by code that runs. No "uses X" without a working flow.
+
+## Demo video
+
+- [ ] 3:00 or shorter
+- [ ] Shows the wallet flow (connect + sign) on a Seeker, an Android device, or an emulator with Fake Wallet
+- [ ] Link works in a logged-out browser window
+- [ ] Only real data. Numbers on screen come from a real wallet, real chain, real CoinGecko responses
+- [ ] No wallet or address shown that Daksh is not allowed to show
+
+## CoinGecko attribution (https://brand.coingecko.com/resources/attribution-guide)
+
+- [ ] On every screen that shows CoinGecko data (portfolio, token detail, X-ray, verdict cards, receipts that show prices)
+- [ ] Onchain data (pools, liquidity, onchain token prices): GeckoTerminal logo + text "On-chain data powered by" (or "On-chain data provided by"), logo links to https://www.coingecko.com/en/api (or https://www.geckoterminal.com)
+- [ ] Aggregated price data (if any `simple/price` or coin endpoints are used): CoinGecko logo + "Data powered by" or "Price data provided by", logo links to https://www.coingecko.com or https://www.coingecko.com/en/api
+- [ ] Logos downloaded from the Brand Kit (https://brand.coingecko.com/resources/brand-kit), not copied from the guide's sample images, not altered
+- [ ] Placed close to the data (above or below), visible, not obscured
+- [ ] Optional UTM: `?utm_source=bagautopsy&utm_medium=referral`
+- [ ] One attribution per screen section, not repeated on every row
+- [ ] CSV export: add a header line or column note "On-chain data powered by GeckoTerminal / CoinGecko API"
+- [ ] No partnership or endorsement wording anywhere ("partner", "in collaboration with", "official data partner", "endorsed by", "recommended by")
+
+## Eligibility
+
+- [ ] One project, one track. Bag Autopsy goes in Seeker Mobile Apps only, not Consumer Apps.
+- [ ] Daksh is not in a country on CoinGecko's excluded list (https://support.coingecko.com/hc/en-us/articles/51759637961881-Excluded-Countries-List). India: check the list once.
+- [ ] Superteam Earn profile complete, ready for Solana Mobile KYC if placed.
+
+## Not considered for prizes (self-check)
+
+- [ ] Not a web app / PWA / wrapped web app
+- [ ] Wallet flow works when a judge installs the APK cold
+- [ ] No integration claimed that is not in the code
+- [ ] Not a template with a new skin
+- [ ] Working build exists (not slides, mock-ups, concept video)
+- [ ] No leaked key, no fabricated results, not entered in another track
+
+## Bonus points (optional)
+
+- [ ] Seeker-specific features: SKR, Seeker Genesis Token check, Seeker Connect
+- [ ] Ready to submit to the dApp Store (see `DAPP_STORE.md`)
+
+## Build in public
+
+- [ ] Progress posts on X tagging @solanamobile @coingecko_api @superteam (see `X_POSTS.md`)
+
+## Final 30 minutes
+
+- [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the judge path in `README_SECTIONS.md` end to end
+- [ ] Open repo, APK link and video link in a private window
+- [ ] Submit the form, screenshot the confirmation
