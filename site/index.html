@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bag Autopsy: what your Solana tokens cost vs what they're worth</title>
+<meta name="description" content="Android app for Solana Seeker. See what each token in your wallet cost and what it is worth now, sell the losers through Jupiter, and burn dead token accounts to get the rent back. You sign everything in your own wallet.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./">Bag Autopsy</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="#devnet">Test on devnet</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="https://github.com/Dakshhhhh-ops/bag-autopsy">Source</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <h1>What your bags cost. What they're worth now.</h1>
+  <p class="lead">Bag Autopsy is an Android app for Solana Seeker. It reads the tokens in a Solana wallet, prices them, and tells you which ones to sell, which ones are dead, and which ones to leave alone.</p>
+  <p><a class="btn" href="https://github.com/Dakshhhhh-ops/bag-autopsy/releases/latest">Download the APK</a></p>
+  <p class="small">Latest release on GitHub. Android only. Not tax or financial advice.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Reads the SPL and Token-2022 accounts in your wallet. Connect your wallet, or paste any address to look at it read-only.</li>
+    <li>Prices each token with CoinGecko onchain data and shows cost vs value now. Value is capped at what the token's pool holds, because you can't sell more than that.</li>
+    <li>Gives each token a verdict:</li>
+  </ul>
+  <dl class="verdicts">
+    <dt>SELL</dt><dd>There is a real market and you are at a loss. Sell it to USDC through Jupiter (mainnet only).</dd>
+    <dt>BURN</dt><dd>The token is dead or the account is empty. Burn the balance and close the account to get its rent back (about 0.002 SOL per account).</dd>
+    <dt>KEEP</dt><dd>Nothing to do.</dd>
+    <dt>REVIEW</dt><dd>Data is missing or unclear. The app never burns these for you. You decide.</dd>
+  </dl>
+  <p>You approve every transaction in your own wallet over Mobile Wallet Adapter. On Seeker that means Seed Vault. Bag Autopsy never sees your seed phrase or private keys. Each action gets a receipt with a Solscan link, kept on your phone, and you can export receipts as CSV.</p>
+
+  <h2>Screenshots</h2>
+  <ul class="shots">
+    <li><figure><img src="img/01-home.png" alt="Home screen with connect wallet and X-ray address field" width="1080" height="1920" loading="lazy"><figcaption>Connect or X-ray</figcaption></figure></li>
+    <li><figure><img src="img/02-bags.png" alt="Bag list showing cost, value now and a verdict for each token" width="1080" height="1920" loading="lazy"><figcaption>Cost vs value now</figcaption></figure></li>
+    <li><figure><img src="img/03-approve.png" alt="Wallet approval screen for burning and closing token accounts" width="1080" height="1920" loading="lazy"><figcaption>You approve in your wallet</figcaption></figure></li>
+    <li><figure><img src="img/04-receipts.png" alt="Receipts list with Solscan links and CSV export" width="1080" height="1920" loading="lazy"><figcaption>Receipts and CSV</figcaption></figure></li>
+  </ul>
+
+  <h2 id="devnet">Try it on devnet</h2>
+  <p>No real funds needed. Works on any Android phone or emulator.</p>
+  <ol>
+    <li>Install a test wallet, for example Fake Wallet from the <a href="https://github.com/solana-mobile/mobile-wallet-adapter/releases">Mobile Wallet Adapter releases</a>.</li>
+    <li>Install the Bag Autopsy APK from the <a href="https://github.com/Dakshhhhh-ops/bag-autopsy/releases/latest">latest release</a>.</li>
+    <li>Open Bag Autopsy and pick <strong>Devnet</strong>.</li>
+    <li>Tap <strong>Connect wallet</strong> and approve in your test wallet.</li>
+    <li>Tap <strong>Autopsy my wallet</strong>.</li>
+    <li>In the devnet test kit, tap <strong>Request devnet airdrop (1 SOL)</strong>. If the faucet is rate limited, the app opens <a href="https://faucet.solana.com">faucet.solana.com</a>.</li>
+    <li>Tap <strong>Mint me 10 test bags</strong> and approve. Ten test tokens appear.</li>
+    <li>On devnet every test token is marked BURN so you can try the burn and close flow. Select them, burn, and approve in your wallet.</li>
+    <li>Open <strong>Receipts</strong>. Each receipt links to the transaction on Solscan (devnet). Tap <strong>Export CSV</strong> to share them.</li>
+  </ol>
+  <p>Selling is mainnet only, because Jupiter has no devnet liquidity. On devnet the sell button is shown but turned off.</p>
+
+  <h2>Honest limits</h2>
+  <ul>
+    <li>Not tax or financial advice. Verdicts are rule-based suggestions, not recommendations.</li>
+    <li>Burns can't be undone. Burned tokens are gone for good.</li>
+    <li>Value now is an estimate capped by pool liquidity, not a quote. The real sell price comes from Jupiter when you sign, and prices can move in between.</li>
+    <li>Cost basis comes from CoinGecko's wallet data. When it is missing, the token is marked REVIEW.</li>
+    <li>Tokens CoinGecko hasn't indexed are marked REVIEW and are never burned by the app's suggestions.</li>
+    <li>Large wallets: the report covers the top 25 positions by value, and only the first 150 held tokens get priced.</li>
+    <li>Prices and pool data can be missing, late or wrong. Check before you act.</li>
+  </ul>
+
+  <h2>Privacy in one paragraph</h2>
+  <p>No accounts, no sign-up, no analytics or tracking SDKs. Our server receives your public wallet address to look up prices and keeps short-lived request logs. Receipts stay on your phone. Details in the <a href="privacy.html">privacy policy</a>.</p>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><a href="https://www.coingecko.com/en/api?utm_source=bagautopsy&amp;utm_medium=referral">Data provided by CoinGecko API</a></p>
+    <p><a href="https://www.geckoterminal.com/?utm_source=bagautopsy&amp;utm_medium=referral">On-chain data powered by GeckoTerminal</a></p>
+    <p class="small">Bag Autopsy is an independent open-source project by Daksh Wadhwa. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="https://github.com/Dakshhhhh-ops/bag-autopsy/issues">Contact (GitHub issues)</a></p>
+  </div>
+</footer>
+</body>
+</html>
