@@ -4,6 +4,8 @@ Expo / React Native app, scaffolded from the Solana Mobile `expo-web3js-minimal`
 (`npx solana-mobile@latest create app --template expo-web3js-minimal`). Wallet access is
 Mobile Wallet Adapter only, through `@wallet-ui/react-native-web3js`.
 
+Licence: `app/LICENSE` is the Apache-2.0 licence of the Solana Mobile template this app was scaffolded from; Bag Autopsy's own code is MIT, under the root `LICENSE`.
+
 The app talks only to the Bag Autopsy backend at `EXPO_PUBLIC_API_URL`. It holds no API keys.
 
 ## What it does

@@ -1,3 +1,4 @@
+import { NATIVE_MINT, isMajorMint } from './majors'
 import { Position } from './types'
 
 /** Sum of negative unrealized PnL across rows (a negative number, or 0). */
@@ -8,14 +9,35 @@ export function deadBagLoss(positions: Position[]): number {
   )
 }
 
-/** Rows the burn & close action may touch. Frozen accounts cannot be burned or closed. */
+/**
+ * Rows the burn & close action may touch. Frozen accounts cannot be burned or closed, and majors are
+ * only selectable when empty (wrapped SOL is fine: closing it unwraps, nothing is burned).
+ */
 export function isBurnable(p: Position): boolean {
-  return (p.verdict === 'BURN' || p.verdict === 'REVIEW') && !p.frozen
+  const native = p.is_native || p.mint === NATIVE_MINT
+  const heldMajor = isMajorMint(p.mint) && !native && Number(p.raw_amount) !== 0
+  return (p.verdict === 'BURN' || p.verdict === 'REVIEW') && !p.frozen && !p.close_blocked_reason && !heldMajor
 }
 
-/** A row with any market value needs an explicit per-row confirm before it can be selected for burn. */
+/** Anything but a BURN verdict, or any market value at all, needs an explicit per-row confirm. */
 export function needsValueConfirm(p: Position): boolean {
-  return (p.value_usd ?? 0) > 0
+  return p.verdict !== 'BURN' || (p.value_usd ?? 0) > 0 || (p.value_uncapped_usd ?? 0) > 0
+}
+
+export function valueConfirmTitle(p: Position): string {
+  if ((p.value_usd ?? 0) > 0) return `${p.symbol} is still worth ${formatUsd(p.value_usd)}`
+  if ((p.value_uncapped_usd ?? 0) > 0) return `${p.symbol} may be worth up to ${formatUsd(p.value_uncapped_usd)}`
+  return `${p.symbol} is ${p.verdict}, its value is unknown`
+}
+
+/** Text for the batch confirm: which tokens, and what the screen says they are worth. */
+export function burnBatchText(rows: Position[]): string {
+  const total = rows.reduce((s, p) => s + (p.value_usd ?? 0), 0)
+  const unpriced = rows.filter((p) => p.value_usd == null).length
+  return (
+    `${rows.map((p) => p.symbol).join(', ')}
+` + `Shown value: ${formatUsd(total)}${unpriced ? ` (+${unpriced} with no price)` : ''}.`
+  )
 }
 
 export function formatUsd(n: number | null | undefined): string {

@@ -11,13 +11,20 @@ import { appStyles, colors } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
 import { Attribution, Btn, Chip, StatusLine, useAction } from '@/components/ui'
 import { fetchDemo, fetchPositions } from '@/lib/api'
-import { closedAccounts, loadCloseTargets, positionsFromChain } from '@/lib/chain'
-import { PAIRS_PER_TX, buildBurnCloseTransactions, chunk, packTransactions } from '@/lib/burn'
+import {
+  closedAccounts,
+  confirmSignatures,
+  landedBurnSignatures,
+  loadCloseTargets,
+  planBurn,
+  positionsFromChain,
+} from '@/lib/chain'
+import { batchTransactions, packTransactions } from '@/lib/burn'
 import { testBagGroups } from '@/lib/test-bags'
-import { quoteToUsdc, swapTransaction, usdcOut } from '@/lib/jupiter'
+import { assertPriceImpact, assertSwapTx, quoteToUsdc, swapTransaction, usdcOut } from '@/lib/jupiter'
 import { addReceipts } from '@/lib/receipts'
 import { Receipt } from '@/lib/csv'
-import { deadBagLoss, formatUsd, isBurnable, needsValueConfirm } from '@/lib/summary'
+import { burnBatchText, deadBagLoss, formatUsd, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
@@ -54,14 +61,10 @@ export default function PositionsScreen() {
     }
     const add = () => setSelected(new Set(next).add(p.token_account))
     if (!needsValueConfirm(p)) return add()
-    Alert.alert(
-      `${p.symbol} is still worth ${formatUsd(p.value_usd)}`,
-      'Burning destroys it for good. Select it anyway?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Yes, select', style: 'destructive', onPress: add },
-      ],
-    )
+    Alert.alert(valueConfirmTitle(p), 'Burning destroys it for good. Select it anyway?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Yes, select', style: 'destructive', onPress: add },
+    ])
   }
 
   async function afterSend(
@@ -70,50 +73,55 @@ export default function PositionsScreen() {
     sizes: number[],
     blockhash: { blockhash: string; lastValidBlockHeight: number },
   ) {
-    await Promise.allSettled(
-      sigs.map((signature) => connection.confirmTransaction({ signature, ...blockhash }, 'confirmed')),
-    )
+    const results = await confirmSignatures(connection, sigs, blockhash)
     const at = new Date().toISOString()
-    await addReceipts(sigs.map((signature, i) => ({ signature, network, kind, accounts: sizes[i] ?? 0, at })))
+    // only transactions that confirmed without error become receipts
+    await addReceipts(
+      results.flatMap((r, i) =>
+        r.error ? [] : [{ signature: r.signature, network, kind, accounts: sizes[i] ?? 0, at }],
+      ),
+    )
+    return results.filter((r) => r.error)
   }
 
   function burnSelected() {
-    const accounts = rows
-      .filter((p) => selected.has(p.token_account) && isBurnable(p))
-      .map((p) => new PublicKey(p.token_account))
+    const picked = rows.filter((p) => selected.has(p.token_account) && isBurnable(p))
     Alert.alert(
-      `Burn & close ${accounts.length} accounts?`,
-      'Tokens are destroyed and the rent SOL comes back to you. This cannot be undone.',
+      `Burn & close ${picked.length} accounts?`,
+      `${burnBatchText(picked)}\n\nTokens are destroyed and the rent SOL comes back to you. This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Burn & close', style: 'destructive', onPress: () => void run('Burn & close', () => doBurn(accounts)) },
+        { text: 'Burn & close', style: 'destructive', onPress: () => void run('Burn & close', () => doBurn(picked)) },
       ],
     )
   }
 
-  async function doBurn(accounts: PublicKey[]) {
+  async function doBurn(picked: Position[]) {
     if (!owner) throw new Error('Connect a wallet first')
-    const { targets, skipped } = await loadCloseTargets(connection, owner, accounts)
-    if (!targets.length) throw new Error(`Nothing closable (${skipped.map((s) => s.reason).join(', ')})`)
     const { context, value: bh } = await connection.getLatestBlockhashAndContext()
-    const txs = buildBurnCloseTransactions(targets, owner, bh.blockhash)
+    // no market data on mainnet: close empty accounts only, never burn a balance
+    const allowBurn = !(source === 'chain' && network === 'mainnet')
+    const { batches, skipped } = await planBurn(connection, owner, picked, allowBurn, bh.blockhash)
+    const targets = batches.flat()
+    if (!targets.length) throw new Error(`Nothing closable (${[...new Set(skipped.map((s) => s.reason))].join(', ')})`)
     let sigs: string[] = []
+    let sizes = batches.map((b) => b.length)
     let sendError: unknown = null
     try {
-      sigs = await signAndSendTransactions(txs, context.slot)
+      sigs = await signAndSendTransactions(batchTransactions(batches, owner, bh.blockhash), context.slot)
     } catch (e) {
       sendError = e // never auto-retry; whatever landed is read back from chain below
     }
-    await afterSend(
-      'burn-close',
-      sigs,
-      chunk(targets, PAIRS_PER_TX).map((b) => b.length),
-      bh,
-    )
     const closed = await closedAccounts(
       connection,
       targets.map((t) => t.tokenAccount),
     )
+    if (sendError) {
+      const landed = await landedBurnSignatures(connection, batches, closed)
+      sigs = landed.map((l) => l.signature)
+      sizes = landed.map((l) => l.accounts)
+    }
+    const failed = await afterSend('burn-close', sigs, sizes, bh)
     setHidden(new Set([...hidden, ...closed]))
     setSelected(new Set())
     void q.refetch()
@@ -121,21 +129,24 @@ export default function PositionsScreen() {
     const parts = [`Closed ${closed.size} of ${targets.length} accounts on chain.`]
     if (skipped.length)
       parts.push(`Skipped ${skipped.length}: ${[...new Set(skipped.map((s) => s.reason))].join(', ')}.`)
+    if (failed.length) parts.push(`${failed.length} transaction(s) failed: ${failed.map((f) => f.error).join('; ')}.`)
     if (sendError)
       parts.push(
         `Wallet reported: ${sendError instanceof Error ? sendError.message : String(sendError)}. Review before trying again.`,
       )
-    if (!closed.size && sendError) throw new Error(parts.join(' '))
+    if (!closed.size && (sendError || failed.length)) throw new Error(parts.join(' '))
     return parts.join(' ')
   }
 
   async function sell(p: Position) {
     if (!owner) throw new Error('Connect a wallet first')
-    const { targets, skipped } = await loadCloseTargets(connection, owner, [new PublicKey(p.token_account)])
+    if (network !== 'mainnet') throw new Error('Selling is mainnet only')
+    const { targets, skipped } = await loadCloseTargets(connection, owner, [p], false)
     if (!targets.length) throw new Error(skipped[0]?.reason ?? 'Account not found')
     const t = targets[0]
     if (t.rawAmount === 0n) throw new Error('Nothing to sell, balance is 0')
     const quote = await quoteToUsdc(t.mint.toBase58(), t.rawAmount)
+    assertPriceImpact(quote)
     const ok = await new Promise<boolean>((resolve) =>
       Alert.alert(
         `Sell ${p.symbol} for ~${formatUsd(usdcOut(quote))} USDC?`,
@@ -148,11 +159,13 @@ export default function PositionsScreen() {
     )
     if (!ok) return
     const tx = await swapTransaction(quote, owner.toBase58())
+    assertSwapTx(tx, owner, network)
     const { context, value: bh } = await connection.getLatestBlockhashAndContext()
     const [sig] = await signAndSendTransactions([tx], context.slot)
-    await afterSend('swap', [sig], [1], bh)
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    const [failed] = await afterSend('swap', [sig], [1], bh)
     void q.refetch()
+    if (failed) throw new Error(`Swap did not go through (${failed.error}). Signature ${ellipsify(sig, 6)}`)
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     return `Sold ${p.symbol}. Signature ${ellipsify(sig, 6)}`
   }
 
@@ -165,14 +178,16 @@ export default function PositionsScreen() {
     const groups = await testBagGroups(owner, Date.now().toString(36), rent)
     const { context, value: bh } = await connection.getLatestBlockhashAndContext()
     const sigs = await signAndSendTransactions(packTransactions(groups, owner, bh.blockhash), context.slot)
-    await afterSend(
+    const failed = await afterSend(
       'mint-test-bags',
       sigs,
       groups.map((g) => g.length),
       bh,
     )
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     await q.refetch()
+    if (failed.length)
+      throw new Error(`${failed.length} of ${sigs.length} mint transactions failed. Refresh and check.`)
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     return `Minted 10 test bags in ${sigs.length} transactions. Select them below and burn & close.`
   }
 
@@ -280,7 +295,8 @@ export default function PositionsScreen() {
               />
             ))}
             {!rows.length ? <Text style={appStyles.muted}>No token accounts left. Clean wallet.</Text> : null}
-            {source !== 'chain' ? <Attribution /> : null}
+            {source === 'api' ? <Attribution /> : null}
+            {source === 'sample' ? <Text style={appStyles.muted}>Sample data, not real results</Text> : null}
           </>
         ) : null}
       </ScrollView>
@@ -372,6 +388,7 @@ function PositionRow({
         </Text>
       ))}
       {p.frozen ? <Text style={appStyles.muted}>Frozen by issuer: cannot be burned or closed.</Text> : null}
+      {p.close_blocked_reason ? <Text style={appStyles.muted}>Cannot close yet: {p.close_blocked_reason}.</Text> : null}
       {p.verdict === 'SELL' && canAct ? (
         network === 'mainnet' ? (
           <Btn title="Sell to USDC (Jupiter)" kind="ghost" busy={selling} onPress={onSell} />

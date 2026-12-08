@@ -5,6 +5,7 @@ import {
   createBurnCheckedInstruction,
   createCloseAccountInstruction,
 } from '@solana/spl-token'
+import { isMajorMint } from './majors'
 import { TokenProgramName } from './types'
 
 export const PAIRS_PER_TX = 8
@@ -17,16 +18,29 @@ export type CloseTarget = {
   programId: PublicKey
   rawAmount: bigint
   decimals: number
+  /** Wrapped SOL account: burnChecked rejects it, closeAccount alone returns the SOL + rent to the owner. */
+  native?: boolean
 }
 
 export function programIdFor(name: TokenProgramName): PublicKey {
   return name === 'token-2022' ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID
 }
 
-/** burnChecked (skipped when the balance is already 0) + closeAccount, rent back to the owner. */
+/**
+ * Why this target must not be burned, or null. allowBurn=false (no market data) means close-only:
+ * only empty accounts, plus wrapped SOL, whose close returns the SOL rather than destroying it.
+ */
+export function burnBlocker(t: CloseTarget, allowBurn: boolean): string | null {
+  if (t.native || t.rawAmount === 0n) return null
+  if (isMajorMint(t.mint.toBase58())) return 'major token with a balance, never burned'
+  if (!allowBurn) return 'no market data, only empty accounts can be closed'
+  return null
+}
+
+/** burnChecked (skipped when the balance is 0 or the account is wrapped SOL) + closeAccount, rent back to the owner. */
 export function burnAndCloseInstructions(t: CloseTarget, owner: PublicKey): TransactionInstruction[] {
   const ixs: TransactionInstruction[] = []
-  if (t.rawAmount > 0n) {
+  if (t.rawAmount > 0n && !t.native) {
     ixs.push(createBurnCheckedInstruction(t.tokenAccount, t.mint, owner, t.rawAmount, t.decimals, [], t.programId))
   }
   ixs.push(createCloseAccountInstruction(t.tokenAccount, owner, owner, [], t.programId))
@@ -59,8 +73,25 @@ export function buildBurnCloseTransactions(
   recentBlockhash: string,
   perTx = PAIRS_PER_TX,
 ): Transaction[] {
-  const groups = chunk(targets, perTx).map((batch) => batch.flatMap((t) => burnAndCloseInstructions(t, owner)))
-  return packTransactions(groups, owner, recentBlockhash)
+  return batchTransactions(chunk(targets, perTx), owner, recentBlockhash)
+}
+
+/** Index into batch of the target that owns instruction ixIndex of its transaction. */
+export function targetAtInstruction(batch: CloseTarget[], owner: PublicKey, ixIndex: number): number {
+  let seen = 0
+  for (let i = 0; i < batch.length; i++) {
+    seen += burnAndCloseInstructions(batch[i], owner).length
+    if (ixIndex < seen) return i
+  }
+  return -1
+}
+
+export function batchTransactions(batches: CloseTarget[][], owner: PublicKey, recentBlockhash: string): Transaction[] {
+  return packTransactions(
+    batches.map((b) => b.flatMap((t) => burnAndCloseInstructions(t, owner))),
+    owner,
+    recentBlockhash,
+  )
 }
 
 /** Wire size of a transaction signed only by its fee payer. */
