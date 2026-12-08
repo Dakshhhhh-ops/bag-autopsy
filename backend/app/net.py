@@ -1,6 +1,7 @@
 """One HTTP helper for CoinGecko and Solana RPC: retries 429, 5xx and timeouts with backoff."""
 import asyncio
 import logging
+import re
 
 import httpx
 
@@ -38,3 +39,8 @@ async def request(client: httpx.AsyncClient, method: str, url: str, **kw) -> htt
 def _safe(url: str) -> str:
     # Query strings can hold RPC API keys (e.g. ?api-key=); never log them.
     return url.split("?")[0]
+
+
+def redact(text: str) -> str:
+    """Strip query strings from any URL inside text (httpx error messages include the full URL)."""
+    return re.sub(r"\?[^\s'\"]*", "?<redacted>", text)

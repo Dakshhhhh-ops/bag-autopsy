@@ -53,7 +53,9 @@
       "reasons": [
         "Major token (BONK)"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN",
@@ -89,7 +91,9 @@
         "At a loss of $33,000.00",
         "Pool reserve $1,500 is deep enough to exit"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump",
@@ -124,7 +128,9 @@
       "reasons": [
         "In profit by $900.00"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -159,7 +165,9 @@
       "reasons": [
         "Major token (USDC)"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "4UAKiJ5pqdaSzUXbGETtjJ8s1HisznLZN2boCfBbNbUT",
@@ -194,7 +202,9 @@
       "reasons": [
         "Pool reserve is $12.50, under $50: no real market left"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
@@ -229,7 +239,9 @@
       "reasons": [
         "Major token (JUP)"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "2PGzsg8yeAXRA6i9WYztBs3YWdbr4jRbixM1oTZEArX7",
@@ -264,7 +276,9 @@
       "reasons": [
         "Frozen by issuer"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "ARsXQpTRdmQu2pQ8HeBxSXnEoWKh7TKvQsLohT4Pke5e",
@@ -299,7 +313,9 @@
       "reasons": [
         "Empty account: close it to reclaim its rent deposit"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     },
     {
       "mint": "CT4BJTcwKDa5P19Cq4uqDK8hcBwWooB2rnDyTAXvXT5K",
@@ -334,7 +350,9 @@
       "reasons": [
         "Not indexed by CoinGecko; unknown tokens are never auto-burned"
       ],
-      "basis_received_at": null
+      "basis_received_at": null,
+      "is_native": false,
+      "close_blocked_reason": null
     }
   ],
   "attribution": {

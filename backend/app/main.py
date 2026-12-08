@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import coingecko
+from . import coingecko, net
 from .positions import ATTRIBUTION, _f, _sources, build
 
 _STD = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message", "asctime"}
@@ -40,6 +40,7 @@ log = logging.getLogger("bag-autopsy")
 DEMO_FIXTURE = Path(__file__).with_name("demo_fixture.json")
 BASE58 = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MIN", "30"))
+REPORT_TTL = 60
 TIMEOUT = httpx.Timeout(10, connect=5)  # per attempt; net.request retries up to 3 times
 
 app = FastAPI(title="Bag Autopsy API")
@@ -49,11 +50,22 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 _hits: dict[str, deque] = defaultdict(deque)
 
 
+def client_ip(request: Request) -> str:
+    # The proxy (Render) appends the address it saw as the LAST X-Forwarded-For hop; earlier hops are
+    # client-supplied and spoofable, so never key on them.
+    xff = request.headers.get("x-forwarded-for", "")
+    hop = xff.split(",")[-1].strip()
+    return hop or (request.client.host if request.client else "?")
+
+
 @app.middleware("http")
 async def rate_limit(request: Request, call_next):
     if request.url.path not in ("/health", "/version"):
-        ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
-        now, q = time.time(), _hits[ip]
+        ip = client_ip(request)
+        now = time.time()
+        for k in [k for k, v in _hits.items() if not v or v[-1] < now - 60]:
+            del _hits[k]  # forget idle IPs so the map can't grow without bound
+        q = _hits[ip]
         while q and q[0] < now - 60:
             q.popleft()
         if len(q) >= RATE_LIMIT:
@@ -85,12 +97,20 @@ async def version():
 async def _positions(wallet: str, network: str) -> dict:
     if not BASE58.match(wallet):
         raise HTTPException(400, "Not a valid Solana wallet address")
+    key = f"report:{wallet}:{network}"
+    if (hit := coingecko.cached(key)) is not None:
+        return hit  # one report fans out to ~30 upstream calls; repeat taps within a minute reuse it
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         try:
-            return await build(client, wallet, network)
+            report = await build(client, wallet, network)
         except (httpx.HTTPError, RuntimeError) as e:
-            log.warning("positions failed for %s: %s", wallet, e)
+            log.warning("positions failed", extra={"wallet": wallet, "error": net.redact(repr(e))})
             raise HTTPException(502, "Solana RPC unavailable, try again shortly")
+        except Exception as e:  # never a bare 500 with a stack trace; log it and fail closed
+            log.error("positions crashed", extra={"wallet": wallet, "error": net.redact(repr(e))})
+            raise HTTPException(502, "Report failed, try again shortly")
+    coingecko.store(key, report, REPORT_TTL)
+    return report
 
 
 @app.get("/positions/{wallet}")

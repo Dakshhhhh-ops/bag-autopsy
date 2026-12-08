@@ -112,7 +112,7 @@ async def markets(client: httpx.AsyncClient, mints: list[str]) -> tuple[dict[str
                    for d in body.get("data", [])}
         except (httpx.HTTPError, ValueError, KeyError, IndexError, Unavailable) as e:
             # One failed chunk only leaves its own mints unchecked (REVIEW); the rest still price.
-            log.warning("tokens/multi chunk failed", extra={"mints": len(chunk), "error": repr(e)})
+            log.warning("tokens/multi chunk failed", extra={"mints": len(chunk), "error": net.redact(repr(e))})
             return
         for m in chunk:
             checked.add(m)
@@ -122,7 +122,8 @@ async def markets(client: httpx.AsyncClient, mints: list[str]) -> tuple[dict[str
                 found[m] = attrs
 
     size = batch_size()
-    await asyncio.gather(*(one(todo[i:i + size]) for i in range(0, len(todo), size)))
+    # return_exceptions: an unexpected error in one chunk leaves its mints unchecked, never fails the report
+    await asyncio.gather(*(one(todo[i:i + size]) for i in range(0, len(todo), size)), return_exceptions=True)
     return found, checked
 
 
@@ -141,7 +142,7 @@ async def wallet_pnl(client: httpx.AsyncClient, wallet: str) -> tuple[dict[str, 
         except Unavailable:
             return stats, False  # Demo/no key: PnL is not on this plan
         except (httpx.HTTPError, KeyError, ValueError, TypeError) as e:
-            log.warning("wallet pnl page failed", extra={"page": page, "error": repr(e)})
+            log.warning("wallet pnl page failed", extra={"page": page, "error": net.redact(repr(e))})
             return stats, False
         stats.update({t["address"]: t for t in got if t.get("network") == "solana"})
         if len(got) < PNL_PER_PAGE:  # docs give no next-page marker, so a short page is the end
@@ -162,11 +163,11 @@ async def token_info(client: httpx.AsyncClient, mint: str) -> dict | None:
         attrs = (await get(client, f"/onchain/networks/solana/tokens/{mint}/info"))["data"]["attributes"]
     except httpx.HTTPStatusError as e:
         if e.response.status_code != 404:
-            log.warning("token info failed", extra={"mint": mint, "error": repr(e)})
+            log.warning("token info failed", extra={"mint": mint, "error": net.redact(repr(e))})
             return None
         attrs = {}
     except (httpx.HTTPError, KeyError, ValueError, TypeError, Unavailable) as e:
-        log.warning("token info failed", extra={"mint": mint, "error": repr(e)})
+        log.warning("token info failed", extra={"mint": mint, "error": net.redact(repr(e))})
         return None
     store(f"info:{mint}", attrs, BASIS_TTL)
     return attrs
@@ -184,7 +185,7 @@ async def gt_scores(client: httpx.AsyncClient, mints: list[str]) -> dict[str, fl
         if info and info.get("gt_score") is not None:
             out[m] = float(info["gt_score"])
 
-    await asyncio.gather(*(one(m) for m in mints))
+    await asyncio.gather(*(one(m) for m in mints), return_exceptions=True)
     return out
 
 
@@ -257,7 +258,7 @@ async def airdrop_basis(client: httpx.AsyncClient, wallet: str, mint: str, raw_a
             else:
                 result = (total, min(ts for ts, _ in receipts).isoformat())
     except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError, Unavailable) as e:
-        log.warning("airdrop basis failed", extra={"mint": mint, "error": repr(e)})
+        log.warning("airdrop basis failed", extra={"mint": mint, "error": net.redact(repr(e))})
         return None  # not cached, so a transient failure is retried next time
     store(key, result or False, BASIS_TTL)
     return result

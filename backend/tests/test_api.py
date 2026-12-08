@@ -6,7 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import coingecko, main, net, positions
-from app.verdict import decide
+from app import solana
+from app.verdict import decide, is_major
 
 FX = Path(__file__).parent / "fixtures"
 WALLET = "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY"
@@ -62,7 +63,7 @@ def by_mint(data):
 POSITION_KEYS = {"mint", "token_program", "token_account", "symbol", "name", "image", "amount", "decimals",
                  "raw_amount", "price_usd", "reserve_usd", "value_usd", "value_uncapped_usd", "cost_basis_usd",
                  "basis_source", "unrealized_pnl_usd", "gt_score", "verdict", "reasons", "frozen", "sources",
-                 "basis_received_at"}
+                 "basis_received_at", "is_native", "close_blocked_reason"}
 SUMMARY_KEYS = {"positions", "indexed", "priced", "value_now_usd", "cost_basis_usd", "unrealized_pnl_usd",
                 "dead_count", "sell_count", "rent_reclaimable_sol", "hidden_positions", "unpriced_mints"}
 
@@ -122,7 +123,7 @@ def test_no_key_degrades_to_review(client, monkeypatch):
     monkeypatch.delenv("CG_API_KEY")
     d = client.get(f"/positions/{WALLET}").json()
     held = [p for p in d["positions"] if p["raw_amount"] != "0"]
-    assert all(p["verdict"] == "REVIEW" for p in held)
+    assert all(p["verdict"] == ("KEEP" if is_major(p["mint"]) else "REVIEW") for p in held)
     assert d["summary"]["priced"] == 0
 
 
@@ -163,6 +164,11 @@ def test_verdict_rules():
     assert common(raw_amount="0", indexed=False)[0] == "BURN"       # close-only
     assert common(frozen=True, raw_amount="0") == ("REVIEW", ["Frozen by issuer"])
     assert common(mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v")[0] == "KEEP"
+    usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+    assert common(mint=usdc, market_checked=False)[0] == "KEEP"   # majors survive missing data
+    assert common(mint=usdc, reserve_usd=0.0)[0] == "KEEP"        # and a bogus zero reserve
+    assert common(mint=usdc, indexed=False, reserve_usd=None)[0] == "KEEP"
+    assert common(mint=usdc, raw_amount="0")[0] == "BURN"         # an empty major account can still close
 
 
 RUG = "B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"
@@ -371,3 +377,72 @@ def test_json_log_lines():
     rec.path, rec.status = "/health", 200
     line = json.loads(main.JsonFormatter().format(rec))
     assert line["msg"] == "request" and line["path"] == "/health" and line["status"] == 200 and line["level"] == "INFO"
+
+
+def test_rate_limit_keys_on_last_forwarded_hop(client):
+    codes = [client.get("/demo", headers={"x-forwarded-for": f"10.0.0.{i}, 203.0.113.9"}).status_code
+             for i in range(31)]
+    assert codes[-1] == 429  # rotating the spoofable first hop does not reset the bucket
+    assert client.get("/demo", headers={"x-forwarded-for": "203.0.113.10"}).status_code == 200
+    main._hits["198.51.100.1"] = main.deque([0.0])  # idle long ago
+    client.get("/demo")
+    assert "198.51.100.1" not in main._hits
+
+
+def test_report_is_cached_briefly(client):
+    client.get(f"/positions/{WALLET}")
+    client.get(f"/positions/{WALLET}")
+    assert len([c for c in CALLS if c.method == "POST"]) == 2  # one report = 2 RPC calls; the repeat is cached
+
+
+def test_unparseable_account_is_skipped_not_fatal(client, monkeypatch):
+    spl = fx("rpc_spl.json")
+    spl["result"]["value"][0]["account"]["data"] = ["AAAA", "base64"]
+    monkeypatch.setattr("tests.test_api.fx", lambda n: spl if n == "rpc_spl.json" else json.loads((FX / n).read_text()))
+    d = client.get(f"/positions/{WALLET}").json()
+    assert d["summary"]["positions"] == 8
+    assert "1 spl-token accounts could not be read and are missing from this report" in d["warnings"]
+
+
+def test_unexpected_crash_is_502_not_500(client, monkeypatch):
+    async def boom(*a, **k):
+        raise ZeroDivisionError
+    monkeypatch.setattr(main, "build", boom)
+    assert client.get(f"/positions/{WALLET}").status_code == 502
+
+
+def test_rpc_key_never_logged(client, monkeypatch, caplog):
+    monkeypatch.setenv("RPC_URL", "https://rpc.example.com/?api-key=placeholder-secret")
+    monkeypatch.setattr("tests.test_api.OVERRIDE", lambda req: httpx.Response(503) if req.method == "POST" else None)
+    with caplog.at_level("INFO"):
+        assert client.get(f"/positions/{WALLET}").status_code == 502
+    assert caplog.records and not any("placeholder-secret" in str(r.__dict__) for r in caplog.records)
+    assert "secret" not in net.redact("Server error for url 'https://rpc.x/?api-key=secret'")
+
+
+def test_close_blocked_reason_and_is_native():
+    w = WALLET
+    assert solana.close_blocked_reason({}, w) is None
+    assert solana.close_blocked_reason({"closeAuthority": w}, w) is None
+    assert solana.close_blocked_reason({"closeAuthority": "Other1111111111111111111111111111"}, w).startswith("Close authority")
+    fee = {"extensions": [{"extension": "transferFeeAmount", "state": {"withheldAmount": 5}}]}
+    assert solana.close_blocked_reason(fee, w).startswith("Withheld transfer fees")
+    assert solana.close_blocked_reason({"extensions": [{"extension": "transferFeeAmount",
+                                                        "state": {"withheldAmount": 0}}]}, w) is None
+    assert solana.close_blocked_reason({"extensions": [{"extension": "confidentialTransferAccount", "state": {}}]},
+                                       w).startswith("Confidential")
+
+
+def test_blocked_empty_account_reports_no_rent(client, monkeypatch):
+    t22 = fx("rpc_token2022.json")
+    info = t22["result"]["value"][0]["account"]["data"]["parsed"]["info"]
+    info["tokenAmount"]["amount"] = "0"
+    info["isNative"] = False
+    info["extensions"].append({"extension": "transferFeeAmount", "state": {"withheldAmount": 7}})
+    monkeypatch.setattr("tests.test_api.fx",
+                        lambda n: t22 if n == "rpc_token2022.json" else json.loads((FX / n).read_text()))
+    d = client.get(f"/positions/{WALLET}").json()
+    moon = by_mint(d)[MOON]
+    assert moon["verdict"] == "BURN" and moon["close_blocked_reason"].startswith("Withheld")
+    assert moon["reasons"][-1].startswith("Account cannot be closed yet") and moon["is_native"] is False
+    assert d["summary"]["rent_reclaimable_sol"] == pytest.approx(2 * 2039280 / 1e9)  # MOON's 2074080 excluded

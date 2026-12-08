@@ -36,9 +36,7 @@ def _sources(mint: str, account: str | None, network: str) -> list[dict]:
 
 
 async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
-    accounts, failed_programs = await solana.token_accounts(client, wallet, network)
-    warnings = [f"Could not read {p} accounts from Solana RPC; they are missing from this report"
-                for p in failed_programs]
+    accounts, warnings = await solana.token_accounts(client, wallet, network)
 
     found, checked, pnl, pnl_complete, unpriced = {}, set(), {}, False, set()
     if network == "mainnet":
@@ -66,7 +64,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         if network == "devnet" and a["raw_amount"] != "0" and not a["frozen"]:
             # Devnet tokens have no market; mark them burnable so the burn flow can be tested.
             return "BURN", ["Devnet test token, no market data"]
-        if row["mint"] in unpriced:
+        if row["mint"] in unpriced and not is_major(row["mint"]):
             return "REVIEW", [f"Not priced: this wallet holds over {MAX_PRICED_MINTS} tokens and only "
                               f"the first {MAX_PRICED_MINTS} were checked"]
         return decide(
@@ -99,9 +97,12 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "price_usd": price, "reserve_usd": reserve, "value_usd": value, "value_uncapped_usd": uncapped,
             "cost_basis_usd": basis, "basis_source": basis_source, "basis_received_at": None,
             "unrealized_pnl_usd": upnl, "gt_score": None, "frozen": a["frozen"],
+            "is_native": a["is_native"], "close_blocked_reason": a["close_blocked_reason"],
             "sources": _sources(mint, a["token_account"], network),
         }
         row["verdict"], row["reasons"] = judge(row, a)
+        if row["verdict"] == "BURN" and a["close_blocked_reason"]:
+            row["reasons"].append(f"Account cannot be closed yet: {a['close_blocked_reason']}")
         rows.append((row, a, bool(attrs)))
 
     rows.sort(key=lambda r: r[0]["value_usd"] if r[0]["value_usd"] is not None else -1, reverse=True)
@@ -132,7 +133,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
 
         scores, _ = await asyncio.gather(
             coingecko.gt_scores(client, [r[0]["mint"] for r in visible if r[2]]),
-            asyncio.gather(*(airdrop(row, a) for row, a in candidates)),
+            # return_exceptions: one failed airdrop lookup leaves that basis unknown, nothing more
+            asyncio.gather(*(airdrop(row, a) for row, a in candidates), return_exceptions=True),
         )
         for r in visible:
             r[0]["gt_score"] = scores.get(r[0]["mint"])
@@ -158,8 +160,10 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             # Dead accounts beyond the top-25 cap still count: their rent is still reclaimable.
             "dead_count": sum(r[0]["verdict"] == "BURN" for r in rows),
             "sell_count": sum(p["verdict"] == "SELL" for p in positions),
-            # Burning then closing returns the account's actual rent deposit (~0.00203928 SOL).
-            "rent_reclaimable_sol": sum(r[1]["lamports"] for r in rows if r[0]["verdict"] == "BURN") / 1e9,
+            # Burning then closing returns the account's actual rent deposit (~0.00203928 SOL);
+            # accounts whose close is blocked return nothing yet.
+            "rent_reclaimable_sol": sum(r[1]["lamports"] for r in rows
+                                        if r[0]["verdict"] == "BURN" and not r[1]["close_blocked_reason"]) / 1e9,
         },
         "positions": positions,
         "attribution": ATTRIBUTION,
