@@ -1,13 +1,14 @@
 """Edge cases for the positions API: verdict table, reserve cap, devnet, validation, rate limit,
 upstream failures, top-25 cap, Token-2022 and frozen accounts. No network: every call hits a MockTransport."""
 import json
+import time
 from types import SimpleNamespace
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import coingecko, main
+from app import coingecko, main, net
 from app.verdict import DEAD_RESERVE_USD, MAJOR_MINTS, SELLABLE_RESERVE_USD, decide
 
 WALLET = "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY"
@@ -76,8 +77,11 @@ def up(monkeypatch):
     real = httpx.AsyncClient
     monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(u), **kw))
     monkeypatch.setenv("CG_API_KEY", "test-placeholder")
-    monkeypatch.setenv("CG_PLAN", "demo")
+    monkeypatch.setenv("CG_PLAN", "pro")  # wallet PnL is pro-only
+    monkeypatch.delenv("CG_DEMO_API_KEY", raising=False)
     monkeypatch.delenv("DEMO_WALLET", raising=False)
+    monkeypatch.setattr(net, "BACKOFF", 0)
+    monkeypatch.setattr(coingecko, "_pro_rejected_until", 0.0)
     coingecko._cache.clear()
     main._hits.clear()
     return u
@@ -145,12 +149,11 @@ def test_huge_raw_amount_parses():
     assert v(raw_amount=str(2**64 - 1))[0] == "SELL"
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: verdict.py checks market_checked/indexed before is_major, so a "
-                   "major (USDC, wSOL...) becomes REVIEW (burnable in the app, no value prompt) whenever "
-                   "CoinGecko is down or no key is set; MAJOR_MINTS says majors are 'always KEEP'")
 @pytest.mark.parametrize("mint", list(MAJOR_MINTS))
-def test_majors_stay_keep_when_market_lookup_fails(mint):
+def test_majors_stay_keep_whatever_the_market_data(mint):
     assert v(mint=mint, market_checked=False)[0] == "KEEP"
+    assert v(mint=mint, indexed=False, reserve_usd=None)[0] == "KEEP"
+    assert v(mint=mint, reserve_usd=1.0)[0] == "KEEP"   # odd reserve data never burns a major
 
 
 # ---------------------------------------------------------------- reserve cap
@@ -253,8 +256,6 @@ def test_raw_path_traversal_is_not_served(up, api):
     assert r.status_code == 404 and up.requests == []
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: main.py BASE58 uses re.match with '$', which also matches before "
-                   "a trailing newline, so '<wallet>\\n' passes validation and is sent upstream")
 def test_trailing_newline_rejected(up, api):
     r = api.get(f"/positions/{WALLET}%0A")
     assert r.status_code == 400 and up.requests == []
@@ -272,7 +273,7 @@ class Clock:
 
 def test_rate_limit_window_resets(api, monkeypatch):
     clock = Clock()
-    monkeypatch.setattr(main, "time", SimpleNamespace(time=clock))
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=clock, perf_counter=time.perf_counter))
     for _ in range(main.RATE_LIMIT):
         assert api.get("/demo").status_code == 200
     assert api.get("/demo").status_code == 429
@@ -286,16 +287,17 @@ def test_rate_limit_window_resets(api, monkeypatch):
 
 
 def test_rate_limit_is_per_client_ip(api, monkeypatch):
-    monkeypatch.setattr(main, "time", SimpleNamespace(time=Clock()))
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=Clock(), perf_counter=time.perf_counter))
     for _ in range(main.RATE_LIMIT):
         api.get("/demo", headers={"x-forwarded-for": "1.1.1.1"})
-    assert api.get("/demo", headers={"x-forwarded-for": "1.1.1.1, 10.0.0.1"}).status_code == 429
-    assert api.get("/demo", headers={"x-forwarded-for": "2.2.2.2"}).status_code == 200
+    # the last hop (added by the proxy) is the client; earlier hops are ignored
+    assert api.get("/demo", headers={"x-forwarded-for": "6.6.6.6, 1.1.1.1"}).status_code == 429
+    assert api.get("/demo", headers={"x-forwarded-for": "1.1.1.1, 2.2.2.2"}).status_code == 200
 
 
 def test_rejected_requests_do_not_extend_the_window(api, monkeypatch):
     clock = Clock()
-    monkeypatch.setattr(main, "time", SimpleNamespace(time=clock))
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=clock, perf_counter=time.perf_counter))
     for _ in range(main.RATE_LIMIT):
         api.get("/demo")
     for _ in range(5):
@@ -305,13 +307,11 @@ def test_rejected_requests_do_not_extend_the_window(api, monkeypatch):
     assert api.get("/demo").status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: main.py takes the FIRST X-Forwarded-For entry, which the client "
-                   "controls, so rotating that header bypasses the limit entirely")
 def test_rate_limit_not_bypassed_by_spoofed_forwarded_for(api, monkeypatch):
-    monkeypatch.setattr(main, "time", SimpleNamespace(time=Clock()))
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=Clock(), perf_counter=time.perf_counter))
     codes = [api.get("/demo", headers={"x-forwarded-for": f"9.9.9.{i}, 203.0.113.7"}).status_code
              for i in range(main.RATE_LIMIT + 5)]
-    assert 429 in codes
+    assert codes[-1] == 429
 
 
 # ---------------------------------------------------------------- CoinGecko failures degrade to REVIEW
@@ -357,8 +357,15 @@ def test_failed_market_lookup_is_not_cached(up, api):
     assert rows(get(api))["Held"]["price_usd"] == 1.0
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: coingecko.wallet_pnl stores {} in the cache for BASIS_TTL (600s) "
-                   "after a failed call, so one 429 hides cost basis (SELL becomes REVIEW) for 10 minutes")
+def test_complete_report_is_cached(up, api):
+    up.spl = [acct("Held", "M1")]
+    up.markets = {"M1": attrs("M1")}
+    get(api)
+    n = len(up.requests)
+    get(api)
+    assert len(up.requests) == n
+
+
 def test_failed_pnl_lookup_is_not_cached(up, api):
     up.spl = [acct("Held", "M1")]
     up.markets = {"M1": attrs("M1", reserve="5000")}
@@ -369,8 +376,6 @@ def test_failed_pnl_lookup_is_not_cached(up, api):
     assert rows(get(api))["Held"]["verdict"] == "SELL"
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: coingecko.markets only catches httpx.HTTPError; a 200 with a "
-                   "non-JSON body (e.g. a CDN error page) raises JSONDecodeError and the API returns 500")
 def test_coingecko_html_200_degrades_to_review(up, api):
     up.spl = [acct("Held", "M1")]
     up.cg = lambda req: httpx.Response(200, text="<html>Just a moment...</html>")
@@ -401,8 +406,6 @@ def test_rpc_failure_is_502(up, api, rpc):
     assert up.cg_urls() == []
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: solana.token_accounts calls r.json() unguarded and main._positions "
-                   "only maps HTTPError/RuntimeError to 502, so an RPC 200 with a non-JSON body is a 500")
 def test_rpc_non_json_is_502(up, api):
     up.rpc = lambda req: httpx.Response(200, text="<html>bad gateway</html>")
     assert api.get(f"/positions/{WALLET}").status_code == 502
@@ -428,7 +431,7 @@ def test_top_25_ordering_and_ties(up, api):
     up.markets["ZERO"] = attrs("ZERO", price="0")
     d = get(api)
     order = [p["token_account"] for p in d["positions"]]
-    assert len(order) == 25 and d["summary"]["positions"] == 25
+    assert len(order) == 25 and d["summary"]["positions"] == 25 and d["summary"]["hidden_positions"] == 5
     assert order[:5] == [f"P{i}" for i in range(5)]
     assert order[5:15] == [f"T{i}" for i in range(10)]    # ties keep RPC order (stable sort)
     assert order[15:18] == ["Z0", "Z1", "Z2"]             # $0 ranks above unknown value
