@@ -4,6 +4,8 @@
   "wallet": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
   "network": "mainnet",
   "generated_at": "2026-12-08T18:50:01.082313+00:00",
+  "coingecko_plan": null,
+  "warnings": [],
   "summary": {
     "positions": 9,
     "indexed": 6,
@@ -13,7 +15,9 @@
     "unrealized_pnl_usd": -32100.0,
     "dead_count": 2,
     "sell_count": 1,
-    "rent_reclaimable_sol": 0.00407856
+    "rent_reclaimable_sol": 0.00407856,
+    "hidden_positions": 0,
+    "unpriced_mints": 0
   },
   "positions": [
     {
@@ -48,7 +52,8 @@
       "verdict": "KEEP",
       "reasons": [
         "Major token (BONK)"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN",
@@ -83,7 +88,8 @@
       "reasons": [
         "At a loss of $33,000.00",
         "Pool reserve $1,500 is deep enough to exit"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump",
@@ -117,7 +123,8 @@
       "verdict": "KEEP",
       "reasons": [
         "In profit by $900.00"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -151,7 +158,8 @@
       "verdict": "KEEP",
       "reasons": [
         "Major token (USDC)"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "4UAKiJ5pqdaSzUXbGETtjJ8s1HisznLZN2boCfBbNbUT",
@@ -185,7 +193,8 @@
       "verdict": "BURN",
       "reasons": [
         "Pool reserve is $12.50, under $50: no real market left"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
@@ -219,7 +228,8 @@
       "verdict": "KEEP",
       "reasons": [
         "Major token (JUP)"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "2PGzsg8yeAXRA6i9WYztBs3YWdbr4jRbixM1oTZEArX7",
@@ -253,7 +263,8 @@
       "verdict": "REVIEW",
       "reasons": [
         "Frozen by issuer"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "ARsXQpTRdmQu2pQ8HeBxSXnEoWKh7TKvQsLohT4Pke5e",
@@ -287,7 +298,8 @@
       "verdict": "BURN",
       "reasons": [
         "Empty account: close it to reclaim its rent deposit"
-      ]
+      ],
+      "basis_received_at": null
     },
     {
       "mint": "CT4BJTcwKDa5P19Cq4uqDK8hcBwWooB2rnDyTAXvXT5K",
@@ -321,7 +333,8 @@
       "verdict": "REVIEW",
       "reasons": [
         "Not indexed by CoinGecko; unknown tokens are never auto-burned"
-      ]
+      ],
+      "basis_received_at": null
     }
   ],
   "attribution": {

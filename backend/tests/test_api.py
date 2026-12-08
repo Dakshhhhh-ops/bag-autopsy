@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import coingecko, main
+from app import coingecko, main, net, positions
 from app.verdict import decide
 
 FX = Path(__file__).parent / "fixtures"
@@ -16,7 +16,14 @@ def fx(name):
     return json.loads((FX / name).read_text())
 
 
+OVERRIDE = None  # tests set this to a function returning a Response (or None to fall through)
+CALLS: list[httpx.Request] = []
+
+
 def handler(request: httpx.Request) -> httpx.Response:
+    CALLS.append(request)
+    if OVERRIDE and (r := OVERRIDE(request)) is not None:
+        return r
     url = str(request.url)
     if request.method == "POST":  # Solana JSON-RPC
         program = json.loads(request.content)["params"][1]["programId"]
@@ -37,7 +44,12 @@ def client(monkeypatch):
     real = httpx.AsyncClient
     monkeypatch.setattr(main.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     monkeypatch.setenv("CG_API_KEY", "test-placeholder")
-    monkeypatch.setenv("CG_PLAN", "demo")
+    monkeypatch.setenv("CG_PLAN", "pro")
+    monkeypatch.delenv("CG_DEMO_API_KEY", raising=False)
+    monkeypatch.setattr(net, "BACKOFF", 0)
+    monkeypatch.setattr(coingecko, "_pro_rejected_until", 0.0)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", None)
+    CALLS.clear()
     coingecko._cache.clear()
     main._hits.clear()
     return TestClient(main.app)
@@ -49,14 +61,17 @@ def by_mint(data):
 
 POSITION_KEYS = {"mint", "token_program", "token_account", "symbol", "name", "image", "amount", "decimals",
                  "raw_amount", "price_usd", "reserve_usd", "value_usd", "value_uncapped_usd", "cost_basis_usd",
-                 "basis_source", "unrealized_pnl_usd", "gt_score", "verdict", "reasons", "frozen", "sources"}
+                 "basis_source", "unrealized_pnl_usd", "gt_score", "verdict", "reasons", "frozen", "sources",
+                 "basis_received_at"}
 SUMMARY_KEYS = {"positions", "indexed", "priced", "value_now_usd", "cost_basis_usd", "unrealized_pnl_usd",
-                "dead_count", "sell_count", "rent_reclaimable_sol"}
+                "dead_count", "sell_count", "rent_reclaimable_sol", "hidden_positions", "unpriced_mints"}
 
 
 def test_response_shape(client):
     d = client.get(f"/positions/{WALLET}").json()
-    assert set(d) == {"wallet", "network", "generated_at", "summary", "positions", "attribution"}
+    assert set(d) == {"wallet", "network", "generated_at", "summary", "positions", "attribution",
+                      "coingecko_plan", "warnings"}
+    assert d["coingecko_plan"] == "pro" and d["warnings"] == []
     assert set(d["summary"]) == SUMMARY_KEYS
     assert d["attribution"] == {"text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api"}
     for p in d["positions"]:
@@ -122,7 +137,12 @@ def test_top_25_cap(client, monkeypatch):
     spl = fx("rpc_spl.json")
     spl["result"]["value"] = spl["result"]["value"] * 4  # 32 accounts
     monkeypatch.setattr("tests.test_api.fx", lambda n: spl if n == "rpc_spl.json" else json.loads((FX / n).read_text()))
-    assert client.get(f"/positions/{WALLET}").json()["summary"]["positions"] == 25
+    s = client.get(f"/positions/{WALLET}").json()["summary"]
+    assert s["positions"] == 25 and s["hidden_positions"] == 8
+    # 4 copies each of the empty account and the $12.5-reserve token are BURN; the empty ones sort last
+    # (no value) so they sit in the hidden tail, yet they still count.
+    assert s["dead_count"] == 8
+    assert s["rent_reclaimable_sol"] == pytest.approx(8 * 2039280 / 1e9)
 
 
 def common(**kw):
@@ -143,3 +163,211 @@ def test_verdict_rules():
     assert common(raw_amount="0", indexed=False)[0] == "BURN"       # close-only
     assert common(frozen=True, raw_amount="0") == ("REVIEW", ["Frozen by issuer"])
     assert common(mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v")[0] == "KEEP"
+
+
+RUG = "B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"
+MOON = "mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump"
+
+
+def calls(fragment):
+    return [r for r in CALLS if fragment in str(r.url)]
+
+
+def test_pnl_is_paginated(client, monkeypatch):
+    monkeypatch.setattr(coingecko, "PNL_PER_PAGE", 1)
+    stats = fx("cg_wallet_pnl.json")["data"]["attributes"]["token_stats"]
+
+    def pages(req):
+        if "/pnl" in str(req.url):
+            page = int(req.url.params["page"])
+            body = fx("cg_wallet_pnl.json")
+            body["data"]["attributes"]["token_stats"] = stats[page - 1:page]
+            return httpx.Response(200, json=body)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", pages)
+    p = by_mint(client.get(f"/positions/{WALLET}").json())
+    assert p[RUG]["basis_source"] == p[MOON]["basis_source"] == "coingecko_wallet_pnl"
+    assert [r.url.params["page"] for r in calls("/pnl")] == ["1", "2", "3"]  # page 3 is short, so it stops
+
+
+def test_pnl_page_failure_keeps_earlier_pages(client, monkeypatch):
+    monkeypatch.setattr(coingecko, "PNL_PER_PAGE", 1)
+    stats = fx("cg_wallet_pnl.json")["data"]["attributes"]["token_stats"]
+
+    def pages(req):
+        if "/pnl" in str(req.url):
+            if req.url.params["page"] != "1":
+                return httpx.Response(500)
+            body = fx("cg_wallet_pnl.json")
+            body["data"]["attributes"]["token_stats"] = stats[:1]
+            return httpx.Response(200, json=body)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", pages)
+    d = client.get(f"/positions/{WALLET}").json()
+    p = by_mint(d)
+    assert p[RUG]["basis_source"] == "coingecko_wallet_pnl" and p[MOON]["basis_source"] == "unknown"
+    assert "Cost basis data incomplete right now" in d["warnings"]
+    assert not calls("/transfers")  # incomplete PnL can't prove "never bought", so no airdrop lookup
+
+
+def test_over_cap_mints_are_review_and_counted(client, monkeypatch):
+    monkeypatch.setattr(positions, "MAX_PRICED_MINTS", 2)
+    d = client.get(f"/positions/{WALLET}").json()
+    assert d["summary"]["unpriced_mints"] == 5  # 7 held, unfrozen mints; majors are priced first
+    p = by_mint(d)
+    assert p["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"]["price_usd"] is not None
+    assert p[MOON]["verdict"] == "REVIEW" and p[MOON]["reasons"][0].startswith("Not priced")
+    assert len(calls("/tokens/multi/")[0].url.path.split("/multi/")[1].split(",")) == 2
+    assert any("only the first 2 were priced" in w for w in d["warnings"])
+
+
+def test_retries_429_from_coingecko_and_rpc(client, monkeypatch):
+    seen = set()
+
+    def once_429(req):
+        kind = "rpc" if req.method == "POST" else "/tokens/multi/" if "/tokens/multi/" in str(req.url) else None
+        if kind and kind not in seen:
+            seen.add(kind)
+            return httpx.Response(429, headers={"retry-after": "0"})
+    monkeypatch.setattr("tests.test_api.OVERRIDE", once_429)
+    d = client.get(f"/positions/{WALLET}").json()
+    assert d["summary"]["positions"] == 9 and d["summary"]["priced"] == 6 and d["warnings"] == []
+    assert len(calls("/tokens/multi/")) == 2
+
+
+def test_one_failed_batch_does_not_blank_report(client, monkeypatch):
+    monkeypatch.setattr(coingecko, "batch_size", lambda: 3)
+
+    def fail_some(req):
+        if "/tokens/multi/" in str(req.url) and RUG in str(req.url):
+            return httpx.Response(500)
+        if req.method == "POST" and json.loads(req.content)["params"][1]["programId"].startswith("Tokenz"):
+            return httpx.Response(503)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", fail_some)
+    r = client.get(f"/positions/{WALLET}")
+    assert r.status_code == 200
+    d = r.json()
+    p = by_mint(d)
+    assert MOON not in p and d["summary"]["positions"] == 8  # token-2022 call failed, SPL rows remain
+    assert p["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"]["price_usd"] is not None
+    assert p[RUG]["verdict"] == "REVIEW" and p[RUG]["reasons"][0].startswith("Market data unavailable")
+    assert any("token-2022" in w for w in d["warnings"])
+    assert any(w.startswith("Market data unavailable for") for w in d["warnings"])
+    assert len([c for c in calls("/tokens/multi/") if RUG in str(c.url)]) == net.ATTEMPTS  # 5xx retried
+
+
+def test_rpc_down_is_502(client, monkeypatch):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", lambda req: httpx.Response(503) if req.method == "POST" else None)
+    assert client.get(f"/positions/{WALLET}").status_code == 502
+
+
+def test_demo_key_fallback_when_pro_key_rejected(client, monkeypatch):
+    monkeypatch.setenv("CG_DEMO_API_KEY", "demo-placeholder")
+    monkeypatch.setattr("tests.test_api.OVERRIDE",
+                        lambda req: httpx.Response(401) if req.url.host == "pro-api.coingecko.com" else None)
+    d = client.get(f"/positions/{WALLET}").json()
+    assert d["coingecko_plan"] == "demo" and d["summary"]["priced"] == 6
+    assert all(p["basis_source"] == "unknown" for p in d["positions"])  # PnL is not on Demo
+    assert "CoinGecko demo key in use: cost basis unavailable" in d["warnings"]
+    demo_calls = [c for c in CALLS if c.url.host == "api.coingecko.com"]
+    assert demo_calls and all(c.headers["x-cg-demo-api-key"] == "demo-placeholder" for c in demo_calls)
+    assert not [c for c in demo_calls if "/pnl" in str(c.url) or "/transfers" in str(c.url)]
+    multi = [c for c in demo_calls if "/tokens/multi/" in str(c.url)][0]
+    assert len(multi.url.path.split("/multi/")[1].split(",")) <= 30  # Demo batch limit
+    CALLS.clear()
+    coingecko._cache.clear()
+    client.get(f"/positions/{WALLET}")
+    assert not [c for c in CALLS if c.url.host == "pro-api.coingecko.com"]  # rejection is remembered
+
+
+def airdrop_routes(transfer_raw="69000000000000", candles=((1795687200, 1, 1, 1, 0.00002, 10),)):
+    """RUG not in PnL (never bought), one inbound transfer, and a pool candle at receipt."""
+    def route(req):
+        url = str(req.url)
+        if "/pnl" in url:
+            body = fx("cg_wallet_pnl.json")
+            body["data"]["attributes"]["token_stats"] = [t for t in body["data"]["attributes"]["token_stats"]
+                                                         if t["address"] != RUG]
+            return httpx.Response(200, json=body)
+        if "/tokens/multi/" in url:
+            asked = url.split("/tokens/multi/")[1].split("?")[0].split(",")
+            data = [d for d in fx("cg_tokens_multi.json")["data"] if d["attributes"]["address"] in asked]
+            for d in data:
+                if d["attributes"]["address"] == RUG:
+                    d["relationships"]["top_pools"]["data"] = [{"id": "solana_PooLRugxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                                                                 "type": "pool"}]
+            return httpx.Response(200, json={"data": data})
+        if "/transfers" in url:
+            return httpx.Response(200, json={"data": [{"id": "solana_1_tx_0_in", "type": "transfer", "attributes": {
+                "block_number": 1, "tx_hash": "tx", "direction": "in", "token_address": RUG,
+                "amount_raw": transfer_raw, "amount": None, "block_timestamp": "2026-11-26T07:20:30Z",
+                "from_address": "someone", "to_address": WALLET, "name": "RUG", "symbol": "RUG", "decimals": 6}}],
+                "meta": {"next_cursor": None}})
+        if "/ohlcv/" in url:
+            return httpx.Response(200, json={"data": {"id": "x", "type": "ohlcv_request_response", "attributes": {
+                "ohlcv_list": [list(c) for c in candles]}}, "meta": {}})
+    return route
+
+
+def test_airdrop_valued_at_receipt(client, monkeypatch):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", airdrop_routes())
+    rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]
+    assert rug["basis_source"] == "airdrop_value_at_receipt"
+    assert rug["cost_basis_usd"] == pytest.approx(69_000_000 * 0.00002)
+    assert rug["basis_received_at"] == "2026-11-26T07:20:30+00:00"
+    assert rug["unrealized_pnl_usd"] == pytest.approx(1500.0 - 1380.0) and rug["verdict"] == "KEEP"
+    t = calls("/transfers")[0].url
+    assert t.path.endswith(f"/onchain/networks/solana/wallets/{WALLET}/transfers")
+    assert t.params["token"] == RUG and t.params["direction"] == "in" and t.params["from"] and t.params["to"]
+    o = calls("/ohlcv/")[0].url
+    assert o.path.endswith("/pools/PooLRugxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/ohlcv/minute")
+    assert o.params["token"] == RUG and o.params["currency"] == "usd"
+    assert o.params["before_timestamp"] == "1795677630"  # 2026-11-26T07:20:30Z
+    assert not [c for c in CALLS if "/transfers" in str(c.url) and MOON in str(c.url)]  # MOON was bought
+
+
+@pytest.mark.parametrize("routes", [
+    airdrop_routes(transfer_raw="10000000000000"),  # receipts found cover only 10M of the 69M held
+    airdrop_routes(candles=()),                     # no price data at receipt time
+    airdrop_routes(candles=((1795000000, 1, 1, 1, 0.5, 1),)),  # last trade over a day before receipt
+])
+def test_airdrop_stays_unknown_without_data(client, monkeypatch, routes):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", routes)
+    rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]
+    assert rug["basis_source"] == "unknown" and rug["cost_basis_usd"] is None and rug["verdict"] == "REVIEW"
+    assert rug["basis_received_at"] is None
+
+
+def test_airdrop_lookback_is_bounded(client, monkeypatch):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", airdrop_routes(transfer_raw="1"))
+    client.get(f"/positions/{WALLET}")
+    assert len(calls("/transfers")) == coingecko.TRANSFER_WINDOWS
+
+
+def test_token_detail(client, monkeypatch):
+    d = client.get(f"/token/{MOON}").json()
+    assert d["gt_score"] == 42.5 and d["mint_authority"] == "no" and d["freeze_authority"] == "no"
+    assert d["reserve_usd"] == 200000.0 and d["symbol"] == "MOON" and d["is_honeypot"] == "no"
+    assert d["field_sources"]["gt_score"].endswith(f"/tokens/{MOON}/info (gt_score)")
+    assert d["field_sources"]["reserve_usd"].endswith("(total_reserve_in_usd)")
+    assert d["attribution"]["url"] == "https://www.coingecko.com/en/api" and d["sources"]
+    assert client.get("/token/0OIl0OIl0OIl0OIl0OIl0OIl0OIl0OIl").status_code == 400
+    unknown = "CT4BJTcwKDa5P19Cq4uqDK8hcBwWooB2rnDyTAXvXT5K"
+    monkeypatch.setattr("tests.test_api.OVERRIDE", lambda req: httpx.Response(404) if "/info" in str(req.url) else None)
+    assert client.get(f"/token/{unknown}").status_code == 404
+    monkeypatch.delenv("CG_API_KEY")
+    assert client.get(f"/token/{MOON}").status_code == 503
+
+
+def test_version(client, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "abc123")
+    assert client.get("/version").json()["git_sha"] == "abc123"
+    monkeypatch.delenv("RENDER_GIT_COMMIT")
+    assert client.get("/version").json()["git_sha"] is None
+    assert client.get("/health").json()["coingecko_plan"] == "pro"
+
+
+def test_json_log_lines():
+    import logging
+    rec = logging.LogRecord("bag-autopsy", logging.INFO, __file__, 1, "request", None, None)
+    rec.path, rec.status = "/health", 200
+    line = json.loads(main.JsonFormatter().format(rec))
+    assert line["msg"] == "request" and line["path"] == "/health" and line["status"] == 200 and line["level"] == "INFO"

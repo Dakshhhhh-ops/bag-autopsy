@@ -1,6 +1,11 @@
+import logging
 import os
 
 import httpx
+
+from . import net
+
+log = logging.getLogger("bag-autopsy.rpc")
 
 TOKEN_PROGRAMS = {
     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": "spl-token",
@@ -14,19 +19,27 @@ def rpc_url(network: str) -> str:
     return os.getenv("RPC_URL", "https://api.mainnet-beta.solana.com")
 
 
-async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -> list[dict]:
-    """All SPL and Token-2022 accounts owned by wallet, flattened."""
-    out = []
+async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -> tuple[list[dict], list[str]]:
+    """(All SPL and Token-2022 accounts owned by wallet, flattened; programs that failed).
+
+    One failed program call keeps the other's accounts; only both failing raises."""
+    out, failed = [], []
     for program_id, label in TOKEN_PROGRAMS.items():
-        r = await client.post(rpc_url(network), json={
-            "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
-            "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
-        })
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            raise RuntimeError(f"RPC error: {body['error']}")
-        for acc in body["result"]["value"]:
+        try:
+            r = await net.request(client, "POST", rpc_url(network), json={
+                "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
+                "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
+            })
+            r.raise_for_status()
+            body = r.json()
+            if "error" in body:
+                raise RuntimeError(f"RPC error: {body['error']}")
+            values = body["result"]["value"]
+        except (httpx.HTTPError, RuntimeError, ValueError, KeyError) as e:
+            log.warning("token accounts call failed", extra={"program": label, "error": repr(e)})
+            failed.append(label)
+            continue
+        for acc in values:
             info = acc["account"]["data"]["parsed"]["info"]
             amt = info["tokenAmount"]
             out.append({
@@ -39,4 +52,6 @@ async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -
                 "frozen": info.get("state") == "frozen",
                 "lamports": acc["account"]["lamports"],
             })
-    return out
+    if len(failed) == len(TOKEN_PROGRAMS):
+        raise RuntimeError("RPC failed for every token program")
+    return out, failed
