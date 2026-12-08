@@ -130,5 +130,6 @@
       "sources": []
     }
   ],
-  "attribution": { "text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api" }
+  "attribution": { "text": "Sample data, not real results", "url": "" },
+  "sample_data": true
 }

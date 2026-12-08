@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react'
+import { ReactNode, useRef, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
 import { appStyles, colors, verdictColor } from '@/constants/app-styles'
 import { Verdict } from '@/lib/types'
@@ -86,8 +86,11 @@ export type Status = { ok: boolean; text: string } | null
 export function useAction() {
   const [busy, setBusy] = useState<string | null>(null)
   const [status, setStatus] = useState<Status>(null)
+  // a ref, not state: a second tap in the same render would still see busy === null
+  const running = useRef(false)
   async function run(name: string, fn: () => Promise<string | void>) {
-    if (busy) return
+    if (running.current) return
+    running.current = true
     setBusy(name)
     setStatus(null)
     try {
@@ -96,6 +99,7 @@ export function useAction() {
     } catch (e) {
       setStatus({ ok: false, text: `${name} failed: ${formatError(e)}` })
     } finally {
+      running.current = false
       setBusy(null)
     }
   }

@@ -25,6 +25,9 @@ export type Position = {
   reasons: string[]
   frozen: boolean
   sources: { label: string; url: string }[]
+  // backend v2; the app re-checks both on chain before signing
+  is_native?: boolean
+  close_blocked_reason?: string | null
 }
 
 export type Summary = {

@@ -1,0 +1,235 @@
+import { expect, test } from '@jest/globals'
+import { Connection, Keypair, PublicKey, TransactionMessage, VersionedTransaction } from '@solana/web3.js'
+import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
+import { CloseTarget, burnAndCloseInstructions, burnBlocker, targetAtInstruction } from '@/lib/burn'
+import {
+  closeBlocker,
+  confirmSignatures,
+  landedBurnSignatures,
+  loadCloseTargets,
+  planBurn,
+  positionsFromChain,
+} from '@/lib/chain'
+import { NATIVE_MINT, USDC_MINT, USDT_MINT } from '@/lib/majors'
+import { JupQuote, assertPriceImpact, assertSwapTx } from '@/lib/jupiter'
+import { burnBatchText, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
+import { Position, PositionsResponse } from '@/lib/types'
+import sample from '@/fixtures/sample.json'
+
+const owner = Keypair.generate().publicKey
+const key = () => Keypair.generate().publicKey
+const blockhash = key().toBase58()
+const fake = (c: object) => c as unknown as Connection
+
+const row = (over: Partial<Position> = {}): Position => ({
+  ...(sample as PositionsResponse).positions[3], // AIRDROP: BURN, no price
+  ...over,
+})
+const target = (over: Partial<CloseTarget> = {}): CloseTarget => ({
+  tokenAccount: key(),
+  mint: key(),
+  programId: TOKEN_PROGRAM_ID,
+  rawAmount: 5n,
+  decimals: 6,
+  ...over,
+})
+const parsed = (info: object, program = TOKEN_PROGRAM_ID) => ({
+  owner: program,
+  lamports: 2039280,
+  data: {
+    parsed: {
+      type: 'account',
+      info: {
+        mint: key().toBase58(),
+        owner: owner.toBase58(),
+        state: 'initialized',
+        tokenAmount: { amount: '5', decimals: 6, uiAmount: 0.000005 },
+        ...info,
+      },
+    },
+  },
+})
+
+test('REVIEW and any-value rows need a per-row confirm; only priceless BURN rows do not', () => {
+  expect(needsValueConfirm(row())).toBe(false)
+  expect(needsValueConfirm(row({ verdict: 'REVIEW' }))).toBe(true) // null value is not "worth 0"
+  expect(needsValueConfirm(row({ value_usd: 0, value_uncapped_usd: 12 }))).toBe(true)
+  expect(needsValueConfirm(row({ value_usd: 0.01 }))).toBe(true)
+  expect(valueConfirmTitle(row({ verdict: 'REVIEW' }))).toBe('AIRDROP is REVIEW, its value is unknown')
+  expect(valueConfirmTitle(row({ value_usd: 3 }))).toBe('AIRDROP is still worth $3.00')
+})
+
+test('majors with a balance are never selectable or burnable; empty ones close only; wSOL closes', () => {
+  for (const mint of [USDC_MINT, USDT_MINT]) {
+    expect(isBurnable(row({ mint, verdict: 'REVIEW', raw_amount: '1000000' }))).toBe(false)
+    expect(isBurnable(row({ mint, verdict: 'REVIEW', raw_amount: '0' }))).toBe(true)
+    const t = target({ mint: new PublicKey(mint) })
+    expect(burnBlocker(t, true)).toBe('major token with a balance, never burned')
+    expect(burnBlocker({ ...t, rawAmount: 0n }, true)).toBeNull()
+  }
+  expect(isBurnable(row({ mint: NATIVE_MINT, raw_amount: '1000' }))).toBe(true)
+  expect(isBurnable(row({ close_blocked_reason: 'withheld transfer fees must be harvested first' }))).toBe(false)
+  expect(isBurnable(row({ close_blocked_reason: null, is_native: false }))).toBe(true)
+  expect(burnBlocker(target({ mint: new PublicKey(NATIVE_MINT), native: true }), false)).toBeNull()
+})
+
+test('chain data on mainnet (allowBurn=false) is close-only', () => {
+  expect(burnBlocker(target(), false)).toBe('no market data, only empty accounts can be closed')
+  expect(burnBlocker(target({ rawAmount: 0n }), false)).toBeNull()
+  expect(burnBlocker(target(), true)).toBeNull()
+})
+
+test('wrapped SOL account: close only, no burnChecked', () => {
+  const ixs = burnAndCloseInstructions(target({ mint: new PublicKey(NATIVE_MINT), native: true, rawAmount: 9n }), owner)
+  expect(ixs).toHaveLength(1)
+  expect(ixs[0].data[0]).toBe(9) // CloseAccount
+})
+
+test('Token-2022 accounts that cannot be closed are skipped with a reason', () => {
+  const t22 = (info: object) => parsed(info, TOKEN_2022_PROGRAM_ID)
+  expect(closeBlocker(t22({ closeAuthority: key().toBase58() }), owner)).toBe(
+    'another address holds the close authority',
+  )
+  expect(closeBlocker(t22({ closeAuthority: owner.toBase58() }), owner)).toBeNull()
+  expect(
+    closeBlocker(t22({ extensions: [{ extension: 'transferFeeAmount', state: { withheldAmount: 3 } }] }), owner),
+  ).toBe('withheld transfer fees must be harvested first')
+  expect(
+    closeBlocker(t22({ extensions: [{ extension: 'transferFeeAmount', state: { withheldAmount: 0 } }] }), owner),
+  ).toBeNull()
+  expect(closeBlocker(t22({ extensions: [{ extension: 'confidentialTransferAccount', state: {} }] }), owner)).toBe(
+    'confidential transfer account, cannot close here',
+  )
+  // selling does not close, so close-only blockers do not apply
+  expect(closeBlocker(t22({ closeAuthority: key().toBase58() }), owner, false)).toBeNull()
+})
+
+test('displayed vs chain balance: mismatch is skipped, match burns exactly the shown amount', async () => {
+  const conn = fake({
+    getMultipleParsedAccounts: async (keys: PublicKey[]) => ({
+      value: keys.map(() => parsed({ tokenAmount: { amount: '10', decimals: 6, uiAmount: 0.00001 } })),
+    }),
+  })
+  const a = key().toBase58()
+  const bad = await loadCloseTargets(conn, owner, [{ token_account: a, raw_amount: '5' }])
+  expect(bad.targets).toHaveLength(0)
+  expect(bad.skipped).toEqual([{ account: a, reason: 'balance changed, refresh' }])
+  const junk = await loadCloseTargets(conn, owner, [{ token_account: a, raw_amount: 'x' }])
+  expect(junk.skipped[0].reason).toBe('balance changed, refresh')
+  const good = await loadCloseTargets(conn, owner, [{ token_account: a, raw_amount: '10' }])
+  expect(good.targets[0].rawAmount).toBe(10n)
+  expect(good.targets[0].native).toBe(false)
+  const nat = fake({
+    getMultipleParsedAccounts: async (keys: PublicKey[]) => ({
+      value: keys.map(() => parsed({ isNative: true, mint: NATIVE_MINT })),
+    }),
+  })
+  expect((await loadCloseTargets(nat, owner, [{ token_account: a, raw_amount: '5' }])).targets[0].native).toBe(true)
+})
+
+test('planBurn drops the one account whose instruction fails simulation and keeps the rest', async () => {
+  const picked = Array.from({ length: 3 }, () => ({ token_account: key().toBase58(), raw_amount: '5' }))
+  const poison = picked[1].token_account
+  let sims = 0
+  const conn = fake({
+    getMultipleParsedAccounts: async (keys: PublicKey[]) => ({ value: keys.map(() => parsed({})) }),
+    simulateTransaction: async (tx: VersionedTransaction) => {
+      sims++
+      const keys = tx.message.staticAccountKeys.map((k) => k.toBase58())
+      const ix = tx.message.compiledInstructions.findIndex((c) => keys[c.accountKeyIndexes[0]] === poison)
+      return { value: { err: ix >= 0 ? { InstructionError: [ix + 1, { Custom: 17 }] } : null } }
+    },
+  })
+  const { batches, skipped } = await planBurn(conn, owner, picked, true, blockhash)
+  expect(batches.flat().map((t) => t.tokenAccount.toBase58())).toEqual([
+    picked[0].token_account,
+    picked[2].token_account,
+  ])
+  expect(skipped).toEqual([{ account: poison, reason: 'would fail on chain ({"Custom":17})' }])
+  expect(sims).toBe(2)
+
+  const broke = fake({
+    getMultipleParsedAccounts: async (keys: PublicKey[]) => ({ value: keys.map(() => parsed({})) }),
+    simulateTransaction: async () => ({ value: { err: 'AccountNotFound' } }),
+  })
+  await expect(planBurn(broke, owner, picked, true, blockhash)).rejects.toThrow('Simulation failed, nothing sent')
+})
+
+test('targetAtInstruction maps instruction index to its target', () => {
+  const batch = [target({ rawAmount: 0n }), target(), target({ native: true })]
+  expect([0, 1, 2, 3].map((i) => targetAtInstruction(batch, owner, i))).toEqual([0, 1, 1, 2])
+  expect(targetAtInstruction(batch, owner, 4)).toBe(-1)
+})
+
+test('confirmSignatures reports on-chain errors and only confirmed successes as ok', async () => {
+  const conn = fake({
+    confirmTransaction: async ({ signature }: { signature: string }) => {
+      if (signature === 'expired') throw new Error('block height exceeded')
+      if (signature === 'gone') throw new Error('block height exceeded')
+      return { value: { err: signature === 'bad' ? { InstructionError: [0, 'X'] } : null } }
+    },
+    getSignatureStatuses: async ([s]: string[]) => ({
+      value: [s === 'expired' ? { err: null, confirmationStatus: 'confirmed' } : null],
+    }),
+  })
+  const r = await confirmSignatures(conn, ['ok', 'bad', 'expired', 'gone'], { blockhash, lastValidBlockHeight: 1 })
+  expect(r.map((x) => x.error === null)).toEqual([true, false, true, false])
+  expect(r[1].error).toBe('{"InstructionError":[0,"X"]}')
+  expect(r[3].error).toMatch(/^not confirmed/)
+})
+
+test('landedBurnSignatures recovers signatures of batches that closed after the wallet threw', async () => {
+  const b1 = [target(), target()]
+  const b2 = [target()]
+  const conn = fake({
+    getSignaturesForAddress: async (a: PublicKey) =>
+      a.equals(b1[0].tokenAccount) ? [{ signature: 'S1', err: null }] : [{ signature: 'S2', err: { x: 1 } }],
+  })
+  const closed = new Set([b1[0].tokenAccount.toBase58(), b2[0].tokenAccount.toBase58()])
+  expect(await landedBurnSignatures(conn, [b1, b2], closed)).toEqual([{ signature: 'S1', accounts: 2 }])
+})
+
+test('Jupiter: price impact over 5% or missing is refused', () => {
+  const q = (priceImpactPct: string) => ({ priceImpactPct }) as JupQuote
+  expect(() => assertPriceImpact(q('0.01'))).not.toThrow()
+  expect(() => assertPriceImpact(q('0.05'))).not.toThrow()
+  expect(() => assertPriceImpact(q('0.0501'))).toThrow('over 5%')
+  expect(() => assertPriceImpact(q('nope'))).toThrow()
+})
+
+test('Jupiter: swap tx must be paid by the owner, mainnet only', () => {
+  const tx = (payer: PublicKey) =>
+    new VersionedTransaction(
+      new TransactionMessage({ payerKey: payer, recentBlockhash: blockhash, instructions: [] }).compileToV0Message(),
+    )
+  expect(() => assertSwapTx(tx(owner), owner, 'mainnet')).not.toThrow()
+  expect(() => assertSwapTx(tx(key()), owner, 'mainnet')).toThrow('fee payer')
+  expect(() => assertSwapTx(tx(owner), owner, 'devnet')).toThrow('mainnet only')
+})
+
+test('batch confirm text lists symbols and shown value', () => {
+  expect(burnBatchText([row(), row({ symbol: 'RUG', value_usd: 0.18 })])).toBe(
+    'AIRDROP, RUG\nShown value: $0.18 (+1 with no price).',
+  )
+})
+
+test('chain fallback rent counts only accounts that can actually be closed', async () => {
+  const conn = fake({
+    getParsedTokenAccountsByOwner: async (_: PublicKey, { programId }: { programId: PublicKey }) => ({
+      value: programId.equals(TOKEN_PROGRAM_ID)
+        ? [
+            { pubkey: key(), account: parsed({}) }, // balance 5
+            { pubkey: key(), account: parsed({ tokenAmount: { amount: '0', decimals: 6, uiAmount: 0 } }) },
+          ]
+        : [],
+    }),
+  })
+  expect((await positionsFromChain(conn, owner, 'mainnet')).summary.rent_reclaimable_sol).toBeCloseTo(0.00203928, 9)
+  expect((await positionsFromChain(conn, owner, 'devnet')).summary.rent_reclaimable_sol).toBeCloseTo(0.00407856, 9)
+})
+
+test('bundled fixture is flagged as sample and carries no CoinGecko attribution', () => {
+  const s = sample as PositionsResponse
+  expect(s.sample_data).toBe(true)
+  expect(s.attribution.text).toBe('Sample data, not real results')
+})
