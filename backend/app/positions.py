@@ -37,6 +37,7 @@ def _sources(mint: str, account: str | None, network: str) -> list[dict]:
 
 async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
     accounts, warnings = await solana.token_accounts(client, wallet, network)
+    partial = bool(warnings)  # any RPC warning means accounts are missing
 
     found, checked, pnl, pnl_complete, unpriced = {}, set(), {}, False, set()
     if network == "mainnet":
@@ -54,10 +55,12 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         else:
             missing = len(set(mints[:MAX_PRICED_MINTS]) - checked)
             if missing:
+                partial = True
                 warnings.append(f"Market data unavailable for {missing} tokens; they are marked REVIEW")
             if plan == "demo":
                 warnings.append("CoinGecko demo key in use: cost basis unavailable")
             elif not pnl_complete:
+                partial = True
                 warnings.append("Cost basis data incomplete right now")
 
     def judge(row: dict, a: dict):
@@ -167,4 +170,5 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         },
         "positions": positions,
         "attribution": ATTRIBUTION,
+        "_partial": partial,  # popped by main: partial reports are not cached
     }
