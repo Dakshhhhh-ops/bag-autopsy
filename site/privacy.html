@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Bag Autopsy</title>
+<meta name="description" content="What data the Bag Autopsy Android app and its server handle, who else sees it, and how long it is kept.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./">Bag Autopsy</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated 9 December 2026. Applies to the Bag Autopsy Android app (package <code>com.dakshwadhwa.bagautopsy</code>), its server, and this website.</p>
+
+  <p>Bag Autopsy is made by Daksh Wadhwa, an individual developer in India. There is no company behind it. "We" and "us" on this page mean Daksh.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>No accounts, no sign-up, no email, no name.</li>
+    <li>No analytics, advertising or tracking SDKs in the app. This website uses no cookies and no trackers.</li>
+    <li>We never see your seed phrase or private keys. You sign every transaction in your own wallet.</li>
+    <li>Our server receives your public wallet address to price your tokens, and keeps short-lived request logs.</li>
+    <li>Receipts are stored only on your phone.</li>
+    <li>We don't sell or share data for advertising.</li>
+  </ul>
+
+  <h2>What the app sends to our server</h2>
+  <p>To build the report, the app asks our server for the positions of a wallet. Each request contains:</p>
+  <ul>
+    <li>the Solana wallet address you connected or typed in (a public address, visible to anyone on the blockchain),</li>
+    <li>the network (mainnet or devnet).</li>
+  </ul>
+  <p>Like any web server, ours also sees your IP address and the time of the request.</p>
+
+  <h3>What the server does with it</h3>
+  <ul>
+    <li>Looks up the wallet's token accounts on a Solana RPC node.</li>
+    <li>Asks CoinGecko for token prices, pool liquidity, and the wallet's profit and loss data, using its API key.</li>
+    <li>Sends the report back to the app. It does not save the report or the address in a database.</li>
+  </ul>
+
+  <h3>Logs and retention</h3>
+  <ul>
+    <li>The server writes standard request logs: IP address, time, the request path (which contains the wallet address), and the response status. Errors may also be logged with the wallet address.</li>
+    <li>Our hosting provider (Render) keeps these logs for a short period and then deletes them automatically. We don't copy them anywhere else and don't use them to build profiles.</li>
+    <li>For rate limiting, the server keeps your IP address in memory for about one minute. It is not written to disk.</li>
+  </ul>
+
+  <h2>What stays on your phone</h2>
+  <ul>
+    <li><strong>Receipts</strong>: the transaction signature, network, action type, number of accounts, and time of each action you approve. They are never uploaded.</li>
+    <li><strong>Wallet connection</strong>: your public address and the authorization your wallet app gives Bag Autopsy over Mobile Wallet Adapter.</li>
+    <li><strong>CSV exports</strong> are created on the device and only go where you send them with the Android share sheet.</li>
+  </ul>
+
+  <h2>Other services the app talks to directly</h2>
+  <p>Some calls go from your phone straight to these services. Each sees your IP address and the data listed, under its own privacy policy.</p>
+  <ul>
+    <li><strong>Your wallet app</strong> (for example Seed Vault on Seeker, Phantom or Solflare), over Mobile Wallet Adapter. It shows you each transaction to approve or reject.</li>
+    <li><strong>Solana RPC</strong> (the public Solana endpoints, <code>api.mainnet-beta.solana.com</code> and <code>api.devnet.solana.com</code>): your wallet address and the transactions you sign, to read balances and send transactions. Transactions sent to the blockchain are public and permanent.</li>
+    <li><strong>Jupiter</strong> (<code>lite-api.jup.ag</code>), only when you sell: your wallet address, the token, and the amount, to get a quote and build the swap.</li>
+    <li><strong>Solscan</strong>, only when you tap a receipt link: it opens in your browser.</li>
+    <li><strong>faucet.solana.com</strong>, only on devnet if the in-app airdrop fails and you choose to open it.</li>
+  </ul>
+  <p>Our server talks to <strong>CoinGecko</strong> (it receives the wallet address and token addresses, not your IP address) and to Solana RPC. The server runs on <strong>Render</strong>.</p>
+
+  <h2>What we don't collect</h2>
+  <p>No seed phrases, private keys, passwords, names, emails, phone numbers, contacts, location, photos, device identifiers or advertising IDs. The app does not ask for access to your location, contacts, camera, microphone or photos.</p>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li>There is no account to delete.</li>
+    <li>To delete receipts and the saved wallet connection, clear the app's storage in Android settings or uninstall the app.</li>
+    <li>Server logs delete themselves after the short retention period above. Because there are no accounts, we have no way to tie log lines to you, but you can ask us about them (see Contact).</li>
+    <li>Anything you put on the Solana blockchain, including burns and swaps, is public and can't be deleted by anyone.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Bag Autopsy is for adults who use crypto wallets. It is not meant for anyone under 18, and we don't knowingly collect data from minors.</p>
+
+  <h2>Security</h2>
+  <p>The app talks to our server over HTTPS. The CoinGecko API key stays on the server and is never shipped in the app. The source code is public on <a href="https://github.com/Dakshhhhh-ops/bag-autopsy">GitHub</a>, so you can check what it does.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, we update this page and the date at the top. Big changes will also be noted in the release notes.</p>
+
+  <h2 id="contact">Contact</h2>
+  <p>Open an issue at <a href="https://github.com/Dakshhhhh-ops/bag-autopsy/issues">github.com/Dakshhhhh-ops/bag-autopsy/issues</a>. Issues are public, so don't post private details there.</p>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><a href="https://www.coingecko.com/en/api?utm_source=bagautopsy&amp;utm_medium=referral">Data provided by CoinGecko API</a></p>
+    <p><a href="https://www.geckoterminal.com/?utm_source=bagautopsy&amp;utm_medium=referral">On-chain data powered by GeckoTerminal</a></p>
+    <p class="small"><a href="./">Home</a> · <a href="terms.html">Terms</a></p>
+  </div>
+</footer>
+</body>
+</html>
