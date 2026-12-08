@@ -1,0 +1,108 @@
+import { ReactNode, useState } from 'react'
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
+import { appStyles, colors, verdictColor } from '@/constants/app-styles'
+import { Verdict } from '@/lib/types'
+import { formatError } from '@/utils/format-error'
+
+export function Btn({
+  title,
+  onPress,
+  disabled,
+  kind = 'primary',
+  busy,
+}: {
+  title: string
+  onPress: () => void
+  disabled?: boolean
+  kind?: 'primary' | 'ghost' | 'danger'
+  busy?: boolean
+}) {
+  const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent'
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
+      disabled={disabled || busy}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        backgroundColor: bg,
+        borderColor: kind === 'ghost' ? colors.border : bg,
+        borderWidth: 1,
+        borderRadius: 12,
+        paddingVertical: 13,
+        paddingHorizontal: 16,
+        alignItems: 'center',
+        opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+      })}
+    >
+      {busy ? (
+        <ActivityIndicator color={colors.text} />
+      ) : (
+        <Text style={{ color: kind === 'ghost' ? colors.text : '#fff', fontWeight: '700' }}>{title}</Text>
+      )}
+    </Pressable>
+  )
+}
+
+export function Chip({ verdict }: { verdict: Verdict }) {
+  const c = verdictColor[verdict]
+  return (
+    <View
+      style={{
+        borderColor: c,
+        borderWidth: 1,
+        borderRadius: 999,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        backgroundColor: c + '22',
+      }}
+    >
+      <Text style={{ color: c, fontSize: 11, fontWeight: '800' }}>{verdict}</Text>
+    </View>
+  )
+}
+
+export function Link({ url, children }: { url: string; children: ReactNode }) {
+  return (
+    <Text accessibilityRole="link" style={appStyles.link} onPress={() => void Linking.openURL(url)}>
+      {children}
+    </Text>
+  )
+}
+
+/** Required on every screen that shows CoinGecko / GeckoTerminal data. */
+export function Attribution() {
+  return (
+    <View style={{ gap: 4, alignItems: 'center', paddingVertical: 8 }}>
+      <Link url="https://www.coingecko.com/en/api">Data provided by CoinGecko API</Link>
+      <Link url="https://www.geckoterminal.com">On-chain data powered by GeckoTerminal</Link>
+    </View>
+  )
+}
+
+export type Status = { ok: boolean; text: string } | null
+
+/** Runs an async action once at a time and keeps its outcome for inline display. */
+export function useAction() {
+  const [busy, setBusy] = useState<string | null>(null)
+  const [status, setStatus] = useState<Status>(null)
+  async function run(name: string, fn: () => Promise<string | void>) {
+    if (busy) return
+    setBusy(name)
+    setStatus(null)
+    try {
+      const text = await fn()
+      if (text) setStatus({ ok: true, text })
+    } catch (e) {
+      setStatus({ ok: false, text: `${name} failed: ${formatError(e)}` })
+    } finally {
+      setBusy(null)
+    }
+  }
+  return { busy, status, setStatus, run }
+}
+
+export function StatusLine({ status }: { status: Status }) {
+  if (!status) return null
+  return <Text style={[appStyles.text, status.ok ? appStyles.textSuccess : appStyles.textDanger]}>{status.text}</Text>
+}

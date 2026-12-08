@@ -1,0 +1,55 @@
+// Shape returned by GET {API}/positions/{wallet}?network= and GET {API}/demo.
+export type Network = 'mainnet' | 'devnet'
+export type Verdict = 'SELL' | 'BURN' | 'KEEP' | 'REVIEW'
+export type TokenProgramName = 'spl-token' | 'token-2022'
+
+export type Position = {
+  mint: string
+  token_program: TokenProgramName
+  token_account: string
+  symbol: string
+  name: string
+  image: string | null
+  amount: number
+  decimals: number
+  raw_amount: string
+  price_usd: number | null
+  reserve_usd: number | null
+  value_usd: number | null
+  value_uncapped_usd: number | null
+  cost_basis_usd: number | null
+  basis_source: string | null
+  unrealized_pnl_usd: number | null
+  gt_score: number | null
+  verdict: Verdict
+  reasons: string[]
+  frozen: boolean
+  sources: { label: string; url: string }[]
+}
+
+export type Summary = {
+  positions: number
+  indexed: number
+  priced: number
+  value_now_usd: number
+  cost_basis_usd: number | null
+  unrealized_pnl_usd: number | null
+  dead_count: number
+  sell_count: number
+  rent_reclaimable_sol: number
+}
+
+export type PositionsResponse = {
+  wallet: string
+  network: Network
+  generated_at: string
+  summary: Summary
+  positions: Position[]
+  attribution: { text: string; url: string }
+  // set by /demo when it serves its saved fixture
+  sample_data?: boolean
+  sample_note?: string
+}
+
+// Where the rows on screen came from; anything but 'api'/'chain' must not be acted on.
+export type DataSource = 'api' | 'chain' | 'sample'

@@ -1,50 +1,69 @@
-# Welcome to your Expo app 👋
+# Bag Autopsy (Android app)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo / React Native app, scaffolded from the Solana Mobile `expo-web3js-minimal` template
+(`npx solana-mobile@latest create app --template expo-web3js-minimal`). Wallet access is
+Mobile Wallet Adapter only, through `@wallet-ui/react-native-web3js`.
 
-## Get started
+The app talks only to the Bag Autopsy backend at `EXPO_PUBLIC_API_URL`. It holds no API keys.
 
-1. Install dependencies
+## What it does
 
-   ```bash
-   npm install
-   ```
+- **Home**: connect a wallet over MWA, X-ray any address read-only, or open the demo wallet. Mainnet / Devnet toggle.
+- **Autopsy**: one big number (unrealised loss on dead bags), rent you can reclaim, and every token with value now vs cost, a verdict (SELL / BURN / KEEP / REVIEW) and the reasons.
+- **Burn & close**: tick BURN / REVIEW rows, then burn + close in batches of 8 accounts per transaction, signed and sent through MWA `signAndSendTransactions` with `minContextSlot`. Amounts and token program are re-read from chain before signing. Rows still worth anything need a per-row confirm. No auto-retry: after sending, the app reads the accounts back from chain and reports what actually closed.
+- **Sell to USDC**: SELL rows on mainnet get a Jupiter quote (`lite-api.jup.ag/swap/v1`), confirm, then sign the returned versioned transaction over MWA.
+- **Devnet test kit**: "Request devnet airdrop" and "Mint me 10 test bags" (10 junk SPL tokens, the last one empty), so an empty Fake Wallet can test burn & close.
+- **Receipts**: every signature with a Solscan link (devnet aware), kept on device, "Export CSV" via the Android share sheet.
 
-2. Start the app
+Data sources, in order: backend → (wallets only) direct chain read, no prices → bundled `fixtures/sample.json`. Anything not from the backend or chain is labelled sample data and all actions are switched off.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+cd app
+npm install
+cp .env.example .env      # set EXPO_PUBLIC_API_URL, e.g. http://10.0.2.2:8000 for a local backend on the emulator
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Local backend: from `backend/`, `uvicorn app.main:app --port 8000`. The Android emulator reaches your PC at `10.0.2.2`.
 
-## Learn more
+## Checks
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx tsc --noEmit
+npx jest
+npx expo export --platform android
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Build the APK on EAS (cloud, works from Windows, no JDK needed)
 
-## Join the community
+```bash
+npm install -g eas-cli
+eas login
+eas init                      # first time only: links the project to your Expo account
+eas build -p android --profile preview
+```
 
-Join our community of developers creating universal apps.
+`EXPO_PUBLIC_*` values are inlined at build time. Either keep a `.env` with `EXPO_PUBLIC_API_URL` in `app/`
+(it is a public URL, not a secret), or add it under `build.preview.env` in `eas.json`.
+When the build finishes EAS prints a link to the `.apk`.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Run on an emulator
+
+MWA needs a native dev build (Expo Go does not include it).
+
+1. Build a dev client once: `eas build -p android --profile development`, install the APK on the emulator
+   (drag it onto the emulator window or `adb install file.apk`).
+2. `npx expo start --dev-client` and open the app.
+3. Install a wallet on the same emulator. For testing use Solana Mobile's **Fake Wallet**
+   (from the `solana-mobile/mobile-wallet-adapter` repo, `android/fakewallet`), or any MWA wallet.
+
+## Judge flow (devnet, empty Fake Wallet)
+
+1. Pick **Devnet**, tap **Connect wallet**, approve in the wallet.
+2. **Request devnet airdrop** (if the faucet is rate-limited the app opens faucet.solana.com).
+3. **Mint me 10 test bags**, approve.
+4. Tick the rows, **Burn & close N accounts**, approve. The rows disappear and the rent comes back.
+5. **Receipts** shows each transaction with a Solscan link; **Export CSV** shares them.
+
+Data provided by CoinGecko API (https://www.coingecko.com/en/api). On-chain data powered by GeckoTerminal.

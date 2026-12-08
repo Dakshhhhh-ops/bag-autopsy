@@ -3,9 +3,11 @@ import { PropsWithChildren } from 'react'
 import { NetworkProvider } from '@/features/network/network-provider'
 import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { useNetwork } from '@/features/network/use-network'
+import { AppConfig } from '@/constants/app-config'
 
-const identity = { name: 'App' }
-const queryClient = new QueryClient()
+const identity = { name: AppConfig.name, uri: AppConfig.uri, icon: 'favicon.ico' }
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 0 } } })
+
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
@@ -16,8 +18,7 @@ export function AppProviders({ children }: PropsWithChildren) {
   )
 }
 
-// We have this SolanaNetworkProvider because of the network switching logic.
-// If you only connect to a single network, use MobileWalletProvider directly.
+// Re-keyed per network so the MWA session and Connection follow the toggle.
 function SolanaNetworkProvider({ children }: PropsWithChildren) {
   const { selectedNetwork } = useNetwork()
   return (
