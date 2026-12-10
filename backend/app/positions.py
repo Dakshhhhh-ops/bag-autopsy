@@ -148,7 +148,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             warnings.append("Some airdrop values timed out; their cost shows as unknown")
 
     positions = [r[0] for r in visible]
-    bases = [p["cost_basis_usd"] for p in positions if p["cost_basis_usd"] is not None]
+    # Cost only where the value is known too, so "cost" and "worth now" compare like for like with the PnL.
+    bases = [p["cost_basis_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
     pnls = [p["unrealized_pnl_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
     return {
         "wallet": wallet,

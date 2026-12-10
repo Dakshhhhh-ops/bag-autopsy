@@ -527,3 +527,14 @@ def test_backend_majors_cover_every_app_major():
         "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
     from app.verdict import MAJOR_MINTS
     assert app_mints - set(MAJOR_MINTS) == set()
+
+
+def test_summary_cost_only_counts_rows_with_a_known_value(up, api):
+    """A bought token with no price has a cost but no value; adding its cost would show a loss the PnL never had."""
+    priced, unpriced = "PricedMint11111111111111111111111111111111", "NoPriceMint1111111111111111111111111111111"
+    up.spl = [acct("A1", priced), acct("A2", unpriced)]
+    up.markets = {priced: attrs(priced, price="2.0"), unpriced: attrs(unpriced, price=None)}
+    up.pnl = {m: {"average_buy_price_usd": "3", "total_buy_count": 1} for m in (priced, unpriced)}
+    s = get(api)["summary"]
+    assert s["cost_basis_usd"] == pytest.approx(3.0)  # 1 token x $3, only the priced row
+    assert s["value_now_usd"] == pytest.approx(2.0) and s["unrealized_pnl_usd"] == pytest.approx(-1.0)
