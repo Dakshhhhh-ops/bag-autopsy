@@ -314,6 +314,13 @@ def airdrop_routes(transfer_raw="69000000000000", candles=((1795687200, 1, 1, 1,
     return route
 
 
+def test_dust_skips_the_airdrop_lookup(client, monkeypatch):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", airdrop_routes())
+    monkeypatch.setattr("app.positions.MIN_AIRDROP_VALUE_USD", 1e12)  # every row counts as dust
+    rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]
+    assert rug["basis_source"] == "unknown" and not calls("/transfers")
+
+
 def test_airdrop_valued_at_receipt(client, monkeypatch):
     monkeypatch.setattr("tests.test_api.OVERRIDE", airdrop_routes())
     rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]

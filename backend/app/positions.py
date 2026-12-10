@@ -17,6 +17,7 @@ MAX_PRICED_MINTS = int(os.getenv("MAX_PRICED_MINTS", "150"))
 # Each airdrop lookup costs 1-6 transfer calls plus 1-2 OHLCV calls per receipt; only the top ones get it.
 MAX_AIRDROP_LOOKUPS = 10
 AIRDROP_TIMEOUT = 10.0  # seconds for all airdrop basis lookups together
+MIN_AIRDROP_VALUE_USD = 0.01  # dust is not worth up to 6 transfer-history calls
 ATTRIBUTION = {"text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api"}
 
 
@@ -120,7 +121,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         # Airdrop basis: only when PnL is complete and shows no buy, so "received, not bought" is a fact.
         candidates = [
             (row, a) for row, a, indexed in visible
-            if indexed and pnl_complete and row["basis_source"] == "unknown" and row["value_usd"] is not None
+            if indexed and pnl_complete and row["basis_source"] == "unknown"
+            and row["value_usd"] is not None and row["value_usd"] >= MIN_AIRDROP_VALUE_USD
             and a["raw_amount"] != "0" and not a["frozen"] and not is_major(row["mint"]) and row["verdict"] != "BURN"
             and not _f((pnl.get(row["mint"]) or {}).get("total_buy_count"))
         ][:MAX_AIRDROP_LOOKUPS]
