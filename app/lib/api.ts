@@ -2,11 +2,17 @@ import { Network, PositionsResponse } from './types'
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '')
 
-function assertShape(x: unknown): PositionsResponse {
+export function assertShape(x: unknown): PositionsResponse {
   const r = x as PositionsResponse
   if (!r || typeof r !== 'object' || !Array.isArray(r.positions) || !r.summary || typeof r.wallet !== 'string') {
     throw new Error('Backend returned an unexpected response')
   }
+  // Tokens GeckoTerminal has not indexed come back with null symbol/name.
+  r.positions = r.positions.map((p) => ({
+    ...p,
+    symbol: p.symbol ?? p.mint.slice(0, 4).toUpperCase(),
+    name: p.name ?? `Token ${p.mint.slice(0, 6)}`,
+  }))
   return r
 }
 
