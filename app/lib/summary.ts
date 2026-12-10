@@ -1,5 +1,10 @@
+import { LAMPORTS_PER_SOL } from '@solana/web3.js'
 import { NATIVE_MINT, isMajorMint } from './majors'
-import { Position } from './types'
+import { MAX_BURN_SELECTION } from './burn'
+import { Position, PositionsResponse } from './types'
+import { ellipsify } from '@/utils/ellipsify'
+
+export const SITE_URL = 'https://dakshhhhh-ops.github.io/bag-autopsy'
 
 /**
  * Sum of negative unrealized PnL across rows (a negative number, or 0).
@@ -24,8 +29,7 @@ export function costCoverage(positions: Position[]): { held: number; unknown: nu
  * only selectable when empty (wrapped SOL is fine: closing it unwraps, nothing is burned).
  */
 export function isBurnable(p: Position): boolean {
-  const native = p.is_native || p.mint === NATIVE_MINT
-  const heldMajor = isMajorMint(p.mint) && !native && Number(p.raw_amount) !== 0
+  const heldMajor = isMajorMint(p.mint) && !isNative(p) && Number(p.raw_amount) !== 0
   return (p.verdict === 'BURN' || p.verdict === 'REVIEW') && !p.frozen && !p.close_blocked_reason && !heldMajor
 }
 
@@ -40,14 +44,55 @@ export function valueConfirmTitle(p: Position): string {
   return `${p.symbol} is ${p.verdict}, its value is unknown`
 }
 
-/** Text for the batch confirm: which tokens, and what the screen says they are worth. */
-export function burnBatchText(rows: Position[]): string {
+/**
+ * Text for the batch confirm: which tokens, and what the screen says they are worth.
+ * closeOnly (chain rows on mainnet): accounts with a balance are skipped, so they return no rent.
+ */
+export function burnBatchText(rows: Position[], closeOnly = false): string {
   const total = rows.reduce((s, p) => s + (p.value_usd ?? 0), 0)
   const unpriced = rows.filter((p) => p.value_usd == null).length
+  const closable = closeOnly ? rows.filter((p) => p.raw_amount === '0' || isNative(p)) : rows
+  const skipped = rows.length - closable.length
   return (
-    `${rows.map((p) => p.symbol).join(', ')}
-` + `Shown value: ${formatUsd(total)}${unpriced ? ` (+${unpriced} with no price)` : ''}.`
+    `${rows.map((p) => p.symbol).join(', ')}\n` +
+    `Shown value: ${formatUsd(total)}${unpriced ? ` (+${unpriced} with no price)` : ''}.\n` +
+    rentBackText(closable) +
+    (skipped ? `\n${skipped} with a balance will be skipped: no market data, only empty accounts close.` : '')
   )
+}
+
+// rent-exempt minimum of a plain 165-byte token account; Token-2022 accounts with extensions hold a bit more
+const RENT_ESTIMATE_LAMPORTS = 2_039_280
+
+const isNative = (p: Position) => !!p.is_native || p.mint === NATIVE_MINT
+const sol = (lamports: number) => (lamports / LAMPORTS_PER_SOL).toFixed(4)
+
+/**
+ * Rent SOL the closes return: exact lamports where the row carries them, else the plain-account estimate.
+ * A wrapped SOL account's lamports include the wrapped balance, which is not rent, so it gets the estimate.
+ */
+export function rentBackText(rows: Position[]): string {
+  const known = rows.filter((p) => p.rent_lamports != null && !isNative(p)).map((p) => p.rent_lamports as number)
+  const guessed = rows.length - known.length
+  const knownSum = known.reduce((s, l) => s + l, 0)
+  const parts = []
+  if (known.length)
+    parts.push(
+      known.every((l) => l === known[0])
+        ? `${known.length} accounts x ${sol(known[0])} SOL`
+        : `${known.length} accounts at their exact rent`,
+    )
+  if (guessed) parts.push(`${guessed} accounts x about 0.0020 SOL each`)
+  if (!parts.length) return 'Rent back: none.'
+  return `Rent back: ${parts.join(' + ')} = ${guessed ? 'about ' : ''}${sol(knownSum + guessed * RENT_ESTIMATE_LAMPORTS)} SOL.`
+}
+
+/**
+ * Whether one more account may be selected for burn & close. Counts only selections still on screen and
+ * still burnable, so rows hidden after a close or turned KEEP do not use up the cap.
+ */
+export function canAddToSelection(selected: Set<string>, rows: Position[]): boolean {
+  return rows.filter((p) => selected.has(p.token_account) && isBurnable(p)).length < MAX_BURN_SELECTION
 }
 
 export function formatUsd(n: number | null | undefined): string {
@@ -77,4 +122,39 @@ export function summarize(positions: Position[], rentLamports: number): import('
     sell_count: positions.filter((p) => p.verdict === 'SELL').length,
     rent_reclaimable_sol: rentLamports / 1e9,
   }
+}
+
+/** Where a row's cost figure comes from, in words. */
+export function basisTag(p: Position): string {
+  if (p.basis_source === 'coingecko_wallet_pnl') return 'avg buy cost (est.)'
+  if (p.basis_source === 'airdrop_value_at_receipt') {
+    const d = p.basis_received_at ? new Date(p.basis_received_at) : null
+    return d && !isNaN(d.getTime())
+      ? `value when received ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
+      : 'value when received'
+  }
+  return 'cost unknown'
+}
+
+/** Shown when the value was capped to what the pool could pay out. */
+export function reserveLine(p: Position): string | null {
+  if (p.value_uncapped_usd == null || p.value_usd == null || p.value_uncapped_usd <= p.value_usd) return null
+  return `Pool reserve ${formatUsd(p.reserve_usd)} · uncapped ${formatUsd(p.value_uncapped_usd)}`
+}
+
+/**
+ * Text for the share sheet, from the rows on screen. own=false (an X-rayed address) is not "My".
+ * Only a shortened wallet address ever leaves the app.
+ */
+export function shareText(data: PositionsResponse, rows: Position[], own: boolean): string {
+  const loss = deadBagLoss(rows)
+  const { held, unknown } = costCoverage(rows)
+  return [
+    `${own ? 'My Solana bag autopsy' : 'Solana bag autopsy'} (${ellipsify(data.wallet, 4)})`,
+    `Estimated unrealised loss (bags with known cost): ${loss == null ? 'unknown' : formatUsd(loss)}`,
+    `Bags: ${held}${unknown ? `, ${unknown} of ${held} with unknown cost` : ''}`,
+    `Rent reclaimable: ${data.summary.rent_reclaimable_sol.toFixed(4)} SOL`,
+    'Estimate from CoinGecko data, not tax or financial advice.',
+    SITE_URL,
+  ].join('\n')
 }

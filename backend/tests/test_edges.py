@@ -514,3 +514,16 @@ def test_wsol_rows(up, api):
     p = rows(get(api))
     assert p["Wrapped"]["verdict"] == "KEEP" and p["Wrapped"]["value_usd"] == pytest.approx(300.0)
     assert p["WrappedEmpty"]["verdict"] == "BURN"   # close-only, returns rent
+
+
+def test_backend_majors_cover_every_app_major():
+    """The app refuses to burn or sell its majors; the backend must never call one SELL or BURN."""
+    import re
+    from pathlib import Path
+    src = (Path(__file__).parents[2] / "app" / "lib" / "majors.ts").read_text(encoding="utf-8")
+    block = src[src.index("MAJOR_MINTS"):src.index("])")]
+    app_mints = set(re.findall(r"'([1-9A-HJ-NP-Za-km-z]{32,44})'", block)) | {
+        "So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
+    from app.verdict import MAJOR_MINTS
+    assert app_mints - set(MAJOR_MINTS) == set()

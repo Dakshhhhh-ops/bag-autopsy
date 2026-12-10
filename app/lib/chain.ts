@@ -67,6 +67,7 @@ export async function positionsFromChain(
         sources: [],
         is_native: !!info.isNative,
         close_blocked_reason: frozen ? null : closeBlocker(account, owner),
+        rent_lamports: account.lamports,
       })
     }
   }

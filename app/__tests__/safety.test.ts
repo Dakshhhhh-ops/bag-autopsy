@@ -12,7 +12,7 @@ import {
 } from '@/lib/chain'
 import { NATIVE_MINT, USDC_MINT, USDT_MINT } from '@/lib/majors'
 import { JupQuote, assertPriceImpact, assertSwapTx } from '@/lib/jupiter'
-import { burnBatchText, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
+import { burnBatchText, rentBackText, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -195,6 +195,12 @@ test('Jupiter: price impact over 5% or missing is refused', () => {
   expect(() => assertPriceImpact(q('0.05'))).not.toThrow()
   expect(() => assertPriceImpact(q('0.0501'))).toThrow('over 5%')
   expect(() => assertPriceImpact(q('nope'))).toThrow()
+  // live Jupiter values (fractions): 1000 SOL->USDC and 1000 / 10000 SOL->SKR on 2026-12-10
+  expect(() => assertPriceImpact(q('0.0000932551931691755396952787'))).not.toThrow()
+  expect(() => assertPriceImpact(q('0.1294301889269494551098731525'))).toThrow('12.9% is over 5%')
+  expect(() => assertPriceImpact(q('0.7909680107026515410904144405'))).toThrow('over 5%')
+  expect(() => assertPriceImpact(q(''))).toThrow('did not report')
+  expect(() => assertPriceImpact({} as JupQuote)).toThrow('did not report')
 })
 
 test('Jupiter: swap tx must be paid by the owner, mainnet only', () => {
@@ -209,7 +215,24 @@ test('Jupiter: swap tx must be paid by the owner, mainnet only', () => {
 
 test('batch confirm text lists symbols and shown value', () => {
   expect(burnBatchText([row(), row({ symbol: 'RUG', value_usd: 0.18 })])).toBe(
-    'AIRDROP, RUG\nShown value: $0.18 (+1 with no price).',
+    'AIRDROP, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
+  )
+})
+
+test('close-only confirm counts rent only for accounts that will close', () => {
+  const text = burnBatchText(
+    [row({ raw_amount: '0', rent_lamports: 2039280 }), row({ raw_amount: '5', rent_lamports: 2039280 })],
+    true,
+  )
+  expect(text).toContain('Rent back: 1 accounts x 0.0020 SOL = 0.0020 SOL.')
+  expect(text).toContain('1 with a balance will be skipped')
+  expect(burnBatchText([row({ raw_amount: '5' })], true)).toContain('Rent back: none.')
+  expect(burnBatchText([row({ raw_amount: '5' })])).not.toContain('skipped')
+})
+
+test('wrapped SOL is not counted as rent', () => {
+  expect(rentBackText([row({ is_native: true, raw_amount: '2000000000', rent_lamports: 2_002_039_280 })])).toBe(
+    'Rent back: 1 accounts x about 0.0020 SOL each = about 0.0020 SOL.',
   )
 })
 
@@ -232,4 +255,16 @@ test('bundled fixture is flagged as sample and carries no CoinGecko attribution'
   const s = sample as PositionsResponse
   expect(s.sample_data).toBe(true)
   expect(s.attribution.text).toBe('Sample data, not real results')
+})
+
+test('rent back uses exact lamports where known, else the per-account estimate', () => {
+  expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2039280 })])).toBe(
+    'Rent back: 2 accounts x 0.0020 SOL = 0.0041 SOL.',
+  )
+  expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2074080 })])).toBe(
+    'Rent back: 2 accounts at their exact rent = 0.0041 SOL.',
+  )
+  expect(rentBackText([row({ rent_lamports: 2074080 }), row()])).toBe(
+    'Rent back: 1 accounts x 0.0021 SOL + 1 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
+  )
 })

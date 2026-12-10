@@ -10,6 +10,8 @@ import { TokenProgramName } from './types'
 
 export const PAIRS_PER_TX = 8
 export const MAX_TX_BYTES = 1232
+// shortcut: one burn selection is capped at 32 accounts (4 transactions to sign), raise it once wallets batch-sign more reliably
+export const MAX_BURN_SELECTION = 32
 
 /** A token account to empty and close, with amounts read from chain (not from the backend). */
 export type CloseTarget = {

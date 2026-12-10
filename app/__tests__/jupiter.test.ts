@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { Keypair, SystemProgram, TransactionMessage, VersionedTransaction } from '@solana/web3.js'
-import { USDC_MINT, base64ToBytes, quoteToUsdc, swapTransaction, usdcOut, JupQuote } from '@/lib/jupiter'
+import { USDC_MINT, assertSellable, base64ToBytes, outUi, quoteSwap, quoteToUsdc, swapTransaction, usdcOut, JupQuote } from '@/lib/jupiter'
+import { SKR_MINT } from '@/lib/seeker'
 
 const realFetch = global.fetch
 let fetchMock: jest.Mock<typeof fetch>
@@ -122,4 +123,22 @@ test('base64ToBytes round-trips every byte value', () => {
   const bytes = Uint8Array.from({ length: 256 }, (_, i) => i)
   expect(base64ToBytes(Buffer.from(bytes).toString('base64'))).toEqual(bytes)
   expect(base64ToBytes('')).toEqual(new Uint8Array())
+})
+
+test('quoteSwap asks for SKR out and returns an SKR quote', async () => {
+  fetchMock.mockResolvedValue(reply(200, { ...quote, outputMint: SKR_MINT, inAmount: '7', outAmount: '7085401959' }))
+  const q = await quoteSwap(MINT, SKR_MINT, 7n)
+  expect(new URL(fetchMock.mock.calls[0][0] as string).searchParams.get('outputMint')).toBe(SKR_MINT)
+  expect(outUi(q, 'SKR')).toBeCloseTo(7085.401959, 9) // SKR has 6 decimals
+})
+
+test('a USDC quote returned for an SKR request is refused', async () => {
+  fetchMock.mockResolvedValue(reply(200, { ...quote, inAmount: '1' }))
+  await expect(quoteSwap(MINT, SKR_MINT, 1n)).rejects.toThrow('Jupiter quote does not match the requested sell')
+})
+
+test('majors are never sold, even if the backend says SELL', () => {
+  expect(() => assertSellable(USDC_MINT)).toThrow('never sells')
+  expect(() => assertSellable('2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo')).toThrow('never sells') // PYUSD
+  expect(() => assertSellable(MINT)).not.toThrow()
 })

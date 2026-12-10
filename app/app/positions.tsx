@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
@@ -19,12 +19,35 @@ import {
   planBurn,
   positionsFromChain,
 } from '@/lib/chain'
-import { batchTransactions, packTransactions } from '@/lib/burn'
+import { MAX_BURN_SELECTION, batchTransactions, packTransactions } from '@/lib/burn'
 import { testBagGroups } from '@/lib/test-bags'
-import { assertPriceImpact, assertSwapTx, quoteToUsdc, swapTransaction, usdcOut } from '@/lib/jupiter'
+import {
+  SELL_TARGETS,
+  SellTarget,
+  assertPriceImpact,
+  assertSellable,
+  assertSwapTx,
+  outUi,
+  quoteSwap,
+  swapTransaction,
+} from '@/lib/jupiter'
+import { markSeekerAssets } from '@/lib/seeker'
+import { SeekerBadge, useSgtMints } from '@/components/seeker-badge'
 import { addReceipts } from '@/lib/receipts'
 import { Receipt } from '@/lib/csv'
-import { burnBatchText, costCoverage, deadBagLoss, formatUsd, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
+import {
+  basisTag,
+  burnBatchText,
+  canAddToSelection,
+  costCoverage,
+  deadBagLoss,
+  formatUsd,
+  isBurnable,
+  needsValueConfirm,
+  reserveLine,
+  shareText,
+  valueConfirmTitle,
+} from '@/lib/summary'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
@@ -46,14 +69,25 @@ export default function PositionsScreen() {
   })
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const { busy, status, run } = useAction()
+  const { busy, status, run } = useAction(network)
 
   const data = q.data?.data
   const source = q.data?.source
-  const rows = useMemo(() => (data?.positions ?? []).filter((p) => !hidden.has(p.token_account)), [data, hidden])
+  // SKR and SGTs are KEEP whatever the market data says; SKR is marked even if the SGT lookup fails.
+  const sgtMints = useSgtMints(wallet, network).data
+  const rows = useMemo(
+    () =>
+      markSeekerAssets(
+        (data?.positions ?? []).filter((p) => !hidden.has(p.token_account)),
+        sgtMints ?? [],
+      ),
+    [data, hidden, sgtMints],
+  )
   const owner = account?.publicKey
   // Only the connected wallet's own, real rows can be acted on.
   const canAct = !!owner && source !== 'sample' && wallet === owner.toBase58() && data?.network === network
+  // rows that turned KEEP or were hidden after selection do not count
+  const selectedRows = rows.filter((p) => selected.has(p.token_account) && isBurnable(p))
   const loss = deadBagLoss(rows)
   const coverage = costCoverage(rows)
 
@@ -63,6 +97,8 @@ export default function PositionsScreen() {
       next.delete(p.token_account)
       return setSelected(next)
     }
+    if (!canAddToSelection(next, rows))
+      return Alert.alert(`${MAX_BURN_SELECTION} accounts max`, 'Burn & close these first, then select more.')
     const add = () => setSelected(new Set(next).add(p.token_account))
     if (!needsValueConfirm(p)) return add()
     Alert.alert(valueConfirmTitle(p), 'Burning destroys it for good. Select it anyway?', [
@@ -88,11 +124,14 @@ export default function PositionsScreen() {
     return results.filter((r) => r.error)
   }
 
+  // no market data on mainnet: close empty accounts only, never burn a balance
+  const closeOnly = source === 'chain' && network === 'mainnet'
+
   function burnSelected() {
-    const picked = rows.filter((p) => selected.has(p.token_account) && isBurnable(p))
+    const picked = selectedRows
     Alert.alert(
       `Burn & close ${picked.length} accounts?`,
-      `${burnBatchText(picked)}\n\nTokens are destroyed and the rent SOL comes back to you. This cannot be undone.`,
+      `${burnBatchText(picked, closeOnly)}\n\nTokens are destroyed and the rent SOL comes back to you. This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Burn & close', style: 'destructive', onPress: () => void run('Burn & close', () => doBurn(picked)) },
@@ -103,8 +142,7 @@ export default function PositionsScreen() {
   async function doBurn(picked: Position[]) {
     if (!owner) throw new Error('Connect a wallet first')
     const { context, value: bh } = await connection.getLatestBlockhashAndContext()
-    // no market data on mainnet: close empty accounts only, never burn a balance
-    const allowBurn = !(source === 'chain' && network === 'mainnet')
+    const allowBurn = !closeOnly
     const { batches, skipped } = await planBurn(connection, owner, picked, allowBurn, bh.blockhash)
     const targets = batches.flat()
     if (!targets.length) throw new Error(`Nothing closable (${[...new Set(skipped.map((s) => s.reason))].join(', ')})`)
@@ -142,18 +180,38 @@ export default function PositionsScreen() {
     return parts.join(' ')
   }
 
-  async function sell(p: Position) {
+  function chooseSell(p: Position) {
+    // Android puts the last button in the primary slot, so Cancel goes first
+    Alert.alert(
+      `Sell ${p.symbol}?`,
+      'Swap it with Jupiter into:',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'SKR', onPress: () => void run('Sell', () => sell(p, 'SKR')) },
+        { text: 'USDC', onPress: () => void run('Sell', () => sell(p, 'USDC')) },
+      ],
+      { cancelable: true },
+    )
+  }
+
+  async function sell(p: Position, to: SellTarget) {
     if (!owner) throw new Error('Connect a wallet first')
     if (network !== 'mainnet') throw new Error('Selling is mainnet only')
     const { targets, skipped } = await loadCloseTargets(connection, owner, [p], false)
     if (!targets.length) throw new Error(skipped[0]?.reason ?? 'Account not found')
     const t = targets[0]
     if (t.rawAmount === 0n) throw new Error('Nothing to sell, balance is 0')
-    const quote = await quoteToUsdc(t.mint.toBase58(), t.rawAmount)
+    assertSellable(t.mint.toBase58())
+    const quote = await quoteSwap(t.mint.toBase58(), SELL_TARGETS[to].mint, t.rawAmount)
     assertPriceImpact(quote)
+    const out = outUi(quote, to)
+    const shown =
+      to === 'USDC'
+        ? formatUsd(out)
+        : `${out.toLocaleString('en-US', { maximumFractionDigits: 2 })}${p.value_usd != null ? ` (~${formatUsd(p.value_usd)})` : ''}`
     const ok = await new Promise<boolean>((resolve) =>
       Alert.alert(
-        `Sell ${p.symbol} for ~${formatUsd(usdcOut(quote))} USDC?`,
+        `Sell ${p.symbol} for ~${shown} ${to}?`,
         `Route by Jupiter, price impact ${(Number(quote.priceImpactPct) * 100).toFixed(2)}%, max slippage 1%.`,
         [
           { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
@@ -170,7 +228,7 @@ export default function PositionsScreen() {
     void q.refetch()
     if (failed) throw new Error(`Swap did not go through (${failed.error}). Signature ${ellipsify(sig, 6)}`)
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    return `Sold ${p.symbol}. Signature ${ellipsify(sig, 6)}`
+    return `Sold ${p.symbol} for ${to}. Signature ${ellipsify(sig, 6)}`
   }
 
   async function mintTestBags() {
@@ -212,8 +270,6 @@ export default function PositionsScreen() {
       )
     }
   }
-
-  const selectedRows = rows.filter((p) => selected.has(p.token_account))
 
   return (
     <View style={appStyles.screen}>
@@ -259,6 +315,18 @@ export default function PositionsScreen() {
                 Rent you can reclaim:{' '}
                 <Text style={{ fontWeight: '800' }}>{data.summary.rent_reclaimable_sol.toFixed(4)} SOL</Text>
               </Text>
+              {source !== 'sample' && mode !== 'demo' ? (
+                <Btn
+                  title={mode === 'wallet' ? 'Share my autopsy' : 'Share this autopsy'}
+                  kind="ghost"
+                  onPress={() =>
+                    void run('Share', async () => {
+                      await Share.share({ message: shareText(data, rows, mode === 'wallet') })
+                    })
+                  }
+                />
+              ) : null}
+              <SeekerBadge address={wallet} network={network} />
               <Text style={appStyles.muted}>
                 {ellipsify(data.wallet, 6)} on {data.network} · worth {formatUsd(data.summary.value_now_usd)} now
                 {data.summary.cost_basis_usd != null ? ` · cost ${formatUsd(data.summary.cost_basis_usd)}` : ''}
@@ -309,7 +377,7 @@ export default function PositionsScreen() {
                 canAct={canAct}
                 selected={selected.has(p.token_account)}
                 onToggle={() => toggle(p)}
-                onSell={() => void run('Sell', () => sell(p))}
+                onSell={() => chooseSell(p)}
                 selling={busy === 'Sell'}
               />
             ))}
@@ -394,6 +462,7 @@ function PositionRow({
       </View>
       <Text style={appStyles.text}>
         Now {formatUsd(p.value_usd)} · cost {formatUsd(p.cost_basis_usd)}
+        {p.cost_basis_usd != null ? ` (${basisTag(p)})` : ''}
         {p.unrealized_pnl_usd != null ? (
           <Text style={p.unrealized_pnl_usd < 0 ? appStyles.textDanger : appStyles.textSuccess}>
             {' '}
@@ -401,6 +470,7 @@ function PositionRow({
           </Text>
         ) : null}
       </Text>
+      {reserveLine(p) ? <Text style={appStyles.muted}>{reserveLine(p)}</Text> : null}
       {p.reasons.map((r) => (
         <Text key={r} style={appStyles.muted}>
           · {r}
@@ -410,10 +480,10 @@ function PositionRow({
       {p.close_blocked_reason ? <Text style={appStyles.muted}>Cannot close yet: {p.close_blocked_reason}.</Text> : null}
       {p.verdict === 'SELL' && canAct ? (
         network === 'mainnet' ? (
-          <Btn title="Sell to USDC (Jupiter)" kind="ghost" busy={selling} onPress={onSell} />
+          <Btn title="Sell (Jupiter)" kind="ghost" busy={selling} onPress={onSell} />
         ) : (
           <>
-            <Btn title="Sell to USDC (Jupiter)" kind="ghost" disabled onPress={() => {}} />
+            <Btn title="Sell (Jupiter)" kind="ghost" disabled onPress={() => {}} />
             <Text style={appStyles.muted}>Selling is mainnet only: Jupiter has no devnet liquidity.</Text>
           </>
         )

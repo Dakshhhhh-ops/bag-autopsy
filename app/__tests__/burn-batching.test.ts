@@ -2,6 +2,7 @@ import { describe, expect, test } from '@jest/globals'
 import { Keypair } from '@solana/web3.js'
 import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
 import {
+  MAX_BURN_SELECTION,
   MAX_TX_BYTES,
   PAIRS_PER_TX,
   buildBurnCloseTransactions,
@@ -155,4 +156,16 @@ test.failing('the same token account passed twice is closed once', () => {
   const t = target(0)
   const [tx] = buildBurnCloseTransactions([t, { ...t }], owner, blockhash)
   expect(tx.instructions.filter((ix) => ix.data[0] === CLOSE)).toHaveLength(1)
+})
+
+test('worst case selection: 32 Token-2022 accounts with balances, every tx fits 1232 bytes', () => {
+  const ts = targets(MAX_BURN_SELECTION, { rawAmount: U64_MAX, decimals: 255, programId: TOKEN_2022_PROGRAM_ID })
+  const txs = buildBurnCloseTransactions(ts, owner, blockhash)
+  expect(txs).toHaveLength(MAX_BURN_SELECTION / PAIRS_PER_TX)
+  for (const tx of txs) {
+    expect(tx.instructions).toHaveLength(2 * PAIRS_PER_TX)
+    const wire = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).length
+    expect(wire).toBe(txSize(tx))
+    expect(wire).toBeLessThanOrEqual(MAX_TX_BYTES)
+  }
 })

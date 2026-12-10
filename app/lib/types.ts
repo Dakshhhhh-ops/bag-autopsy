@@ -19,6 +19,7 @@ export type Position = {
   value_uncapped_usd: number | null
   cost_basis_usd: number | null
   basis_source: string | null
+  basis_received_at?: string | null
   unrealized_pnl_usd: number | null
   gt_score: number | null
   verdict: Verdict
@@ -28,6 +29,8 @@ export type Position = {
   // backend v2; the app re-checks both on chain before signing
   is_native?: boolean
   close_blocked_reason?: string | null
+  // account balance in lamports (rent back on close), when read from chain
+  rent_lamports?: number
 }
 
 export type Summary = {

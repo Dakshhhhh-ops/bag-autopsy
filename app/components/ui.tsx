@@ -1,8 +1,8 @@
 import { ReactNode, useRef, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
 import { appStyles, colors, verdictColor } from '@/constants/app-styles'
-import { Verdict } from '@/lib/types'
-import { formatError } from '@/utils/format-error'
+import { Network, Verdict } from '@/lib/types'
+import { actionErrorText } from '@/lib/wallet-errors'
 
 export function Btn({
   title,
@@ -10,18 +10,25 @@ export function Btn({
   disabled,
   kind = 'primary',
   busy,
+  label,
+  selected,
 }: {
   title: string
+  /** Screen-reader name when the visible title alone is not clear. */
+  label?: string
   onPress: () => void
   disabled?: boolean
   kind?: 'primary' | 'ghost' | 'danger'
   busy?: boolean
+  /** For toggle groups: tells screen readers which option is active. */
+  selected?: boolean
 }) {
   const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent'
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
+      accessibilityLabel={label ?? title}
+      accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy, selected }}
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => ({
@@ -31,7 +38,9 @@ export function Btn({
         borderRadius: 12,
         paddingVertical: 13,
         paddingHorizontal: 16,
+        minHeight: 44,
         alignItems: 'center',
+        justifyContent: 'center',
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}
     >
@@ -83,7 +92,8 @@ export function Attribution() {
 export type Status = { ok: boolean; text: string } | null
 
 /** Runs an async action once at a time and keeps its outcome for inline display. */
-export function useAction() {
+/** `network` turns known wallet failures into plain messages. */
+export function useAction(network?: Network) {
   const [busy, setBusy] = useState<string | null>(null)
   const [status, setStatus] = useState<Status>(null)
   // a ref, not state: a second tap in the same render would still see busy === null
@@ -97,7 +107,7 @@ export function useAction() {
       const text = await fn()
       if (text) setStatus({ ok: true, text })
     } catch (e) {
-      setStatus({ ok: false, text: `${name} failed: ${formatError(e)}` })
+      setStatus({ ok: false, text: actionErrorText(name, e, network) })
     } finally {
       running.current = false
       setBusy(null)

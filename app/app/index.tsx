@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { ScrollView, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import Clipboard from '@react-native-clipboard/clipboard'
 import { PublicKey } from '@solana/web3.js'
 import { useRouter } from 'expo-router'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { appStyles } from '@/constants/app-styles'
+import { SeekerBadge } from '@/components/seeker-badge'
 import { useNetwork } from '@/features/network/use-network'
 import { Btn, StatusLine, useAction } from '@/components/ui'
 import { ellipsify } from '@/utils/ellipsify'
@@ -14,7 +16,7 @@ export default function HomeScreen() {
   const { account, connect, disconnect } = useMobileWallet()
   const { network, networks, selectedNetwork, setSelectedNetwork } = useNetwork()
   const [address, setAddress] = useState('')
-  const { busy, status, setStatus, run } = useAction()
+  const { busy, status, setStatus, run } = useAction(network)
 
   function xray() {
     const a = address.trim()
@@ -41,7 +43,9 @@ export default function HomeScreen() {
               <View key={n.id} style={{ flex: 1 }}>
                 <Btn
                   title={n.label}
+                  label={`Use ${n.label} network`}
                   kind={n.id === selectedNetwork.id ? 'primary' : 'ghost'}
+                  selected={n.id === selectedNetwork.id}
                   onPress={() => setSelectedNetwork(n)}
                 />
               </View>
@@ -59,6 +63,7 @@ export default function HomeScreen() {
           {account ? (
             <>
               <Text style={appStyles.text}>Connected: {ellipsify(account.address.toBase58(), 6)}</Text>
+              <SeekerBadge address={account.address.toBase58()} network={network} />
               <Btn
                 title="Autopsy my wallet"
                 onPress={() => router.push({ pathname: '/positions', params: { mode: 'wallet' } })}
@@ -66,6 +71,7 @@ export default function HomeScreen() {
               <Btn
                 title="Disconnect"
                 kind="ghost"
+                label="Disconnect wallet"
                 busy={busy === 'Disconnect'}
                 onPress={() => void run('Disconnect', disconnect)}
               />
@@ -82,22 +88,34 @@ export default function HomeScreen() {
               }
             />
           )}
+          <Text style={appStyles.muted}>
+            You approve every transaction in your wallet. Bag Autopsy never holds your keys.
+          </Text>
         </View>
 
         <View style={appStyles.card}>
           <Text style={appStyles.h2}>X-ray any address</Text>
           <Text style={appStyles.muted}>Read-only. Paste a {network} wallet address.</Text>
-          <TextInput
-            accessibilityLabel="Wallet address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            placeholder="Wallet address"
-            placeholderTextColor="#5b6472"
-            style={appStyles.input}
-            value={address}
-            onChangeText={setAddress}
-          />
-          <Btn title="X-ray" kind="ghost" disabled={!address.trim()} onPress={xray} />
+          <View style={appStyles.row}>
+            <TextInput
+              accessibilityLabel="Wallet address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              placeholder="Wallet address"
+              placeholderTextColor="#5b6472"
+              style={[appStyles.input, { flex: 1, minHeight: 44 }]}
+              value={address}
+              onChangeText={setAddress}
+            />
+            <Btn
+              title="Paste"
+              kind="ghost"
+              label="Paste wallet address"
+              busy={busy === 'Paste'}
+              onPress={() => void run('Paste', async () => setAddress((await Clipboard.getString()).trim()))}
+            />
+          </View>
+          <Btn title="X-ray" kind="ghost" label="X-ray this address" disabled={!address.trim()} onPress={xray} />
         </View>
 
         <Btn
@@ -106,6 +124,7 @@ export default function HomeScreen() {
           onPress={() => router.push({ pathname: '/positions', params: { mode: 'demo' } })}
         />
         <Btn title="Receipts" kind="ghost" onPress={() => router.push('/receipts')} />
+
         <StatusLine status={status} />
       </ScrollView>
     </SafeAreaView>

@@ -154,6 +154,7 @@ test('chain fallback: program labels, frozen rows excluded from rent and from bu
   expect(devnet.summary.rent_reclaimable_sol).toBeCloseTo((2 * 2039280) / 1e9, 9)
   expect(devnet.summary.value_now_usd).toBe(0)
   expect(devnet.summary.cost_basis_usd).toBeNull()
+  expect(devnet.positions.map((p) => p.rent_lamports)).toEqual([2039280, 2039280, 2039280])
 
   const mainnet = await positionsFromChain(conn, owner, 'mainnet')
   expect(new Set(mainnet.positions.map((p) => p.verdict))).toEqual(new Set(['REVIEW']))

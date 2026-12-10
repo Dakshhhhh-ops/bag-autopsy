@@ -1,7 +1,7 @@
 import { Connection, ParsedAccountData, PublicKey } from '@solana/web3.js'
 import { TOKEN_2022_PROGRAM_ID } from '@solana/spl-token'
 import { chunk } from './burn'
-import { Position } from './types'
+import { Network, Position } from './types'
 
 // https://docs.solanamobile.com/solana-mobile-stack/skr (SPL Token, 6 decimals; checked on mainnet 2026-12-09)
 export const SKR_MINT = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3'
@@ -62,4 +62,9 @@ export function markSeekerAssets(rows: Position[], sgtMints: string[]): Position
       return { ...p, symbol: 'SGT', name: 'Seeker Genesis Token', verdict: 'KEEP', reasons: [SGT_REASON] }
     return p
   })
+}
+
+/** SGTs only exist on mainnet; look them up only for a real (connected or pasted) wallet there. */
+export function sgtLookupEnabled(address: string | null | undefined, network: Network | undefined): boolean {
+  return !!address && network === 'mainnet'
 }

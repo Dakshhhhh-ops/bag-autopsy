@@ -16,7 +16,7 @@
 - Params: `include=top_pools`, `include_composition` (needs top_pools), and `include_inactive_source` (default false). We send `include_inactive_source=true` so tokens whose pools went inactive still come back with a near-zero reserve and get BURN. Without it they would look "not indexed" and get REVIEW.
 - Batch limit: "up to 50 contract addresses per request" on Analyst plan or above. The Demo version of the page (https://docs.coingecko.com/v3.0.1/reference/tokens-data-contract-addresses) says "Supports up to **30 contract addresses** per request". We send 50 only when the pro key is the sole key, else 30, so a fallback mid-report never sends an oversized batch.
 - `include=top_pools` (added in v2): each token gets `relationships.top_pools.data[]` items with `type: "pool"` and `id` shaped `solana_<pool address>`. We take the first pool's address for the airdrop price lookup.
-- Fields used from `data[].attributes`: `address`, `name`, `symbol`, `image_url`, `price_usd`, and `total_reserve_in_usd`. The docs say `total_reserve_in_usd` is "the total reserve of the requested token only across all its pools", which makes it the reserve cap we need. We skip `include=top_pools` because the aggregate reserve is already on the token.
+- Fields used from `data[].attributes`: `address`, `name`, `symbol`, `image_url`, `price_usd`, and `total_reserve_in_usd`. The docs say `total_reserve_in_usd` is "the total reserve of the requested token only across all its pools", which makes it the reserve cap we need.
 
 ### Token info
 - Docs: https://docs.coingecko.com/reference/token-info-contract-address
@@ -47,11 +47,11 @@
 - We use the candle `close`.
 
 ## Airdrop basis rule
-A position gets `airdrop_value_at_receipt` only when: the pro key is active, PnL is complete and shows no buy of the token (`total_buy_count` 0 or absent), the token is indexed with a top pool, it isn't a major, it isn't already BURN, and it is in the 10 highest-value visible positions. Then the newest inbound transfers covering the held amount are taken (LIFO, at most 3), each valued at `amount_raw / 10^decimals * close`, and summed. Any gap leaves basis `unknown`.
+A position gets `airdrop_value_at_receipt` only when: the pro key is active, PnL is complete and shows no buy of the token (`total_buy_count` 0 or absent), the report is for mainnet, the token is indexed with a top pool, the account isn't frozen or empty, it isn't a major, it isn't already BURN, and it is among the 10 highest-value visible positions that pass these checks. All lookups together get 10 s; on timeout the rest stay `unknown` and the report is not cached. Then the newest inbound transfers covering the held amount are taken (LIFO, at most 3), each valued at `amount_raw / 10^decimals * close`, and summed. Any gap leaves basis `unknown`.
 
 ## Not built / unverified
 - No live call with a real key has been made. The CoinGecko fixtures in `tests/fixtures/cg_*.json` and the transfer/OHLCV responses built in `tests/test_api.py` follow the documented schemas, but their values are samples, not recordings. The Solana RPC fixtures (`rpc_*.json`) are real mainnet responses, trimmed down.
 - Not checked live: whether a 29-day window is accepted exactly at the boundary, the order of `ohlcv_list` (we take the max timestamp, so order doesn't matter), whether `top_pools[0]` is the deepest pool, and whether a Pro key returns 401 or 403 once the plan lapses (both trigger the fallback).
 - A 403 on the pro key for a reason other than expiry would also switch to Demo for 10 minutes.
 - The airdrop basis can't tell an airdrop from a transfer between the user's own wallets; both are valued at receipt.
-- Paid-plan rate limits were not checked. A report makes about 2 RPC calls, 1 to 5 tokens/multi calls, 1 or more PnL pages, up to 25 token info calls (cached 10 min), and up to 10 airdrop lookups of 1 to 6 transfer calls plus 1 to 6 OHLCV calls each (cached 10 min). Reports are cached 60 s.
+- Paid-plan rate limits were not checked. A report makes about 2 RPC calls, 1 to 5 tokens/multi calls, 1 or more PnL pages, up to 25 token info calls (cached 10 min), and up to 10 airdrop lookups of 1 to 6 transfer calls plus 1 to 6 OHLCV calls each (cached 10 min). Reports are cached 60 s, except one with missing data after an upstream failure.
