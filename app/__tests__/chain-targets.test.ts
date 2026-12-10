@@ -3,6 +3,7 @@ import { Connection, Keypair, PublicKey, SystemProgram } from '@solana/web3.js'
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
 import { closedAccounts, loadCloseTargets, positionsFromChain } from '@/lib/chain'
 import { isBurnable } from '@/lib/summary'
+import { SGT_GROUP, SGT_REASON } from '@/lib/seeker'
 
 const owner = Keypair.generate().publicKey
 const key = () => Keypair.generate().publicKey
@@ -81,6 +82,37 @@ test('loadCloseTargets skips an account whose balance moved since the screen was
   const { targets, skipped } = await loadCloseTargets(conn, owner, pick([a], ['1000']))
   expect(targets).toEqual([])
   expect(skipped).toEqual([{ account: a.toBase58(), reason: 'balance changed, refresh' }])
+})
+
+test('a Seeker Genesis Token is never a burn or sell target; other Token-2022 tokens still are', async () => {
+  const [sgtAcc, plainAcc] = [key(), key()]
+  const [sgtMint, plainMint] = [key().toBase58(), key().toBase58()]
+  const mintAcc = (group: string): Acc => ({
+    owner: TOKEN_2022_PROGRAM_ID,
+    lamports: 1,
+    data: {
+      parsed: {
+        type: 'mint',
+        info: {
+          extensions: [
+            { extension: 'tokenGroupMember', state: { group, memberNumber: 7 } },
+            { extension: 'metadataPointer', state: { metadataAddress: group } },
+          ],
+        },
+      },
+    },
+  })
+  const { conn } = fakeConnection(
+    new Map([
+      [sgtAcc.toBase58(), tokenAcc(TOKEN_2022_PROGRAM_ID, { amount: '1', decimals: 0, mint: sgtMint })],
+      [plainAcc.toBase58(), tokenAcc(TOKEN_2022_PROGRAM_ID, { mint: plainMint })],
+      [sgtMint, mintAcc(SGT_GROUP)],
+      [plainMint, mintAcc(key().toBase58())],
+    ]),
+  )
+  const { targets, skipped } = await loadCloseTargets(conn, owner, pick([sgtAcc, plainAcc], ['1', '1000']))
+  expect(targets.map((t) => t.tokenAccount.toBase58())).toEqual([plainAcc.toBase58()])
+  expect(skipped).toEqual([{ account: sgtAcc.toBase58(), reason: SGT_REASON }])
 })
 
 test('loadCloseTargets with nothing selected makes no RPC call', async () => {

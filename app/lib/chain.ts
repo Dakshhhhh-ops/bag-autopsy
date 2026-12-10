@@ -1,6 +1,7 @@
 import { Connection, ParsedAccountData, PublicKey, VersionedTransaction } from '@solana/web3.js'
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
 import { CloseTarget, PAIRS_PER_TX, batchTransactions, burnBlocker, chunk, targetAtInstruction } from './burn'
+import { SGT_REASON, isSgtMintInfo } from './seeker'
 import { summarize } from './summary'
 import { Network, Position, PositionsResponse } from './types'
 import { formatError } from '../utils/format-error'
@@ -113,7 +114,29 @@ export async function loadCloseTargets(
       })
     })
   }
-  return { targets, skipped }
+  return dropGenesisTokens(connection, targets, skipped)
+}
+
+/** A Seeker Genesis Token is never burned or sold: it is the wallet's proof of owning a Seeker. */
+async function dropGenesisTokens(
+  connection: Connection,
+  targets: CloseTarget[],
+  skipped: Skipped[],
+): Promise<{ targets: CloseTarget[]; skipped: Skipped[] }> {
+  const t22 = targets.filter((t) => t.rawAmount > 0n && t.programId.equals(TOKEN_2022_PROGRAM_ID))
+  const sgt = new Set<string>()
+  for (const batch of chunk(t22, 100)) {
+    const { value } = await connection.getMultipleParsedAccounts(batch.map((t) => t.mint))
+    value.forEach((acc, i) => {
+      const data = acc?.data as ParsedAccountData | undefined
+      if (data?.parsed?.type === 'mint' && isSgtMintInfo(data.parsed.info)) sgt.add(batch[i].tokenAccount.toBase58())
+    })
+  }
+  if (!sgt.size) return { targets, skipped }
+  return {
+    targets: targets.filter((t) => !sgt.has(t.tokenAccount.toBase58())),
+    skipped: [...skipped, ...[...sgt].map((account) => ({ account, reason: SGT_REASON }))],
+  }
 }
 
 function toBigInt(s: string): bigint | null {

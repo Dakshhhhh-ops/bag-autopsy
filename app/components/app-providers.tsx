@@ -5,7 +5,8 @@ import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { useNetwork } from '@/features/network/use-network'
 import { AppConfig } from '@/constants/app-config'
 
-const identity = { name: AppConfig.name, uri: AppConfig.uri, icon: 'favicon.ico' }
+// icon resolves against uri, so it is site/icon.png on the Pages site
+const identity = { name: AppConfig.name, uri: AppConfig.uri, icon: 'icon.png' }
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 0 } } })
 
 export function AppProviders({ children }: PropsWithChildren) {
