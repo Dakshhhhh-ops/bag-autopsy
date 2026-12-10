@@ -19,6 +19,9 @@ const tokenAcc = (
   },
 })
 
+const pick = (keys: PublicKey[], amounts: string[] = []) =>
+  keys.map((k, i) => ({ token_account: k.toBase58(), raw_amount: amounts[i] ?? '1000' }))
+
 function fakeConnection(accounts: Map<string, Acc | null>) {
   const getMultipleParsedAccounts = jest.fn(async (keys: PublicKey[]) => ({
     value: keys.map((k) => accounts.get(k.toBase58()) ?? null),
@@ -46,7 +49,8 @@ test('loadCloseTargets keeps closable rows (both programs, zero balance) and ski
     // k[6] missing: already closed
   ])
   const { conn } = fakeConnection(accounts)
-  const { targets, skipped } = await loadCloseTargets(conn, owner, k)
+  const shown = ['18446744073709551615', '1000', '0', '1000', '1000', '1000', '1000']
+  const { targets, skipped } = await loadCloseTargets(conn, owner, pick(k, shown))
   expect(targets.map((t) => t.tokenAccount.toBase58())).toEqual(k.slice(0, 3).map((x) => x.toBase58()))
   expect(targets[0].rawAmount).toBe(2n ** 64n - 1n)
   expect(targets[0].decimals).toBe(9)
@@ -66,9 +70,17 @@ test('loadCloseTargets reads in chunks of 100', async () => {
   const { conn, getMultipleParsedAccounts } = fakeConnection(
     new Map(keys.map((k) => [k.toBase58(), tokenAcc(TOKEN_PROGRAM_ID)])),
   )
-  const { targets } = await loadCloseTargets(conn, owner, keys)
+  const { targets } = await loadCloseTargets(conn, owner, pick(keys))
   expect(getMultipleParsedAccounts.mock.calls.map((c) => c[0].length)).toEqual([100, 100, 50])
   expect(targets).toHaveLength(250)
+})
+
+test('loadCloseTargets skips an account whose balance moved since the screen was drawn', async () => {
+  const a = key()
+  const { conn } = fakeConnection(new Map([[a.toBase58(), tokenAcc(TOKEN_PROGRAM_ID, { amount: '2000' })]]))
+  const { targets, skipped } = await loadCloseTargets(conn, owner, pick([a], ['1000']))
+  expect(targets).toEqual([])
+  expect(skipped).toEqual([{ account: a.toBase58(), reason: 'balance changed, refresh' }])
 })
 
 test('loadCloseTargets with nothing selected makes no RPC call', async () => {

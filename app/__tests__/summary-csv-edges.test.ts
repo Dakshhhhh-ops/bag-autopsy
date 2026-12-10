@@ -74,10 +74,14 @@ test('isBurnable / needsValueConfirm per verdict and value', () => {
   expect(isBurnable(row({ verdict: 'SELL' }))).toBe(false)
   expect(isBurnable(row({ verdict: 'BURN', frozen: true }))).toBe(false)
   expect(isBurnable(row({ verdict: 'REVIEW', frozen: true }))).toBe(false)
-  expect(needsValueConfirm(row({ value_usd: null }))).toBe(false)
-  expect(needsValueConfirm(row({ value_usd: 0 }))).toBe(false)
-  expect(needsValueConfirm(row({ value_usd: 0.000001 }))).toBe(true)
-  expect(needsValueConfirm(row({ value_usd: -1 }))).toBe(false)
+  const dead = (over: Partial<Position>) => row({ verdict: 'BURN', ...over })
+  expect(needsValueConfirm(dead({ value_usd: null }))).toBe(false)
+  expect(needsValueConfirm(dead({ value_usd: 0 }))).toBe(false)
+  expect(needsValueConfirm(dead({ value_usd: 0.000001 }))).toBe(true)
+  expect(needsValueConfirm(dead({ value_usd: -1 }))).toBe(false)
+  expect(needsValueConfirm(dead({ value_usd: 0, value_uncapped_usd: 5 }))).toBe(true)
+  // anything not judged dead needs a confirm even with no value shown
+  expect(needsValueConfirm(row({ verdict: 'REVIEW', value_usd: null }))).toBe(true)
 })
 
 test.each([

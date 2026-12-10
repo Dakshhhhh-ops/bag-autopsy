@@ -17,6 +17,8 @@ afterEach(() => {
 
 const MINT = 'B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN'
 const quote: JupQuote = {
+  inputMint: MINT,
+  outputMint: USDC_MINT,
   inAmount: '69000000000000',
   outAmount: '1234567',
   otherAmountThreshold: '1222222',
@@ -26,7 +28,7 @@ const quote: JupQuote = {
 }
 
 test('quote URL: input mint, USDC out, exact u64 amount, 1% slippage by default', async () => {
-  fetchMock.mockResolvedValue(reply(200, quote))
+  fetchMock.mockResolvedValue(reply(200, { ...quote, inAmount: '18446744073709551615' }))
   await quoteToUsdc(MINT, 2n ** 64n - 1n)
   const url = new URL(fetchMock.mock.calls[0][0] as string)
   expect(url.origin + url.pathname).toBe('https://lite-api.jup.ag/swap/v1/quote')
@@ -39,17 +41,26 @@ test('quote URL: input mint, USDC out, exact u64 amount, 1% slippage by default'
 })
 
 test('slippage override is passed through', async () => {
-  fetchMock.mockResolvedValue(reply(200, quote))
+  fetchMock.mockResolvedValue(reply(200, { ...quote, inAmount: '1' }))
   await quoteToUsdc(MINT, 1n, 25)
   expect(new URL(fetchMock.mock.calls[0][0] as string).searchParams.get('slippageBps')).toBe('25')
 })
 
 test('quote parsing and USDC out (6 decimals)', async () => {
-  fetchMock.mockResolvedValue(reply(200, quote))
+  fetchMock.mockResolvedValue(reply(200, { ...quote, inAmount: '1' }))
   const q = await quoteToUsdc(MINT, 1n)
-  expect(q).toEqual(quote)
+  expect(q).toEqual({ ...quote, inAmount: '1' })
   expect(usdcOut(q)).toBeCloseTo(1.234567, 9)
   expect(usdcOut({ ...q, outAmount: '0' })).toBe(0)
+})
+
+test.each([
+  ['input mint', { inputMint: USDC_MINT }],
+  ['output mint', { outputMint: MINT }],
+  ['amount', { inAmount: '2' }],
+])('a quote for a different %s is refused', async (_what, over) => {
+  fetchMock.mockResolvedValue(reply(200, { ...quote, inAmount: '1', ...over }))
+  await expect(quoteToUsdc(MINT, 1n)).rejects.toThrow('Jupiter quote does not match the requested sell')
 })
 
 test.each([
