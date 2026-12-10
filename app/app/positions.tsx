@@ -24,7 +24,7 @@ import { testBagGroups } from '@/lib/test-bags'
 import { assertPriceImpact, assertSwapTx, quoteToUsdc, swapTransaction, usdcOut } from '@/lib/jupiter'
 import { addReceipts } from '@/lib/receipts'
 import { Receipt } from '@/lib/csv'
-import { burnBatchText, deadBagLoss, formatUsd, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
+import { burnBatchText, costCoverage, deadBagLoss, formatUsd, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
@@ -55,6 +55,7 @@ export default function PositionsScreen() {
   // Only the connected wallet's own, real rows can be acted on.
   const canAct = !!owner && source !== 'sample' && wallet === owner.toBase58() && data?.network === network
   const loss = deadBagLoss(rows)
+  const coverage = costCoverage(rows)
 
   function toggle(p: Position) {
     const next = new Set(selected)
@@ -246,9 +247,13 @@ export default function PositionsScreen() {
         {data ? (
           <>
             <View style={appStyles.card}>
-              <Text style={appStyles.muted}>Unrealised loss on dead bags</Text>
-              <Text style={[appStyles.big, loss === 0 && { color: colors.text }]} accessibilityRole="header">
-                {formatUsd(loss)}
+              <Text style={appStyles.muted}>Estimated unrealised loss (bags with known cost)</Text>
+              <Text style={[appStyles.big, !loss && { color: colors.text }]} accessibilityRole="header">
+                {loss == null ? 'Unknown' : formatUsd(loss)}
+              </Text>
+              <Text style={appStyles.muted}>
+                Estimate from CoinGecko data. Not tax or financial advice.
+                {coverage.unknown ? ` ${coverage.unknown} of ${coverage.held} tokens have unknown cost.` : ''}
               </Text>
               <Text style={appStyles.text}>
                 Rent you can reclaim:{' '}
@@ -258,6 +263,17 @@ export default function PositionsScreen() {
                 {ellipsify(data.wallet, 6)} on {data.network} · worth {formatUsd(data.summary.value_now_usd)} now
                 {data.summary.cost_basis_usd != null ? ` · cost ${formatUsd(data.summary.cost_basis_usd)}` : ''}
               </Text>
+              {data.summary.hidden_positions ? (
+                <Text style={appStyles.muted}>
+                  Showing the top {data.summary.positions}; {data.summary.hidden_positions} smaller positions are not
+                  shown or counted.
+                </Text>
+              ) : null}
+              {(data.warnings ?? []).map((w) => (
+                <Text key={w} style={[appStyles.text, { color: colors.warn }]}>
+                  {w}
+                </Text>
+              ))}
             </View>
 
             {canAct && network === 'devnet' ? (

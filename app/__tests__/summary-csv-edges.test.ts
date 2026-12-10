@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { deadBagLoss, formatUsd, isBurnable, needsValueConfirm, summarize } from '@/lib/summary'
+import { costCoverage, deadBagLoss, formatUsd, isBurnable, needsValueConfirm, summarize } from '@/lib/summary'
 import { Receipt, receiptsToCsv, solscanTxUrl } from '@/lib/csv'
 import { Position } from '@/lib/types'
 
@@ -31,7 +31,9 @@ const row = (over: Partial<Position> = {}): Position => ({
 test('deadBagLoss: only finite negatives count; nulls, positives, zero and NaN are ignored', () => {
   const rows = [-10.5, null, 20, 0, -0.25, NaN, -1e-9].map((u) => row({ unrealized_pnl_usd: u }))
   expect(deadBagLoss(rows)).toBeCloseTo(-10.75 - 1e-9, 12)
-  expect(deadBagLoss([row()])).toBe(0)
+  expect(deadBagLoss([row()])).toBeNull() // no known PnL: unknown, not $0
+  expect(deadBagLoss([row({ unrealized_pnl_usd: 5 })])).toBe(0)
+  expect(costCoverage([row(), row({ cost_basis_usd: 3 }), row({ raw_amount: '0' })])).toEqual({ held: 2, unknown: 1 })
 })
 
 test('summarize with nulls and negatives', () => {

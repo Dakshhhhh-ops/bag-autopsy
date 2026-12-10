@@ -40,6 +40,9 @@ export type Summary = {
   dead_count: number
   sell_count: number
   rent_reclaimable_sol: number
+  // rows past the top-25 cap, and mints past the pricing cap (not on screen, not priced)
+  hidden_positions?: number
+  unpriced_mints?: number
 }
 
 export type PositionsResponse = {
@@ -49,6 +52,8 @@ export type PositionsResponse = {
   summary: Summary
   positions: Position[]
   attribution: { text: string; url: string }
+  // why some numbers may be missing (demo key, upstream failure, timeouts)
+  warnings?: string[]
   // set by /demo when it serves its saved fixture
   sample_data?: boolean
   sample_note?: string

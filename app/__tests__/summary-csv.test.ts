@@ -8,7 +8,7 @@ const data = sample as PositionsResponse
 
 test('dead bag loss sums only negative PnL', () => {
   expect(deadBagLoss(data.positions)).toBeCloseTo(-236.98 - 299.82 - 40.43, 6)
-  expect(deadBagLoss([])).toBe(0)
+  expect(deadBagLoss([])).toBeNull()
 })
 
 test('fixture summary agrees with its rows', () => {

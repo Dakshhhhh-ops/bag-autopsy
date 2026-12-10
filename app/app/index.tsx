@@ -49,7 +49,7 @@ export default function HomeScreen() {
           </View>
           <Text style={appStyles.muted}>
             {network === 'mainnet'
-              ? 'Mainnet: real prices and cost basis.'
+              ? 'Mainnet: live prices; cost basis where CoinGecko has it.'
               : 'Devnet: test the connect, burn and close flow with test tokens.'}
           </Text>
         </View>

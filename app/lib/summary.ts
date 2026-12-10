@@ -1,12 +1,22 @@
 import { NATIVE_MINT, isMajorMint } from './majors'
 import { Position } from './types'
 
-/** Sum of negative unrealized PnL across rows (a negative number, or 0). */
-export function deadBagLoss(positions: Position[]): number {
+/**
+ * Sum of negative unrealized PnL across rows (a negative number, or 0).
+ * null when no row has a known PnL: "unknown" must never show as "$0.00".
+ */
+export function deadBagLoss(positions: Position[]): number | null {
+  if (!positions.some((p) => Number.isFinite(p.unrealized_pnl_usd))) return null
   return positions.reduce(
     (sum, p) => (p.unrealized_pnl_usd != null && p.unrealized_pnl_usd < 0 ? sum + p.unrealized_pnl_usd : sum),
     0,
   )
+}
+
+/** Held tokens (non-zero balance, not majors) and how many of them have no known cost. */
+export function costCoverage(positions: Position[]): { held: number; unknown: number } {
+  const held = positions.filter((p) => p.raw_amount !== '0' && !isMajorMint(p.mint))
+  return { held: held.length, unknown: held.filter((p) => p.cost_basis_usd == null).length }
 }
 
 /**
