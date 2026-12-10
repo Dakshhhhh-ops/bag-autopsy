@@ -41,6 +41,7 @@ def decide(
     indexed: bool,
     reserve_usd: float | None,
     unrealized_pnl_usd: float | None,
+    value_uncapped_usd: float | None = None,
 ) -> tuple[str, list[str]]:
     """Return (verdict, reasons) for one position.
 
@@ -74,9 +75,10 @@ def decide(
         return "KEEP", [f"In profit by ${unrealized_pnl_usd:,.2f}"]
 
     if reserve_usd is not None and reserve_usd >= SELLABLE_RESERVE_USD:
-        return "SELL", [
-            f"At a loss of ${-unrealized_pnl_usd:,.2f}",
-            f"Pool reserve ${reserve_usd:,.0f} is deep enough to exit",
-        ]
+        if value_uncapped_usd is not None and value_uncapped_usd > reserve_usd / 2:
+            depth = f"Pool reserve ${reserve_usd:,.0f} is thin next to this bag: check the price impact before selling"
+        else:
+            depth = f"Pool reserve ${reserve_usd:,.0f} is deep enough to exit"
+        return "SELL", [f"At a loss of ${-unrealized_pnl_usd:,.2f}", depth]
 
     return "REVIEW", [f"At a loss of ${-unrealized_pnl_usd:,.2f} but the pool is too thin to sell cleanly"]

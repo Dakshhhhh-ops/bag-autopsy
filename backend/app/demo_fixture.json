@@ -89,7 +89,7 @@
       "verdict": "SELL",
       "reasons": [
         "At a loss of $33,000.00",
-        "Pool reserve $1,500 is deep enough to exit"
+        "Pool reserve $1,500 is thin next to this bag: check the price impact before selling"
       ],
       "basis_received_at": null,
       "is_native": false,

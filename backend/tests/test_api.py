@@ -96,7 +96,8 @@ def test_verdicts_end_to_end(client):
     assert p["B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"]["verdict"] == "SELL"
     moon = p["mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump"]
     assert moon["verdict"] == "KEEP" and moon["token_program"] == "token-2022"
-    assert moon["gt_score"] == 42.5 and moon["basis_source"] == "coingecko_wallet_pnl"
+    # GT score is fetched per token on the detail screen (/token), not for every row of the report
+    assert moon["gt_score"] is None and moon["basis_source"] == "coingecko_wallet_pnl"
 
 
 def test_reserve_cap(client):
@@ -141,9 +142,9 @@ def test_top_25_cap(client, monkeypatch):
     s = client.get(f"/positions/{WALLET}").json()["summary"]
     assert s["positions"] == 25 and s["hidden_positions"] == 8
     # 4 copies each of the empty account and the $12.5-reserve token are BURN; the empty ones sort last
-    # (no value) so they sit in the hidden tail, yet they still count.
-    assert s["dead_count"] == 8
-    assert s["rent_reclaimable_sol"] == pytest.approx(8 * 2039280 / 1e9)
+    # (no value), so only one is on screen. Totals count what the user can actually pick.
+    assert s["dead_count"] == 5
+    assert s["rent_reclaimable_sol"] == pytest.approx(5 * 2039280 / 1e9)
 
 
 def common(**kw):

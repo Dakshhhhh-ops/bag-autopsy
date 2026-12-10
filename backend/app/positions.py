@@ -16,6 +16,7 @@ MAX_POSITIONS = 25
 MAX_PRICED_MINTS = int(os.getenv("MAX_PRICED_MINTS", "150"))
 # Each airdrop lookup costs 1-6 transfer calls plus 1-2 OHLCV calls per receipt; only the top ones get it.
 MAX_AIRDROP_LOOKUPS = 10
+AIRDROP_TIMEOUT = 10.0  # seconds for all airdrop basis lookups together
 ATTRIBUTION = {"text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api"}
 
 
@@ -72,7 +73,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
                               f"the first {MAX_PRICED_MINTS} were checked"]
         return decide(
             mint=row["mint"], raw_amount=a["raw_amount"], frozen=a["frozen"], market_checked=row["mint"] in checked,
-            indexed=row["mint"] in found, reserve_usd=row["reserve_usd"], unrealized_pnl_usd=row["unrealized_pnl_usd"])
+            indexed=row["mint"] in found, reserve_usd=row["reserve_usd"], unrealized_pnl_usd=row["unrealized_pnl_usd"],
+            value_uncapped_usd=row["value_uncapped_usd"])
 
     rows = []
     for a in accounts:
@@ -87,7 +89,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         basis, basis_source, upnl = None, "unknown", None
         stat = pnl.get(mint)
         avg_buy = _f(stat.get("average_buy_price_usd")) if stat else None
-        if avg_buy is not None and stat.get("total_buy_count", 0) > 0:
+        if avg_buy is not None and (_f(stat.get("total_buy_count")) or 0) > 0:
             basis, basis_source = avg_buy * amount, "coingecko_wallet_pnl"
             if value is not None:
                 upnl = value - basis
@@ -120,7 +122,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             (row, a) for row, a, indexed in visible
             if indexed and pnl_complete and row["basis_source"] == "unknown" and row["value_usd"] is not None
             and a["raw_amount"] != "0" and not a["frozen"] and not is_major(row["mint"]) and row["verdict"] != "BURN"
-            and not (pnl.get(row["mint"]) or {}).get("total_buy_count")
+            and not _f((pnl.get(row["mint"]) or {}).get("total_buy_count"))
         ][:MAX_AIRDROP_LOOKUPS]
         sem = asyncio.Semaphore(3)
 
@@ -134,13 +136,14 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
                 row["unrealized_pnl_usd"] = row["value_usd"] - row["cost_basis_usd"]
                 row["verdict"], row["reasons"] = judge(row, a)
 
-        scores, _ = await asyncio.gather(
-            coingecko.gt_scores(client, [r[0]["mint"] for r in visible if r[2]]),
-            # return_exceptions: one failed airdrop lookup leaves that basis unknown, nothing more
-            asyncio.gather(*(airdrop(row, a) for row, a in candidates), return_exceptions=True),
-        )
-        for r in visible:
-            r[0]["gt_score"] = scores.get(r[0]["mint"])
+        # return_exceptions: one failed lookup leaves that basis unknown; the timeout keeps a slow upstream
+        # from holding the whole report.
+        try:
+            await asyncio.wait_for(
+                asyncio.gather(*(airdrop(row, a) for row, a in candidates), return_exceptions=True), AIRDROP_TIMEOUT)
+        except asyncio.TimeoutError:
+            partial = True
+            warnings.append("Some airdrop values timed out; their cost shows as unknown")
 
     positions = [r[0] for r in visible]
     bases = [p["cost_basis_usd"] for p in positions if p["cost_basis_usd"] is not None]
@@ -160,12 +163,12 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "value_now_usd": sum(p["value_usd"] or 0.0 for p in positions),
             "cost_basis_usd": sum(bases) if bases else None,
             "unrealized_pnl_usd": sum(pnls) if pnls else None,
-            # Dead accounts beyond the top-25 cap still count: their rent is still reclaimable.
-            "dead_count": sum(r[0]["verdict"] == "BURN" for r in rows),
+            # Only rows on screen count: a hidden account cannot be picked for burning, so its rent is not on offer.
+            "dead_count": sum(p["verdict"] == "BURN" for p in positions),
             "sell_count": sum(p["verdict"] == "SELL" for p in positions),
             # Burning then closing returns the account's actual rent deposit (~0.00203928 SOL);
             # accounts whose close is blocked return nothing yet.
-            "rent_reclaimable_sol": sum(r[1]["lamports"] for r in rows
+            "rent_reclaimable_sol": sum(r[1]["lamports"] for r in visible
                                         if r[0]["verdict"] == "BURN" and not r[1]["close_blocked_reason"]) / 1e9,
         },
         "positions": positions,

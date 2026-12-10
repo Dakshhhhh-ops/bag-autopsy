@@ -95,11 +95,11 @@ async def version():
     return {"app": "bag-autopsy-api", "git_sha": os.getenv("RENDER_GIT_COMMIT") or None}
 
 
-async def _positions(wallet: str, network: str) -> dict:
+async def _positions(wallet: str, network: str, fresh: bool = False) -> dict:
     if not BASE58.fullmatch(wallet):
         raise HTTPException(400, "Not a valid Solana wallet address")
     key = f"report:{wallet}:{network}"
-    if (hit := coingecko.cached(key)) is not None:
+    if not fresh and (hit := coingecko.cached(key)) is not None:
         return hit  # one report fans out to ~30 upstream calls; repeat taps within a minute reuse it
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         try:
@@ -117,8 +117,9 @@ async def _positions(wallet: str, network: str) -> dict:
 
 
 @app.get("/positions/{wallet}")
-async def positions(wallet: str, network: Literal["mainnet", "devnet"] = "mainnet"):
-    return await _positions(wallet, network)
+async def positions(wallet: str, network: Literal["mainnet", "devnet"] = "mainnet", fresh: bool = False):
+    # fresh=1 after a sell or burn: the cached report still shows the tokens that just left.
+    return await _positions(wallet, network, fresh)
 
 
 @app.get("/demo")

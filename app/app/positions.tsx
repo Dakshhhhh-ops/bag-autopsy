@@ -3,7 +3,7 @@ import { Alert, Linking, Pressable, RefreshControl, ScrollView, Text, View } fro
 import { Image } from 'expo-image'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js'
 import { MINT_SIZE } from '@solana/spl-token'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
@@ -37,9 +37,12 @@ export default function PositionsScreen() {
   const { network } = useNetwork()
   const wallet = mode === 'demo' ? null : mode === 'wallet' ? (account?.address.toBase58() ?? null) : (address ?? null)
 
+  const qc = useQueryClient()
+  const queryKey = ['positions', mode, wallet, network]
   const q = useQuery({
-    queryKey: ['positions', mode, wallet, network],
-    queryFn: () => load(wallet, network, connection),
+    queryKey,
+    // Any reload of a report already on screen (pull, or after a sell or burn) must not get the cached copy.
+    queryFn: () => load(wallet, network, connection, qc.getQueryData(queryKey) !== undefined),
   })
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -408,6 +411,7 @@ async function load(
   wallet: string | null,
   network: Network,
   connection: import('@solana/web3.js').Connection,
+  fresh = false,
 ): Promise<{ data: PositionsResponse; source: DataSource }> {
   if (!wallet) {
     try {
@@ -418,7 +422,7 @@ async function load(
     }
   }
   try {
-    return { data: await fetchPositions(wallet, network), source: 'api' }
+    return { data: await fetchPositions(wallet, network, fresh), source: 'api' }
   } catch {
     try {
       return { data: await positionsFromChain(connection, new PublicKey(wallet), network), source: 'chain' }

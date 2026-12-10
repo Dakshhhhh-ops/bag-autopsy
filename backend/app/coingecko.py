@@ -173,22 +173,6 @@ async def token_info(client: httpx.AsyncClient, mint: str) -> dict | None:
     return attrs
 
 
-async def gt_scores(client: httpx.AsyncClient, mints: list[str]) -> dict[str, float]:
-    if not _keys():
-        return {}
-    sem = asyncio.Semaphore(4)
-    out: dict[str, float] = {}
-
-    async def one(m: str):
-        async with sem:
-            info = await token_info(client, m)
-        if info and info.get("gt_score") is not None:
-            out[m] = float(info["gt_score"])
-
-    await asyncio.gather(*(one(m) for m in mints), return_exceptions=True)
-    return out
-
-
 async def _receipts(client: httpx.AsyncClient, wallet: str, mint: str, need_raw: int) -> list | None:
     """Newest inbound transfers of mint that cover need_raw (LIFO), as [(datetime, raw_amount)], or None."""
     seen: dict[str, tuple[datetime, int]] = {}

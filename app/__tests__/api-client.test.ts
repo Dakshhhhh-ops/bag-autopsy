@@ -35,10 +35,12 @@ test('builds the URL: trailing slashes stripped, wallet encoded, network passed'
   fetchMock.mockResolvedValue(json(200, sample))
   await api.fetchPositions(WALLET, 'devnet')
   await api.fetchPositions('../../admin', 'mainnet')
+  await api.fetchPositions(WALLET, 'mainnet', true)
   await api.fetchDemo()
   expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
     `https://api.test/positions/${WALLET}?network=devnet`,
     'https://api.test/positions/..%2F..%2Fadmin?network=mainnet',
+    `https://api.test/positions/${WALLET}?network=mainnet&fresh=1`,
     'https://api.test/demo',
   ])
 })

@@ -29,8 +29,9 @@ async function getJson(path: string, timeoutMs = 25000): Promise<PositionsRespon
   }
 }
 
-export function fetchPositions(wallet: string, network: Network) {
-  return getJson(`/positions/${encodeURIComponent(wallet)}?network=${network}`)
+/** fresh skips the backend's one-minute report cache, for reloads after a sell or burn. */
+export function fetchPositions(wallet: string, network: Network, fresh = false) {
+  return getJson(`/positions/${encodeURIComponent(wallet)}?network=${network}${fresh ? '&fresh=1' : ''}`)
 }
 
 export function fetchDemo() {

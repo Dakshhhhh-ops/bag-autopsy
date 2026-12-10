@@ -141,6 +141,11 @@ def test_verdict_table(kw, verdict, reason_start):
     assert reasons and reasons[0].startswith(reason_start)
 
 
+def test_sell_warns_when_the_bag_outweighs_the_pool():
+    assert v(reserve_usd=1500.0, value_uncapped_usd=6900.0)[1][1].startswith("Pool reserve $1,500 is thin")
+    assert v(reserve_usd=1500.0, value_uncapped_usd=700.0)[1][1].endswith("deep enough to exit")
+
+
 def test_sell_gives_two_reasons():
     assert v(reserve_usd=2500.0)[1] == ["At a loss of $10.00", "Pool reserve $2,500 is deep enough to exit"]
 
@@ -364,6 +369,24 @@ def test_complete_report_is_cached(up, api):
     n = len(up.requests)
     get(api)
     assert len(up.requests) == n
+
+
+def test_fresh_skips_the_report_cache(up, api):
+    up.spl = [acct("Held", "M1")]
+    up.markets = {"M1": attrs("M1")}
+    get(api)
+    n = len(up.requests)
+    assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
+    assert len(up.requests) > n
+
+
+def test_buy_count_sent_as_a_string_still_counts(up, api):
+    mint = "StrMint111111111111111111111111111111111111"
+    up.spl = [acct("A1", mint)]
+    up.markets = {mint: attrs(mint)}
+    up.pnl = {mint: {"average_buy_price_usd": "5", "total_buy_count": "3"}}
+    p = rows(get(api))["A1"]
+    assert p["basis_source"] == "coingecko_wallet_pnl" and p["cost_basis_usd"] is not None
 
 
 def test_failed_pnl_lookup_is_not_cached(up, api):
