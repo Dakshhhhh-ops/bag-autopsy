@@ -39,7 +39,7 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 ### Report fields added in v2 (all additive)
 
 - Top level: `coingecko_plan` (`"pro"`, `"demo"` or `null`) and `warnings`, a list of plain-English notes about anything partial (an RPC program call failed, a CoinGecko batch failed, demo key in use, more mints than `MAX_PRICED_MINTS`).
-- `summary.hidden_positions`: positions beyond the top 25. `summary.dead_count` and `summary.rent_reclaimable_sol` count every BURN account, hidden ones included; accounts whose close is blocked add no rent.
+- `summary.hidden_positions`: positions beyond the top 25. `summary.dead_count` and `summary.rent_reclaimable_sol` count only the BURN accounts on screen (the top 25), since hidden ones cannot be picked; accounts whose close is blocked add no rent.
 - `summary.unpriced_mints`: held mints past `MAX_PRICED_MINTS`.
 - Per position: `basis_received_at` (ISO time of the earliest receipt used for an airdrop basis, else null), `is_native` (wrapped SOL account) and `close_blocked_reason` (why the wallet cannot close the account yet: a close authority held by another key, withheld Token-2022 transfer fees, or a confidential transfer extension; else null).
 
