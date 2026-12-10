@@ -15,8 +15,9 @@ Sources (checked 9 Dec 2026):
 
 | Asset | Spec | Status | File |
 |---|---|---|---|
-| App icon | 512 x 512 px, solid background colour, no transparency | [ ] | {TODO path} |
-| Banner | 1200 x 600 px | [ ] | {TODO path} |
+| App icon | 512 x 512 px, solid background colour, no transparency | [x] | `app/assets/images/icon-512.png` |
+| Banner | 1200 x 600 px | [x] | `app/assets/images/dapp-store-banner.png` |
+| Feature graphic (optional, square) | 1200 x 1200 px | [x] | `app/assets/images/feature-graphic.png` |
 | Screenshots / preview videos | 4 to 8 items. JPG, PNG, GIF or WebP up to 3 MB each. First item sets the orientation (portrait 9:16 or landscape 16:9); all others must have the same dimensions. At least 1080 px wide and tall recommended | [ ] | {TODO folder} |
 | Preview video (optional) | .mp4, up to 30 MB, 1920 x 1080 strongly recommended | [ ] | |
 | App name | max 25 characters. "Bag Autopsy" = 11 | [x] | |
