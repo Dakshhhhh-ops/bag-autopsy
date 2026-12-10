@@ -12,7 +12,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bag-autopsy-api.onrender.com"
-      }
+      },
+      "node": "24.14.0"
     },
     "preview": {
       "distribution": "internal",
@@ -21,7 +22,8 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://bag-autopsy-api.onrender.com"
-      }
+      },
+      "node": "24.14.0"
     }
   }
 }
