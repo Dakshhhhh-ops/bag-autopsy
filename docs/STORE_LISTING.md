@@ -24,13 +24,13 @@ Sell or burn dead bags. Get your rent back.
 
 ## Long description
 
-Bag Autopsy reads the tokens in your Solana wallet and shows what each one cost you and what it is worth now. Prices and pool liquidity come from the CoinGecko API, and value is capped at what a token's pools hold, so you see what you could actually sell for.
+Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value is capped at what a token's pools hold, so you see what you could actually sell for.
 
 Each token gets a verdict:
 - SELL: there is a real market and you are at a loss. Sell it to USDC through Jupiter.
 - BURN: the token is dead or the account is empty. Burn it and close the account to get the rent back, about 0.002 SOL per account.
 - KEEP: nothing to do.
-- REVIEW: data is missing, so the app never suggests burning it. You decide.
+- REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. You decide.
 
 You approve every transaction in your own wallet over Mobile Wallet Adapter, with Seed Vault on Seeker. The app never holds your funds or sees your keys. Each action gets a receipt with a Solscan link, stored on your phone, and receipts export to CSV. You can also look at any address read-only.
 
@@ -65,8 +65,11 @@ First release.
 | Privacy policy | https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html |
 | Terms of use | https://dakshhhhh-ops.github.io/bag-autopsy/terms.html |
 | Package name | com.dakshwadhwa.bagautopsy (from `app/app.json`, must match the APK) |
-| Support email | {TODO, the portal requires one} |
-| Contact email | {TODO, the portal requires one} |
+| Support email | see TODO below |
+| Contact email | see TODO below |
+
+TODO: support email (the portal requires one).
+TODO: contact email (the portal requires one).
 
 Open all three links in a private browser window before submitting. Broken links are a named rejection reason.
 

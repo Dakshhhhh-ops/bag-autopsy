@@ -6,38 +6,46 @@ Upload: YouTube unlisted or public. Check the link in a logged-out window.
 ## Rules for this video
 
 - Every number on screen is real: a real wallet, real chain state, real CoinGecko responses at the time of recording. Values below are placeholders like `{X}`. Fill them from the take, never invent them.
-- Only show wallets Daksh owns or has written permission to show. For the X-ray scene, use a public address that is already widely known (for example a well-known public treasury or a team's own published wallet) or Daksh's own second wallet. {TODO pick address}
+- Only show wallets Daksh owns or has written permission to show. For the X-ray scene, use a public address that is already widely known or Daksh's own second wallet.
+- TODO: pick the X-ray address.
 - The video must show connect and sign through MWA. Show the wallet approval sheet on screen, not cut around it.
-- Say "not tax advice" once, on screen and in voice.
-- CoinGecko attribution must be visible in at least one clear shot of a data screen.
+- Say "not tax or financial advice" once, on screen and in voice.
+- CoinGecko attribution must be visible in at least one clear shot of the Autopsy screen. It sits at the bottom of the list: "Data provided by CoinGecko API" and "On-chain data powered by GeckoTerminal".
+
+## What the app really does (script only this)
+
+- The Autopsy screen opens on one big number: "Estimated unrealised loss (bags with known cost)". It shows "Unknown" if no row has a known cost. Under it: rent you can reclaim in SOL, value now, cost where known, and any warnings.
+- Each row shows the token, a SELL / BURN / KEEP / REVIEW chip, "Now $x · cost $y (profit or loss)", and the reasons from the backend.
+- SELL is one token at a time: tap **Sell to USDC (Jupiter)** on a SELL row, an in-app dialog shows the expected USDC and price impact, then one wallet approval. Mainnet only.
+- Burn & close: tick rows, tap **Burn & close N accounts**, confirm the in-app dialog, then one wallet request that holds every transaction (8 accounts per transaction).
+- The phone buzzes when a sell, burn or mint lands.
+- Receipts list each confirmed transaction with a Solscan link. **Export CSV** opens the Android share sheet.
+- There is no plan screen, no token detail screen and no notifications. Do not show or describe them.
 
 ## What to record before editing
 
 | # | Shot | Device | Notes |
 |---|---|---|---|
-| A | Lock screen, Bag Autopsy notification arrives | Phone (Seeker or Android), screen record + a second camera for the hand if possible | Notification text is whatever the app actually sends. {TODO exact notification text} |
-| B | Tap notification, app opens on the big number | Phone screen record | Big number = total cost vs total worth now |
-| C | Bag list with SELL / BURN / KEEP / REVIEW chips | Phone screen record | Scroll slowly |
-| D | Token detail: cost, now, liquidity cap, pool, attribution line | Phone screen record | Hold 2 s on "On-chain data powered by GeckoTerminal" |
-| E | Review plan: 3 sells, 5 burns, rent back, "cleanup and rent back, not a tax event" | Phone screen record | Real counts may differ. Use whatever the wallet really has. |
-| F | One MWA approval sheet, approve | Phone screen record | Seed Vault on Seeker, or the wallet used for mainnet |
-| G | Phone buzzes, success screen | Second camera on the phone + screen record | Haptic is real, so film the hand |
-| H | Receipts list, tap one, Solscan opens on the tx | Phone screen record | Show the real signature |
-| I | CSV export, share sheet | Phone screen record | |
-| J | X-ray: paste an address, read-only verdicts | Phone screen record | Allowed address only |
-| K | Judge path: emulator, Fake Wallet, devnet, "Mint me 10 test bags", connect, sign, burn | Emulator screen record | This proves the APK flow judges will run |
-| L | Repo + APK release page | Desktop capture | 3 s max |
+| A | App opens, connect, Autopsy screen lands on the big number | Phone screen record | Real wallet on mainnet. Hold 2 s on the big number |
+| B | Bag list with SELL / BURN / KEEP / REVIEW chips and reasons | Phone screen record | Scroll slowly. End on the attribution lines at the bottom |
+| C | Sell one SELL row: in-app dialog, MWA sheet, approve, buzz | Phone screen record + second camera on the hand if possible | One approval per token sold |
+| D | Tick BURN rows, Burn & close N, in-app confirm, MWA sheet, approve, buzz, rows disappear | Phone screen record | Use whatever the wallet really has |
+| E | Receipts list, tap one, Solscan opens on the tx | Phone screen record | Show the real signature |
+| F | Export CSV, share sheet | Phone screen record | |
+| G | X-ray: paste an address, read-only verdicts | Phone screen record | Allowed address only |
+| H | Judge path: emulator, Fake Wallet, devnet, airdrop, "Mint me 10 test bags", tick, burn & close | Emulator screen record | This proves the APK flow judges will run |
+| I | Repo + APK release page | Desktop capture | 3 s max |
 
-Record the mainnet scenes (A to I) with Daksh's own wallet that really holds these bags. If the real wallet has a different mix than 3 sells and 5 burns, change the line to match. Do not stage it.
+Record the mainnet scenes (A to F) with Daksh's own wallet that really holds these bags. If the wallet has no SELL row, drop shot C and its voice line. Do not stage it.
 
 ## Script with timestamps
 
-### 0:00 to 0:20. Hook (shots A, B, E, F, G, H)
+### 0:00 to 0:20. Hook (shots A, B)
 
-Picture: lock screen. Notification drops in. Tap. The big number fills the screen. Cut to the plan screen, one approval, phone buzzes, receipts.
+Picture: the Autopsy screen fills in. The big number. Quick scroll down the list of chips.
 
 Voice:
-> "This is my phone telling me what my memecoins and airdrops actually did. I paid {COST} for them. They're worth {NOW} if I sold today. One approval sells {N_SELL} and burns {N_BURN}. Done. Receipts are on Solscan."
+> "This is what my memecoins and airdrops actually did. For the bags where the cost is known, I'm down about {LOSS}. And there's {RENT_SOL} SOL of rent sitting in dead token accounts."
 
 On-screen text (small, bottom): `Real wallet. Real data. Mainnet.`
 
@@ -46,65 +54,64 @@ On-screen text (small, bottom): `Real wallet. Real data. Mainnet.`
 Picture: bag list scrolling, lots of small tokens.
 
 Voice:
-> "Most Solana wallets end up like this. Dozens of tokens from airdrops and quick trades. Some still trade. Most are dead. Each dead one also locks about 0.002 SOL of rent in its token account. Nobody knows which is which, so nobody cleans up."
+> "Most Solana wallets end up like this. Dozens of tokens from airdrops and quick trades. Some still trade. Most are dead. Each token account also holds about 0.002 SOL of rent. Nobody knows which is which, so nobody cleans up."
 
-### 0:35 to 1:10. How it decides (shots C, D)
+### 0:35 to 1:10. How it decides (shot B)
 
-Picture: tap a SELL token, then a BURN token, then a REVIEW token.
+Picture: hold on a SELL row, then a BURN row, then a REVIEW row, so their reasons are readable.
 
 Voice:
-> "Bag Autopsy reads every SPL token in the wallet. For each one it asks CoinGecko's onchain API for the token price and its pools. It doesn't trust the sticker price. It caps the value at what the pool's liquidity can actually absorb. This one says {TOKEN_A} is worth {STICKER} on paper, but the pool only supports about {CAPPED}."
+> "Bag Autopsy reads every token account in the wallet. Our backend asks CoinGecko's onchain API for each token's price and pool reserve. Value is capped at the pool reserve, because you can't sell more than the pool holds. Cost comes from CoinGecko's wallet PnL, or for airdrops, the price when the tokens arrived."
 >
-> "Then each bag gets a verdict. SELL: there's a real market and you're at a loss. BURN: the token is dead, so burn it and close the account to get the rent back. KEEP: it's doing fine. REVIEW: data is missing, so the app never auto-burns it. You decide."
+> "Then each bag gets a verdict. SELL: you're at a loss and the pool has at least a thousand dollars in it. BURN: the pool has less than fifty dollars, or the account is empty. KEEP: in profit, or a major token. REVIEW: something is missing, so the app never calls it dead. You decide."
 
-Hold on the attribution line under the data for 2 seconds.
+Hold on the attribution lines at the bottom of the list for 2 seconds.
 
-### 1:10 to 1:45. One approval (shots E, F, G)
+### 1:10 to 1:50. Sell and burn (shots C, D)
 
-Picture: plan screen. Tap the button. MWA sheet. Approve. Buzz.
+Picture: tap Sell on a SELL row. Dialog with USDC and price impact. MWA sheet. Approve. Buzz. Then tick BURN rows, Burn & close, confirm, MWA sheet, approve, buzz, rows vanish.
 
 Voice:
-> "Here's the plan. {N_SELL} sells through Jupiter. {N_BURN} burns that return about {RENT_SOL} SOL in rent. Burns are labelled cleanup and rent back, not a tax event. This isn't tax advice. I approve once, in my wallet, over Mobile Wallet Adapter. The keys never leave the wallet."
+> "To sell, I tap Sell. Jupiter quotes it to USDC, the app shows me the price impact, and I approve that one sale in my wallet over Mobile Wallet Adapter. Above five percent impact, it won't sell."
+>
+> "For the dead ones, I tick them and tap Burn and close. The app checks each account on chain first, then sends the burns to my wallet in one request. I approve, the accounts close, and about {RENT_SOL} SOL of rent comes back. The keys never leave the wallet. This isn't tax or financial advice."
 
 Pause on the buzz. No voice for one beat.
 
-### 1:45 to 2:05. Receipts (shots H, I)
+### 1:50 to 2:05. Receipts (shots E, F)
 
 Voice:
-> "Every action gets a receipt with a Solscan link. I can export all of it to CSV and hand it to whoever does my taxes."
+> "Every transaction that lands gets a receipt with a Solscan link, kept on the phone. I can export them all as CSV."
 
-### 2:05 to 2:20. X-ray (shot J)
+### 2:05 to 2:20. X-ray (shot G)
 
 Voice:
 > "I can also X-ray any address, read-only. Paste it in and see the same verdicts without connecting anything."
 
-### 2:20 to 2:45. Judge path (shots K, L)
+### 2:20 to 2:45. Judge path (shots H, I)
 
-Picture: emulator, Fake Wallet, devnet badge visible.
+Picture: emulator, Fake Wallet, devnet selected.
 
 Voice:
-> "If you're judging this with an empty Fake Wallet, switch to devnet and tap Mint me 10 test bags. You get real devnet tokens. Connect, sign, and run the burn flow yourself. The APK is on the GitHub release. The CoinGecko key stays on our backend, never in the app."
+> "If you're judging this with an empty Fake Wallet, stay on devnet, connect, request a devnet airdrop and tap Mint me 10 test bags. Then tick them and burn and close them yourself. The APK is on the GitHub release. The CoinGecko key stays on our backend, never in the app."
 
 ### 2:45 to 2:55. Close
 
 Picture: big number screen, app name, repo URL.
 
 Voice:
-> "Bag Autopsy. What your bags cost, what they're worth, and one tap to deal with them. Built by Daksh Wadhwa for Long Tail."
+> "Bag Autopsy. What your bags cost, what they're worth, and a clean way to deal with them. Built by Daksh Wadhwa for Long Tail."
 
-On-screen: `github.com/Dakshhhhh-ops/bag-autopsy`. `On-chain data powered by GeckoTerminal / CoinGecko API`. `Not tax advice.`
+On-screen: `github.com/Dakshhhhh-ops/bag-autopsy`. `Data provided by CoinGecko API`. `Not tax or financial advice.`
 
 ## Fill-in list after recording
 
 | Placeholder | Source |
 |---|---|
-| {COST} | big number screen, cost side |
-| {NOW} | big number screen, worth-now side |
-| {N_SELL}, {N_BURN} | plan screen counts |
-| {RENT_SOL} | plan screen rent total |
-| {TOKEN_A}, {STICKER}, {CAPPED} | token detail screen |
+| {LOSS} | big number on the Autopsy screen |
+| {RENT_SOL} | "Rent you can reclaim" line on the Autopsy screen |
 
-If a number changes between takes (prices move), re-record the voice line for that take. Voice and screen must match.
+If a number changes between takes (prices move), re-record the voice line for that take. Voice and screen must match. If the big number shows "Unknown" (no known cost), change the hook line to say so plainly.
 
 ## Checks before upload
 
@@ -112,5 +119,6 @@ If a number changes between takes (prices move), re-record the voice line for th
 - [ ] MWA approval sheet visible
 - [ ] Attribution visible in at least one held shot
 - [ ] No seed phrase, no private key, no unrelated wallet on screen
-- [ ] No notification from other apps visible (turn on Do Not Disturb except Bag Autopsy)
+- [ ] No notifications from other apps visible (turn on Do Not Disturb)
 - [ ] Captions on (YouTube auto captions checked and fixed)
+- [ ] TODO: video URL, once uploaded, into README.md and the submission form

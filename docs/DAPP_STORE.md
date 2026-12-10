@@ -18,26 +18,30 @@ Sources (checked 9 Dec 2026):
 | App icon | 512 x 512 px, solid background colour, no transparency | [x] | `app/assets/images/icon-512.png` |
 | Banner | 1200 x 600 px | [x] | `app/assets/images/dapp-store-banner.png` |
 | Feature graphic (optional, square) | 1200 x 1200 px | [x] | `app/assets/images/feature-graphic.png` |
-| Screenshots / preview videos | 4 to 8 items. JPG, PNG, GIF or WebP up to 3 MB each. First item sets the orientation (portrait 9:16 or landscape 16:9); all others must have the same dimensions. At least 1080 px wide and tall recommended | [ ] | {TODO folder} |
+| Screenshots / preview videos | 4 to 8 items. JPG, PNG, GIF or WebP up to 3 MB each. First item sets the orientation (portrait 9:16 or landscape 16:9); all others must have the same dimensions. At least 1080 px wide and tall recommended | [ ] | see TODO below |
 | Preview video (optional) | .mp4, up to 30 MB, 1920 x 1080 strongly recommended | [ ] | |
 | App name | max 25 characters. "Bag Autopsy" = 11 | [x] | |
-| Short description | max 50 characters. Draft: "Sell or burn dead bags. Get your rent back." (43) | [ ] | |
-| Long description | concise overview of features | [ ] | draft below |
-| Publisher website | public, about the app, the company, or Daksh as developer | [ ] | {TODO URL} |
-| Terms of service | its own public HTTPS page | [ ] | {TODO URL} |
-| Privacy policy | its own public HTTPS page; must disclose collection, use and sharing of user data (Publisher Policy) | [ ] | {TODO URL} |
-| Support email + contact email | | [ ] | {TODO} |
-| Package name | must exactly match the APK application ID, case-sensitive, unique, can't be changed later | [ ] | {TODO from app.json `android.package`} |
+| Short description | max 50 characters. "Sell or burn dead bags. Get your rent back." (43) | [x] | `docs/STORE_LISTING.md` |
+| Long description | concise overview of features | [x] | `docs/STORE_LISTING.md` |
+| Publisher website | public, about the app, the company, or Daksh as developer | [ ] | https://dakshhhhh-ops.github.io/bag-autopsy/ (`site/index.html`) |
+| Terms of service | its own public HTTPS page | [ ] | https://dakshhhhh-ops.github.io/bag-autopsy/terms.html (`site/terms.html`) |
+| Privacy policy | its own public HTTPS page; must disclose collection, use and sharing of user data (Publisher Policy) | [ ] | https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html (`site/privacy.html`) |
+| Support email + contact email | | [ ] | see TODO below |
+| Package name | must exactly match the APK application ID, case-sensitive, unique, can't be changed later | [x] | `com.dakshwadhwa.bagautopsy` (`app/app.json` `android.package`) |
 
-Simplest hosting for website, ToS and privacy: GitHub Pages on the repo (three static pages). Broken or unreachable links are the two named common rejection reasons.
+TODO: take 4 to 8 portrait screenshots from the release APK and note their folder here.
+TODO: support and contact email.
 
-### Privacy policy must cover (draft points)
+The three pages are in `site/` and deploy to GitHub Pages through `.github/workflows/pages.yml` on a push to `main`. Open each one in a private window before submitting. Broken or unreachable links are the two named common rejection reasons.
 
-- Wallet public address and token list are sent to our backend to fetch CoinGecko data. {TODO confirm what the backend logs and for how long}
+### Privacy policy must cover
+
+- The app sends only the public wallet address (and the network) to our backend, which reads the token accounts from Solana RPC and prices them with CoinGecko.
+- Backend logs (`backend/app/main.py`, `backend/app/net.py`): one JSON line per request with method, path (the path holds the wallet address), status and time taken; warnings on failed upstream calls, which can include the wallet address. Query strings are stripped from logged URLs and errors, so RPC keys never reach the logs. Uvicorn's own access log, on by default, also prints the client IP. Logs go to stderr and are kept by the host (Render) for its retention period. `site/privacy.html` already says this.
 - No private keys or seed phrases are ever seen. Signing happens in the wallet over MWA.
-- Receipts and CSV are stored on the device. {TODO confirm}
-- Third parties called: CoinGecko API (via our backend), Jupiter (swap quotes and transactions), Solana RPC provider {TODO name}, Solscan (links only).
-- Notifications: what triggers them, where that runs. {TODO}
+- Receipts are stored only on the device (AsyncStorage). The CSV is built on the device and shared through the Android share sheet.
+- Third parties called: CoinGecko API (via our backend), Jupiter `lite-api.jup.ag` (swap quotes and transactions, called from the app), Solana RPC (default public endpoints `api.mainnet-beta.solana.com` and `api.devnet.solana.com`, from both the backend and the app; the backend's can be changed with `RPC_URL` and `DEVNET_RPC_URL`), Solscan (links only).
+- The app sends no notifications.
 
 ### ToS must cover
 
@@ -46,22 +50,16 @@ Simplest hosting for website, ToS and privacy: GitHub Pages on the repo (three s
 - Swaps are executed by Jupiter routes; prices can move between quote and execution.
 - Data comes from CoinGecko onchain data and may be missing or stale; such tokens are marked REVIEW.
 
-### Long description (draft)
+### Long description
 
-> Bag Autopsy reads the SPL tokens in your Solana wallet and shows what each one cost you and what it is worth now. Value is capped by pool liquidity, using CoinGecko onchain data, so you see what you could actually sell for.
->
-> Each token gets a verdict. SELL: there is a real market and you are at a loss; swap it through Jupiter. BURN: the token is dead; burn it and close the account to get the rent back. KEEP. REVIEW: data is missing, so nothing happens automatically.
->
-> You approve everything once, in your own wallet, over Mobile Wallet Adapter. Every action gets a receipt with a Solscan link, and you can export them as CSV. You can also X-ray any address read-only.
->
-> Not tax advice. On-chain data powered by GeckoTerminal / CoinGecko API.
+Final copy is in `docs/STORE_LISTING.md`.
 
 ## APK requirements
 
 - [ ] Release build signed with a release key. Debug builds are rejected.
 - [ ] Supports `arm64-v8a`.
 - [ ] At most 2 GB.
-- [ ] Is an APK, not an AAB. Expo/EAS builds AAB by default, so add a profile:
+- [ ] Is an APK, not an AAB. Expo/EAS builds AAB by default. The `preview` profile in `app/eas.json` already sets `buildType: apk`; a separate profile like this one is optional:
 
 ```json
 {

@@ -27,7 +27,7 @@ Plan to submit on 15 Dec IST evening, not at 05:00 on 16 Dec. The listing is mar
 - [ ] Team members' X handles: {TODO Daksh's handle}
 - [ ] (Optional) Feedback on building with CoinGecko API
 
-Draft answers live in `README_SECTIONS.md`. Reuse them so the form and the README say the same thing.
+Answers live in the root `README.md` (pitch line, "How CoinGecko API is used", "How Solana Mobile is used"). Reuse them so the form and the README say the same thing.
 
 ## Build requirements
 
@@ -102,6 +102,6 @@ Draft answers live in `README_SECTIONS.md`. Reuse them so the form and the READM
 
 ## Final 30 minutes
 
-- [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the judge path in `README_SECTIONS.md` end to end
+- [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the "For judges" path in the root `README.md` end to end
 - [ ] Open repo, APK link and video link in a private window
 - [ ] Submit the form, screenshot the confirmation

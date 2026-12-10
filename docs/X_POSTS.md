@@ -14,15 +14,15 @@ Attach: screenshot of the wallet connect screen.
 
 ## Post 2: the data part (around day 6 to 8)
 
-> Bag Autopsy build log: each token's value is now capped by its pool liquidity, from CoinGecko onchain pool data. A token "worth" {X} on paper with a {Y} pool is shown as roughly what you could actually sell.
+> Bag Autopsy build log: each token's value is now capped by its pool reserve, from CoinGecko onchain data. You can't sell more than the pool holds, so the app doesn't pretend you can. Pool under $50 means BURN; missing data means REVIEW.
 >
 > @coingecko_api @superteam @solanamobile
 
-Attach: token detail screenshot with the attribution line visible. Replace {X} and {Y} with the real values on that screenshot.
+Attach: Autopsy screen screenshot with the rows, their reasons and the attribution lines visible.
 
 ## Post 3: the wallet part (around day 10 to 12)
 
-> Bag Autopsy build log: one MWA approval now sells the bags that still have a market (Jupiter) and burns the dead ones, closing their accounts to get about 0.002 SOL of rent back each. Missing data means REVIEW, never an auto-burn.
+> Bag Autopsy build log: tick dead bags, tap Burn & close, approve the batch in your wallet over MWA. Each closed account returns ~0.002 SOL rent. Bags with a market sell to USDC via Jupiter, one approval per sale. Missing data is REVIEW, never BURN.
 >
 > @solanamobile @coingecko_api @superteam
 
@@ -32,12 +32,14 @@ Attach: screen recording of approve, buzz, receipts.
 
 > Bag Autopsy is submitted to Long Tail (Seeker Mobile Apps).
 >
-> Sell what has a market, burn what's dead, get rent back, keep receipts with Solscan links. Judges can test on devnet with Fake Wallet.
+> Sell what has a market, burn what's dead, get rent back, keep Solscan receipts. Judges can test on devnet with Fake Wallet.
 >
 > APK + code: github.com/Dakshhhhh-ops/bag-autopsy
-> Demo: {TODO video link}
+> Demo: (video link)
 >
 > @solanamobile @coingecko_api @superteam
+
+TODO: put the demo video link in place of "(video link)" before posting.
 
 Attach: the demo video or the big-number screenshot.
 
