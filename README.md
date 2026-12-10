@@ -40,7 +40,7 @@ Rules live in `backend/app/verdict.py`. They run top to bottom and the first mat
 |---|---|---|
 | 1 | Account is frozen | REVIEW ("Frozen by issuer") |
 | 2 | Balance is 0 | BURN (close the empty account for its rent) |
-| 3 | Token is a major (USDC, USDT, wrapped SOL, mSOL, JitoSOL, bSOL, JUP, BONK, WIF, JTO, PYTH, RAY, SKR) | KEEP |
+| 3 | Token is a major (USDC, USDT, wrapped SOL, mSOL, JitoSOL, bSOL, JUP, BONK, WIF, JTO, PYTH, RAY, PYUSD, WETH, cbBTC, SKR) | KEEP |
 | 4 | CoinGecko did not answer for this token | REVIEW |
 | 5 | CoinGecko has not indexed the token | REVIEW |
 | 6 | Pool reserve under $50 | BURN |
@@ -57,14 +57,15 @@ Two more cases in `positions.py`: on devnet every token with a balance is BURN (
 
 Actions are on only when the connected wallet is looking at its own report on the same network. The demo wallet, X-ray and sample data are read-only.
 
-**SELL** (`app/lib/jupiter.ts`, `app/app/positions.tsx`). Rows with a SELL verdict get **Sell to USDC (Jupiter)**. Mainnet only; on devnet the button is disabled. The app re-reads the balance from chain, gets a Jupiter quote for the whole balance to USDC (1% max slippage), shows the expected USDC and price impact in a confirm dialog, then asks the wallet to sign and send the swap over Mobile Wallet Adapter. One wallet approval per sale. Guards before signing:
+**SELL** (`app/lib/jupiter.ts`, `app/app/positions.tsx`). Rows with a SELL verdict get **Sell (Jupiter)**, which asks whether to sell into USDC or SKR. Mainnet only; on devnet the button is disabled. The app re-reads the balance from chain, gets a Jupiter quote for the whole balance (1% max slippage), shows the expected output and price impact in a confirm dialog, then asks the wallet to sign and send the swap over Mobile Wallet Adapter. One wallet approval per sale. Guards before signing:
 
-- the quote must match the sell: same input mint, USDC as output, same raw amount;
+- the token must not be a major (`assertSellable`), whatever verdict the backend sent;
+- the quote must match the sell: same input mint, the chosen output (USDC or SKR), same raw amount;
 - price impact over 5%, or not reported, stops the sale;
 - the swap transaction's fee payer must be the connected wallet;
 - the network must be mainnet.
 
-**BURN & close** (`app/lib/burn.ts`, `app/lib/chain.ts`). Tick rows with a BURN or REVIEW verdict, then tap **Burn & close N accounts**. Rows that are not BURN, or that still show any value, need a separate confirm when ticked. Before signing, the app:
+**BURN & close** (`app/lib/burn.ts`, `app/lib/chain.ts`). Tick rows with a BURN or REVIEW verdict (at most 32 at a time), then tap **Burn & close N accounts**. The confirm shows the rent coming back. Rows that are not BURN, or that still show any value, need a separate confirm when ticked. Before signing, the app:
 
 - re-reads each account from chain and skips it if the balance changed, it is frozen, not owned by the wallet, another address holds the close authority, it has withheld Token-2022 transfer fees, or it is a confidential transfer account;
 - builds `burnChecked` + `closeAccount` per account (just `closeAccount` for empty accounts and wrapped SOL), 8 accounts per transaction, with rent going back to the wallet (about 0.002 SOL per account);
@@ -74,9 +75,11 @@ All the transactions are then sent to the wallet in one `signAndSendTransactions
 
 Never burned or sold:
 
-- majors with a balance (the app's list in `app/lib/majors.ts` adds PYUSD, WETH and cbBTC). An empty major account can still be closed;
-- SKR, which is on both majors lists;
-- Seeker Genesis Tokens: each Token-2022 target's mint is checked on chain and skipped if it is an SGT (`app/lib/seeker.ts`).
+- majors with a balance (`app/lib/majors.ts`; a backend test checks its list covers every app major). An empty major account can still be closed;
+- SKR, which is a major and is also shown as KEEP with its own reason;
+- Seeker Genesis Tokens: each Token-2022 target's mint is checked on chain and skipped if it is an SGT (`app/lib/seeker.ts`). On mainnet the report also marks SGT rows KEEP and shows a **Seeker verified** badge when the wallet holds one.
+
+**Share.** **Share my autopsy** sends a short text summary (shortened address, estimated loss, rent back, the not-advice line) through the Android share sheet.
 
 **Receipts** (`app/app/receipts.tsx`). Every transaction that confirms without error is saved on the device with a Solscan link (devnet aware). **Export CSV** shares them through the Android share sheet.
 

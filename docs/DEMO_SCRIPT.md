@@ -16,7 +16,7 @@ Upload: YouTube unlisted or public. Check the link in a logged-out window.
 
 - The Autopsy screen opens on one big number: "Estimated unrealised loss (bags with known cost)". It shows "Unknown" if no row has a known cost. Under it: rent you can reclaim in SOL, value now, cost where known, and any warnings.
 - Each row shows the token, a SELL / BURN / KEEP / REVIEW chip, "Now $x · cost $y (profit or loss)", and the reasons from the backend.
-- SELL is one token at a time: tap **Sell to USDC (Jupiter)** on a SELL row, an in-app dialog shows the expected USDC and price impact, then one wallet approval. Mainnet only.
+- SELL is one token at a time: tap **Sell (Jupiter)** on a SELL row and pick USDC or SKR, an in-app dialog shows the expected output and price impact, then one wallet approval. Mainnet only.
 - Burn & close: tick rows, tap **Burn & close N accounts**, confirm the in-app dialog, then one wallet request that holds every transaction (8 accounts per transaction).
 - The phone buzzes when a sell, burn or mint lands.
 - Receipts list each confirmed transaction with a Solscan link. **Export CSV** opens the Android share sheet.
