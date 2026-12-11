@@ -21,7 +21,7 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 | `CG_API_KEY` | empty | Without it, CoinGecko is skipped and held tokens come back as REVIEW |
 | `CG_PLAN` | `demo` | `demo` uses api.coingecko.com, `pro` uses pro-api.coingecko.com |
 | `CG_DEMO_API_KEY` | empty | Fallback key. If the pro key gets 401/403 (for example after it expires), price and reserve calls switch to the Demo API for 10 minutes at a time. Cost basis is then `unknown` |
-| `MAX_PRICED_MINTS` | `150` | Held mints priced per report (majors first). The rest are REVIEW with a "Not priced" reason |
+| `MAX_PRICED_MINTS` | `150` | Held mints priced per report (majors first, then tokens in the wallet's PnL). The rest are REVIEW with a "Not priced" reason |
 | `RPC_URL` | `https://api.mainnet-beta.solana.com` | Mainnet RPC |
 | `DEVNET_RPC_URL` | `https://api.devnet.solana.com` | Devnet RPC |
 | `DEMO_WALLET` | empty | Wallet for `GET /demo` |
@@ -32,14 +32,14 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 
 - `GET /health` returns `{"ok": true, "coingecko_key": bool, "coingecko_plan": "pro"|"demo"|null}`.
 - `GET /version` returns `{"app": "bag-autopsy-api", "git_sha": "<RENDER_GIT_COMMIT or null>"}`.
-- `GET /positions/{wallet}?network=mainnet|devnet` returns the full report, cached for 60 s per wallet and network. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists the top 25 positions by value. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
+- `GET /positions/{wallet}?network=mainnet|devnet` returns the full report, cached for 60 s per wallet and network. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
 - `GET /demo` returns the report for `DEMO_WALLET`. If that is unset or nothing could be priced, it serves `app/demo_fixture.json`.
 - `GET /token/{mint}` returns the CoinGecko facts behind a verdict for the detail view: `price_usd`, `reserve_usd`, `gt_score`, `gt_score_details`, `gt_verified`, `mint_authority`, `freeze_authority`, `is_honeypot`, `holders_count`, plus `field_sources` (the CoinGecko endpoint and field each value came from), `sources` links and `attribution`. 400 for a bad address, 404 if CoinGecko has not indexed it, 502 if CoinGecko is down, 503 with no key.
 
 ### Report fields added in v2 (all additive)
 
 - Top level: `coingecko_plan` (`"pro"`, `"demo"` or `null`) and `warnings`, a list of plain-English notes about anything partial (an RPC program call failed, a CoinGecko batch failed, demo key in use, more mints than `MAX_PRICED_MINTS`).
-- `summary.hidden_positions`: positions beyond the top 25. `summary.dead_count` and `summary.rent_reclaimable_sol` count only the BURN accounts on screen (the top 25), since hidden ones cannot be picked; accounts whose close is blocked add no rent.
+- `summary.hidden_positions`: positions not in the report. `summary.dead_count` and `summary.rent_reclaimable_sol` count only the BURN accounts in the report, since hidden ones cannot be picked; accounts whose close is blocked add no rent.
 - `summary.unpriced_mints`: held mints past `MAX_PRICED_MINTS`.
 - Per position: `basis_received_at` (ISO time of the earliest receipt used for an airdrop basis, else null), `is_native` (wrapped SOL account) and `close_blocked_reason` (why the wallet cannot close the account yet: a close authority held by another key, withheld Token-2022 transfer fees, or a confidential transfer extension; else null).
 
@@ -74,7 +74,7 @@ They live in `app/verdict.py` and run in this order:
 5. A token CoinGecko has not indexed gets REVIEW. Unknown tokens are never burned.
 6. A pool reserve under $50 gets BURN.
 7. An unknown cost basis gets REVIEW.
-8. Profit or break-even gets KEEP.
+8. Profit, or a loss under one cent, gets KEEP.
 9. A loss with a pool reserve of at least $1,000 gets SELL. A loss in a thinner pool gets REVIEW.
 
 `value_usd` is `min(price * amount, reserve_usd)`, because you cannot sell more than the pool holds. `value_uncapped_usd` keeps the raw number.

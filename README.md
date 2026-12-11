@@ -45,7 +45,7 @@ Rules live in `backend/app/verdict.py`. They run top to bottom and the first mat
 | 5 | CoinGecko has not indexed the token | REVIEW |
 | 6 | Pool reserve under $50 | BURN |
 | 7 | Cost unknown | REVIEW |
-| 8 | Profit or break-even | KEEP |
+| 8 | Profit, or a loss under one cent (break-even) | KEEP |
 | 9 | Loss and pool reserve of $1,000 or more | SELL (with a "check the price impact" note when the uncapped value is over half the reserve) |
 | 10 | Loss and pool reserve under $1,000 | REVIEW |
 
@@ -109,8 +109,8 @@ If a pro key gets 401 or 403, the backend switches to `CG_DEMO_API_KEY` for 10 m
 
 ## Accuracy and limits
 
-- Only the top 25 positions by value are shown and counted. The screen says how many smaller ones are hidden.
-- A report prices at most 150 held mints (`MAX_PRICED_MINTS`), majors first. The rest are REVIEW with a "Not priced" reason.
+- The report shows 25 positions, bags with a known cost first and then by value, plus up to 32 dead accounts past that cut so the cleanup is never hidden. The screen says how many others are hidden.
+- A report prices at most 150 held mints by default (`MAX_PRICED_MINTS`, 500 on the hosted backend): majors first, then tokens the wallet bought, then the rest. Anything past the cap is REVIEW with a "Not priced" reason.
 - On the CoinGecko demo plan, cost is unknown for every token, because wallet PnL, transfers and OHLCV need a pro key. Those tokens are REVIEW, and the big number shows "Unknown".
 - Airdrop cost lookups run for at most 10 visible positions per report, share a 10-second time limit, and give up when a holding needs more than 3 receipts or the receipts are older than about 174 days. A transfer from your own other wallet is valued the same way as an airdrop.
 - Value now is an estimate capped by pool reserve, not a quote. The real sell price comes from Jupiter at signing time.
