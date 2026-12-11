@@ -58,7 +58,7 @@ export default function PositionsScreen() {
   const { mode, address } = useLocalSearchParams<{ mode: 'wallet' | 'xray' | 'demo'; address?: string }>()
   const { account, connection, signAndSendTransactions } = useMobileWallet()
   const { network } = useNetwork()
-  const wallet = mode === 'demo' ? null : mode === 'wallet' ? (account?.address.toBase58() ?? null) : (address ?? null)
+  const wallet = mode === 'demo' ? null : mode === 'wallet' ? (account?.publicKey.toBase58() ?? null) : (address ?? null)
 
   const qc = useQueryClient()
   const queryKey = ['positions', mode, wallet, network]
@@ -265,9 +265,8 @@ export default function PositionsScreen() {
       return 'Airdropped 1 devnet SOL.'
     } catch (e) {
       void Linking.openURL('https://faucet.solana.com')
-      throw new Error(
-        `Devnet faucet refused (${e instanceof Error ? e.message : 'rate limited'}). Opened faucet.solana.com instead.`,
-      )
+      // The RPC faucet's raw JSON error means nothing to a user; the web faucet is the fix either way.
+      throw new Error('The devnet faucet is closed or busy. Opening faucet.solana.com: paste your address there, then come back.')
     }
   }
 

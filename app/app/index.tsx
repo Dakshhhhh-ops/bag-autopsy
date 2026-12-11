@@ -16,14 +16,20 @@ export default function HomeScreen() {
   const { account, connect, disconnect } = useMobileWallet()
   const { network, networks, selectedNetwork, setSelectedNetwork } = useNetwork()
   const [address, setAddress] = useState('')
-  const { busy, status, setStatus, run } = useAction(network)
+  const [addressError, setAddressError] = useState('')
+  // An address has no whitespace; pasted text often carries newlines or spaces around it.
+  const setAddressText = (t: string) => {
+    setAddress(t.replace(/\s+/g, ''))
+    setAddressError('')
+  }
+  const { busy, status, run } = useAction(network)
 
   function xray() {
     const a = address.trim()
     try {
       new PublicKey(a)
     } catch {
-      return setStatus({ ok: false, text: 'That is not a valid Solana address.' })
+      return setAddressError('That is not a valid Solana address.')
     }
     router.push({ pathname: '/positions', params: { mode: 'xray', address: a } })
   }
@@ -62,8 +68,8 @@ export default function HomeScreen() {
           <Text style={appStyles.h2}>Your wallet</Text>
           {account ? (
             <>
-              <Text style={appStyles.text}>Connected: {ellipsify(account.address.toBase58(), 6)}</Text>
-              <SeekerBadge address={account.address.toBase58()} network={network} />
+              <Text style={appStyles.text}>Connected: {ellipsify(account.publicKey.toBase58(), 6)}</Text>
+              <SeekerBadge address={account.publicKey.toBase58()} network={network} />
               <Btn
                 title="Autopsy my wallet"
                 onPress={() => router.push({ pathname: '/positions', params: { mode: 'wallet' } })}
@@ -104,17 +110,23 @@ export default function HomeScreen() {
               placeholder="Wallet address"
               placeholderTextColor="#5b6472"
               style={[appStyles.input, { flex: 1, minHeight: 44 }]}
+              multiline={false}
               value={address}
-              onChangeText={setAddress}
+              onChangeText={setAddressText}
             />
             <Btn
               title="Paste"
               kind="ghost"
               label="Paste wallet address"
               busy={busy === 'Paste'}
-              onPress={() => void run('Paste', async () => setAddress((await Clipboard.getString()).trim()))}
+              onPress={() => void run('Paste', async () => setAddressText(await Clipboard.getString()))}
             />
           </View>
+          {addressError ? (
+            <Text style={appStyles.textDanger} accessibilityLiveRegion="polite">
+              {addressError}
+            </Text>
+          ) : null}
           <Btn title="X-ray" kind="ghost" label="X-ray this address" disabled={!address.trim()} onPress={xray} />
         </View>
 
