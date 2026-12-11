@@ -193,16 +193,16 @@ export function marketLine(p: Position): string | null {
 
 /**
  * The one line saying what a demo (or fallback) report is. Never invents a date: no valid captured_at,
- * no date shown. offline = the copy bundled in the app, not a backend response.
+ * no date shown. offline = the copy bundled in the app, not a backend response (never "live").
  */
 export function demoBanner(data: PositionsResponse, offline: boolean): string {
   const at = data.captured_at ? new Date(data.captured_at) : null
   if (data.snapshot) {
     const when =
       at && !isNaN(at.getTime())
-        ? `captured ${at.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+        ? `captured ${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
         : 'saved copy, capture time unknown'
-    return `Real ${data.network} wallet · ${when} · read-only${offline ? ' · offline copy' : ''}`
+    return `Real ${data.network} wallet · ${when} · read-only`
   }
   if (!offline && !data.sample_data) return `Real ${data.network} wallet · live · read-only`
   return 'Example only: made-up rows, not a real wallet · read-only'

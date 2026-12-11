@@ -126,6 +126,20 @@ APK checks (all must pass):
 
 GO only when 1 to 14 all pass.
 
+## Owner release steps (v1.0.0)
+
+Daksh runs these himself, in order.
+
+- [ ] a. `git add -A && git commit && git push` (as Dakshhhhh-ops). Wait until https://bag-autopsy-api.onrender.com/version shows the new sha.
+- [ ] b. Render → bag-autopsy-api → Environment → `DEMO_WALLET=<wallet>` → save (redeploys). Check `GET /demo` shows `"snapshot": true`, or `"snapshot": false` with a recent `generated_at`.
+- [ ] c. APK: EAS build 6 (b310947c…, already downloaded to `C:\dev\ba-apk\bag-autopsy-build6.apk`) is the current candidate. If the app changed after it (the demo banner did), build a fresh one after these commits: `cd app && eas build -p android --profile preview`. Rename the chosen APK to `bag-autopsy-v1.0.0.apk`.
+- [ ] d. APK checks: `apksigner verify --print-certs bag-autopsy-v1.0.0.apk` (signer is not "Android Debug"); unzip it and `grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key"` → nothing; `grep -c "bag-autopsy-api.onrender.com" assets/index.android.bundle` → 1 or more.
+- [ ] e. Go/no-go on a wiped emulator with only Fake Wallet: open → demo autopsy shows "Real mainnet wallet · captured …" → Connect → airdrop → Mint 10 → Burn & close → result card "+X SOL back" → Receipts → force-stop and reopen.
+- [ ] f. `certutil -hashfile bag-autopsy-v1.0.0.apk SHA256` → paste into `docs/RELEASE_NOTES_v1.0.0.md` (`{TODO sha256}`), with the source commit (`{TODO sha}`) and the demo capture date.
+- [ ] g. `gh release create v1.0.0 bag-autopsy-v1.0.0.apk --title "Bag Autopsy v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md`
+- [ ] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.0/bag-autopsy-v1.0.0.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
+- [ ] i. Video (separate run of the hackathon-video prompt), upload unlisted, fill `<!-- TODO VIDEO_URL -->`, submit the form from `docs/SUBMISSION_FORM.md`.
+
 ## Final 30 minutes
 
 - [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the "For judges" path in the root `README.md` end to end

@@ -9,7 +9,9 @@ Native Android app (Expo + Mobile Wallet Adapter) for Solana Seeker, with a smal
 <img src="docs/img/01-home.png" width="200" alt="Home screen"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm"> <img src="docs/img/03-xray.png" width="200" alt="Autopsy report for a pasted address"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts with Solscan links">
 <!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->
 
-## Try it in 3 steps
+## For judges: try it in 3 steps
+
+APK: GitHub release v1.0.0 → bag-autopsy-v1.0.0.apk (the **Download APK** link above). Allow installs from unknown sources when Android asks.
 
 1. Tap **Open demo autopsy** on the home screen. No wallet, read-only. A banner says whether it is a dated snapshot of a real mainnet wallet or example rows.
 2. Devnet (the app always opens on it): install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, your address is copied to the clipboard and faucet.solana.com opens: paste it there, request SOL, come back and pull to refresh.
@@ -51,7 +53,7 @@ The free Analyst key ends 31 Dec 2026; after that prices still work and cost sho
 
 Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (set `CG_API_KEY`, see `backend/.env.example`).
 App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go).
-Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 217 passed; `cd app && npx jest` gives 179 passed in 19 suites.
+Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 184 passed in 20 suites.
 
 <details><summary>Cost and value maths</summary>
 
@@ -124,12 +126,12 @@ Never burned or sold: majors with a balance (`app/lib/majors.ts`; a backend test
 
 <details><summary>Demo, fallbacks and limits</summary>
 
-- **Demo.** `GET /demo` answers at once from a stored report. `backend/scripts/snapshot_demo.py <wallet>` captures a real mainnet report from the live API (it refuses partial, unpriced or warning reports) and stores it with `captured_at` and `source_call`. The app opens the bundled copy first, then swaps in `GET /demo`. Its banner reads "Real mainnet wallet · captured <date> · read-only" for a snapshot, "Real mainnet wallet · live · read-only" for a live copy (`DEMO_WALLET`, refreshed at most every 15 min), adds "· offline copy" for the bundled one, and "Example only: made-up rows, not a real wallet · read-only" until a snapshot exists. No date is shown without a valid `captured_at`.
+- **Demo.** `GET /demo` answers at once from a stored report. `backend/scripts/snapshot_demo.py <wallet>` captures a real mainnet report from the live API (it refuses partial, unpriced or warning reports and rows whose airdrop lookup timed out or failed, then retries without `fresh=1` after 20 s, 3 tries in all) and stores it with `captured_at` and `source_call`. The app opens the bundled copy first, then swaps in `GET /demo`. Its banner reads "Real mainnet wallet · captured <date> · read-only" for a snapshot, "Real mainnet wallet · live · read-only" for a live copy (`DEMO_WALLET`, refreshed at most every 15 min), and "Example only: made-up rows, not a real wallet · read-only" until a snapshot exists. No date is shown without a valid `captured_at`.
 - **Slow or failing upstream.** A report that takes longer than `REPORT_DEADLINE_S` (20 s), or hits a Solana RPC failure, returns the last complete report for that wallet from the past 30 minutes with `"stale": true` and the warning "Live data unavailable; showing the report from <time> UTC"; with none, 504 or 502. Concurrent requests for the same wallet share one build.
 - **Backend unreachable.** The app reads the wallet straight from chain with no prices (devnet rows stay BURN; mainnet rows are REVIEW and only empty accounts can be closed). If that fails too, it shows bundled sample data, labelled, with actions off.
 - **Pro key rejected** (401/403): the backend uses `CG_DEMO_API_KEY` for 10 minutes. Pro-only calls are never sent to the demo key, so cost becomes unknown.
 - The report shows 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. It prices at most `MAX_PRICED_MINTS` held mints (150 by default, 500 on the hosted backend); the rest are REVIEW ("Not priced").
-- An airdrop basis cannot tell an airdrop from a transfer from your own other wallet. Holdings built from more than 3 receipts, or older than about 174 days, stay unknown.
+- An airdrop basis cannot tell an airdrop from a transfer from your own other wallet. Holdings built from more than 3 receipts, or older than about 174 days, stay unknown. So does any airdrop whose lookup timed out or failed: it is never shown as $0; the background lookup fills the cache and the next refresh shows the value.
 - Value now is an estimate, not a quote. The real sell price comes from Jupiter at signing time. Reports are cached for 60 s.
 - Not tax or financial advice.
 

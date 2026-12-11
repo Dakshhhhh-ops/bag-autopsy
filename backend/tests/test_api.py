@@ -456,6 +456,57 @@ def test_airdrop_timeout_marks_rows_not_burn(client, monkeypatch):
     assert "Some airdrop values timed out; their cost shows as unknown" in d["warnings"]
 
 
+def test_timed_out_airdrop_stays_unknown_then_fills(client, monkeypatch):
+    import time as _t
+    monkeypatch.setattr(positions, "AIRDROP_TIMEOUT", 0.01)
+
+    def slow(req):
+        if "/transfers" in str(req.url):
+            _t.sleep(0.05)
+        return airdrop_routes()(req)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", slow)
+    with client:  # one event loop, so the timed-out lookup finishes in the background
+        d = client.get(f"/positions/{WALLET}").json()
+        rug = by_mint(d)[RUG]
+        assert rug["basis_note"] == "timed_out" and rug["basis_source"] == "unknown"  # never a $0 fallback
+        assert rug["cost_basis_usd"] is None and rug["verdict"] != "BURN"
+        assert "Some airdrop values timed out; their cost shows as unknown" in d["warnings"]
+        assert sum(d["summary"]["basis_counts"].values()) == len(d["positions"])
+        deadline = _t.time() + 5
+        while positions._background and _t.time() < deadline:
+            _t.sleep(0.05)
+        assert not positions._background
+        called = len(calls("/transfers"))
+        d = client.get(f"/positions/{WALLET}").json()
+        rug = by_mint(d)[RUG]
+        assert rug["basis_source"] == "airdrop_value_at_receipt" and rug["cost_basis_usd"] > 0
+        assert len(calls("/transfers")) == called  # served from the cache the background lookup filled
+        assert sum(d["summary"]["basis_counts"].values()) == len(d["positions"])
+
+
+def many_receipts(req):
+    if "/transfers" in str(req.url):  # 4 receipts of 20M cover the 69M held: over MAX_RECEIPTS
+        return httpx.Response(200, json={"data": [{"id": f"solana_{i}_tx_0_in", "type": "transfer", "attributes": {
+            "block_number": i, "tx_hash": f"tx{i}", "direction": "in", "token_address": RUG,
+            "amount_raw": "20000000000000", "amount": None, "block_timestamp": f"2026-11-2{i}T07:20:30Z",
+            "from_address": "someone", "to_address": WALLET, "name": "RUG", "symbol": "RUG", "decimals": 6}}
+            for i in range(1, 5)], "meta": {"next_cursor": None}})
+    return airdrop_routes()(req)
+
+
+@pytest.mark.parametrize("route, note", [
+    (lambda req: httpx.Response(500) if "/transfers" in str(req.url) else airdrop_routes()(req), "lookup_failed"),
+    (many_receipts, "too_many_receipts"),
+])
+def test_unsettled_airdrop_lookup_stays_unknown(client, monkeypatch, route, note):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", route)
+    d = client.get(f"/positions/{WALLET}").json()
+    rug = by_mint(d)[RUG]
+    assert rug["basis_note"] == note and rug["basis_source"] == "unknown" and rug["cost_basis_usd"] is None
+    assert rug["verdict"] != "BURN"
+    assert sum(d["summary"]["basis_counts"].values()) == len(d["positions"])
+
+
 def test_airdrop_lookback_is_bounded(client, monkeypatch):
     monkeypatch.setattr("tests.test_api.OVERRIDE", airdrop_routes(transfer_raw="1"))
     client.get(f"/positions/{WALLET}")

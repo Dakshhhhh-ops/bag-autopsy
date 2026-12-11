@@ -22,6 +22,7 @@ MAX_AIRDROP_LOOKUPS = int(os.getenv("MAX_AIRDROP_LOOKUPS", "25"))
 # Seconds the report waits for airdrop lookups. Unfinished ones keep running and fill the 24 h cache for the next tap.
 AIRDROP_TIMEOUT = float(os.getenv("AIRDROP_TIMEOUT_S", "5"))
 MIN_AIRDROP_VALUE_USD = 0.01  # dust is not worth up to 6 transfer-history calls
+UNSETTLED_NOTES = ("timed_out", "lookup_failed", "not_tried", "too_many_receipts")  # no $0 fallback on these
 MAX_INFO_LOOKUPS = 25  # token info (gt_score, honeypot, mint authority) for the top rows only
 INFO_TIMEOUT = 10.0    # seconds for all token info calls together
 MIN_INFO_VALUE_USD = 1.0
@@ -235,9 +236,11 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             row["gt_score"] = _f(infos.get(row["mint"], {}).get("gt_score"))
 
         # Complete PnL with no buy is a fact: $0 spent. Only cost is set, not PnL or verdict, so the hero loss
-        # is unchanged and a spam token never turns KEEP/SELL on a $0 cost.
+        # is unchanged and a spam token never turns KEEP/SELL on a $0 cost. An airdrop lookup that did not finish
+        # (timed out, failed, skipped, too many receipts) leaves the cost unknown, never $0.
         for row, a, _ in visible:
             if (pnl_complete and row["basis_source"] == "unknown" and a["raw_amount"] != "0" and not a["frozen"]
+                    and row["basis_note"] not in UNSETTLED_NOTES
                     and not is_major(row["mint"]) and not _f((pnl.get(row["mint"]) or {}).get("total_buy_count"))):
                 # no reason line: the app's Paid line already says "no buy found by CoinGecko" from basis_source
                 row["cost_basis_usd"], row["basis_source"] = 0.0, "no_buy_on_record"

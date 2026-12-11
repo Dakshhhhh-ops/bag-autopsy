@@ -88,5 +88,11 @@ def test_snapshot_script_gates_and_stamps():
     assert problems(good) == []
     assert problems({**good, "warnings": ["Cost basis data incomplete right now"]})
     assert problems({**good, "summary": {"priced": 0}}) and problems({**good, "stale": True})
+    assert problems({**good, "warnings": ["Some airdrop values timed out; their cost shows as unknown"]})
+    for note in ("timed_out", "lookup_failed"):
+        assert problems({**good, "positions": [{"basis_note": note}]}) == [f"1 row(s) with airdrop lookup {note}"]
+    for note in (None, "found", "no_receipt", "no_pool"):
+        assert problems({**good, "positions": [{"basis_note": note}]}) == []
+    assert stamp(dict(good), WALLET, fresh=False)["source_call"] == f"GET /positions/{WALLET}?network=mainnet"
     s = stamp({**good, "sample_data": True, "sample_note": "x"}, WALLET)
     assert s["snapshot"] is True and s["captured_at"] == good["generated_at"] and "sample_data" not in s

@@ -105,7 +105,9 @@ test('demo banner is one dated line for a snapshot, and never invents a date', (
   expect(t).toMatch(/^Real mainnet wallet · captured .*2026.* · read-only$/)
   expect(t.split('Real mainnet wallet').length).toBe(2)
   expect(t.split('read-only').length).toBe(2)
-  expect(demoBanner(snap, true)).toBe(`${t} · offline copy`)
+  expect(t).not.toMatch(/\d{1,2}:\d{2}/) // a local date, no clock time
+  expect(t).not.toMatch(/\n/) // one line
+  expect(demoBanner(snap, true)).toBe(t) // the bundled snapshot reads the same
   expect(demoBanner({ ...snap, captured_at: undefined }, false)).toBe(
     'Real mainnet wallet · saved copy, capture time unknown · read-only',
   )
