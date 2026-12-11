@@ -14,8 +14,8 @@ Upload: YouTube unlisted or public. Check the link in a logged-out window.
 
 ## What the app really does (script only this)
 
-- The Autopsy screen opens on one big number: "Estimated unrealised loss (bags with known cost)". It shows "Unknown" if no row has a known cost. Under it: rent you can reclaim in SOL, value now, cost where known, and any warnings.
-- Each row shows the token, a SELL / BURN / KEEP / REVIEW chip, "Now $x · cost $y (profit or loss)", and the reasons from the backend.
+- The Autopsy screen opens on one big number: "Estimated unrealised loss (bags with known cost)". It shows "Unknown" if no row has a known cost. Directly under it, only when the wallet holds an airdrop with a value at receipt: "{count} airdrops were worth $x the day they landed. Now $y." Under that: rent you can reclaim in SOL, value now, cost where known, and any warnings.
+- Each row shows the token, a SELL / BURN / KEEP / REVIEW chip, "Now $x · cost $y (profit or loss)", and the reasons from the backend. For an airdrop the cost reads "value when received {date}" and the line ends with "· -X% since it landed".
 - SELL is one token at a time: tap **Sell (Jupiter)** on a SELL row and pick USDC or SKR, an in-app dialog shows the expected output and price impact, then one wallet approval. Mainnet only.
 - Burn & close: tick rows, tap **Burn & close N accounts**, confirm the in-app dialog, then one wallet request that holds every transaction (8 accounts per transaction).
 - The phone buzzes when a sell, burn or mint lands.
@@ -26,7 +26,8 @@ Upload: YouTube unlisted or public. Check the link in a logged-out window.
 
 | # | Shot | Device | Notes |
 |---|---|---|---|
-| A | App opens, connect, Autopsy screen lands on the big number | Phone screen record | Real wallet on mainnet. Hold 2 s on the big number |
+| A | App opens, connect, Autopsy screen lands on the big number and the airdrop ledger line under it | Phone screen record | Real wallet on mainnet. Hold on the ledger line long enough to read it |
+| A2 | One airdrop row: "value when received {date}" and "· -X% since it landed" | Phone screen record | Pick a row the wallet really received as an airdrop |
 | B | Bag list with SELL / BURN / KEEP / REVIEW chips and reasons | Phone screen record | Scroll slowly. End on the attribution lines at the bottom |
 | C | Sell one SELL row: in-app dialog, MWA sheet, approve, buzz | Phone screen record + second camera on the hand if possible | One approval per token sold |
 | D | Tick BURN rows, Burn & close N, in-app confirm, MWA sheet, approve, buzz, rows disappear | Phone screen record | Use whatever the wallet really has |
@@ -36,18 +37,25 @@ Upload: YouTube unlisted or public. Check the link in a logged-out window.
 | H | Judge path: emulator, Fake Wallet, devnet, airdrop, "Mint me 10 test bags", tick, burn & close | Emulator screen record | This proves the APK flow judges will run |
 | I | Repo + APK release page | Desktop capture | 3 s max |
 
-Record the mainnet scenes (A to F) with Daksh's own wallet that really holds these bags. If the wallet has no SELL row, drop shot C and its voice line. Do not stage it.
+Record the mainnet scenes (A to F) with Daksh's own wallet that really holds these bags. If the wallet has no SELL row, drop shot C and its voice line. If the report shows no airdrop ledger line (no airdrop priced at receipt), drop shot A2, open on the big number and say what the screen says. Do not stage it.
 
 ## Script with timestamps
 
-### 0:00 to 0:20. Hook (shots A, B)
+### 0:00 to 0:15. Hook (shots A, A2)
 
-Picture: the Autopsy screen fills in. The big number. Quick scroll down the list of chips.
+Picture: the Autopsy screen fills in. Hold on the airdrop ledger line under the big number. Cut to one airdrop row and hold on "value when received {date} · -X% since it landed". Then a quick cut to a Sell dialog and a Burn & close confirm (from shots C and D).
 
 Voice:
-> "This is what my memecoins and airdrops actually did. For the bags where the cost is known, I'm down about {LOSS}. And there's {RENT_SOL} SOL of rent sitting in dead token accounts."
+> "These are my airdrops. That line is what they were worth the day they landed, and what they're worth now. Every row shows it: what it was worth when it arrived, and how far it has moved since. Then I sell what still trades and burn what doesn't."
 
 On-screen text (small, bottom): `Real wallet. Real data. Mainnet.`
+
+### 0:15 to 0:20. The loss
+
+Picture: back on the big number.
+
+Voice:
+> "Across the bags where the cost is known, this is the estimated loss, and this is the rent sitting in dead token accounts."
 
 ### 0:20 to 0:35. The problem
 
@@ -108,10 +116,10 @@ On-screen: `github.com/Dakshhhhh-ops/bag-autopsy`. `Data provided by CoinGecko A
 
 | Placeholder | Source |
 |---|---|
-| {LOSS} | big number on the Autopsy screen |
 | {RENT_SOL} | "Rent you can reclaim" line on the Autopsy screen |
+| {date}, -X% | the airdrop row shown in shot A2 (read off the screen, never typed in) |
 
-If a number changes between takes (prices move), re-record the voice line for that take. Voice and screen must match. If the big number shows "Unknown" (no known cost), change the hook line to say so plainly.
+If a number changes between takes (prices move), re-record the voice line for that take. Voice and screen must match. If the big number shows "Unknown" (no known cost), change the 0:15 line to say so plainly. The hook voice reads no figures: the screen carries them.
 
 ## Checks before upload
 

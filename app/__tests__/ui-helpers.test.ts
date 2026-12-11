@@ -1,0 +1,66 @@
+import { expect, test } from '@jest/globals'
+import { deadBagsToSelect, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
+import { NATIVE_MINT } from '@/lib/majors'
+import { Position } from '@/lib/types'
+
+const row = (over: Partial<Position> = {}): Position => ({
+  mint: 'M',
+  token_program: 'spl-token',
+  token_account: 'A',
+  symbol: 'S',
+  name: 'N',
+  image: null,
+  amount: 1,
+  decimals: 6,
+  raw_amount: '1000000',
+  price_usd: null,
+  reserve_usd: null,
+  value_usd: null,
+  value_uncapped_usd: null,
+  cost_basis_usd: null,
+  basis_source: null,
+  unrealized_pnl_usd: null,
+  gt_score: null,
+  verdict: 'BURN',
+  reasons: [],
+  frozen: false,
+  sources: [],
+  ...over,
+})
+
+test('deadBagsToSelect skips valued, frozen, non-BURN and already selected rows', () => {
+  const rows = [
+    row({ token_account: 'ok' }),
+    row({ token_account: 'valued', value_usd: 0.5 }),
+    row({ token_account: 'frozen', frozen: true }),
+    row({ token_account: 'review', verdict: 'REVIEW' }),
+    row({ token_account: 'picked' }),
+  ]
+  expect(deadBagsToSelect(rows, new Set(['picked'])).map((p) => p.token_account)).toEqual(['ok'])
+})
+
+test('rentLamports uses exact rent, estimates wrapped SOL and unknowns, skips held rows when closeOnly', () => {
+  const rows = [
+    row({ rent_lamports: 3_000_000, raw_amount: '0' }),
+    row({ mint: NATIVE_MINT, rent_lamports: 9_000_000_000 }),
+    row({}),
+  ]
+  expect(rentLamports(rows)).toBe(3_000_000 + 2 * 2_039_280)
+  expect(rentLamports(rows, true)).toBe(3_000_000 + 2_039_280)
+})
+
+test('paidLine', () => {
+  expect(paidLine(row())).toBe('Paid: unknown')
+  expect(paidLine(row({ cost_basis_usd: 12, basis_source: 'coingecko_wallet_pnl' }))).toBe('Paid ~$12.00 · est.')
+  expect(paidLine(row({ cost_basis_usd: 0, basis_source: 'airdrop_value_at_receipt' }))).toBe(
+    'Paid ~$0.00 · value when received',
+  )
+})
+
+test('rowReasons drops P&L reasons; frozen line only when no reason says it', () => {
+  const p = row({ frozen: true, reasons: ['At a loss of $5', 'In profit by $1', 'No liquidity'] })
+  expect(rowReasons(p)).toEqual(['No liquidity'])
+  expect(showFrozenLine(p)).toBe(true)
+  expect(showFrozenLine(row({ frozen: true, reasons: ['Frozen by issuer'] }))).toBe(false)
+  expect(showFrozenLine(row())).toBe(false)
+})

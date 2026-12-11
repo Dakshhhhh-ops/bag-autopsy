@@ -139,6 +139,36 @@ export function basisTag(p: Position): string {
   return 'cost unknown'
 }
 
+const isAirdrop = (p: Position) =>
+  p.basis_source === 'airdrop_value_at_receipt' && p.raw_amount !== '0' && Number.isFinite(p.cost_basis_usd)
+
+/**
+ * Airdrops held now, what they were worth the minute they landed, and what they are worth now (exit value).
+ * null when no row is priced at receipt, so the line never shows "$0.00" for nothing.
+ */
+export function airdropLedger(positions: Position[]): { count: number; atReceipt: number; now: number } | null {
+  // cost 0 would read as "worth $0.00 the day they landed"; that is no price at receipt, not a value
+  const rows = positions.filter((p) => isAirdrop(p) && (p.cost_basis_usd as number) > 0)
+  if (!rows.length) return null
+  return {
+    count: rows.length,
+    atReceipt: rows.reduce((s, p) => s + (p.cost_basis_usd as number), 0),
+    now: rows.reduce((s, p) => s + (p.value_usd ?? 0), 0),
+  }
+}
+
+/** The ledger sentence for the report and the share text. */
+export function airdropLedgerText(l: { count: number; atReceipt: number; now: number }): string {
+  return `${l.count} ${l.count === 1 ? 'airdrop was' : 'airdrops were'} worth ${formatUsd(l.atReceipt)} the day ${l.count === 1 ? 'it' : 'they'} landed. Now ${formatUsd(l.now)}.`
+}
+
+/** "-87% since it landed" for an airdrop row with a receipt value and a value now; else null. */
+export function sinceLanded(p: Position): string | null {
+  if (!isAirdrop(p) || !((p.cost_basis_usd as number) > 0) || p.value_usd == null) return null
+  const pct = Math.round((p.value_usd / (p.cost_basis_usd as number) - 1) * 100)
+  return `${pct > 0 ? '+' : ''}${pct}% since it landed`
+}
+
 /** Shown when the value was capped to what the pool could pay out. */
 export function reserveLine(p: Position): string | null {
   // value_usd is the exit value, always a little under uncapped; only a real gap is worth a line
@@ -181,9 +211,11 @@ export function demoBanner(data: PositionsResponse, offline: boolean): string {
 export function shareText(data: PositionsResponse, rows: Position[], own: boolean): string {
   const loss = deadBagLoss(rows)
   const { held, unknown } = costCoverage(rows)
+  const ledger = airdropLedger(rows)
   return [
     `${own ? 'My Solana bag autopsy' : 'Solana bag autopsy'} (${ellipsify(data.wallet, 4)})`,
     `Estimated unrealised loss (bags with known cost): ${loss == null ? 'unknown' : formatUsd(loss)}`,
+    ...(ledger ? [airdropLedgerText(ledger)] : []),
     `Bags: ${held}${unknown ? `, ${unknown} of ${held} with unknown cost` : ''}`,
     `Rent reclaimable: ${data.summary.rent_reclaimable_sol.toFixed(4)} SOL`,
     'Estimate from CoinGecko data, not tax or financial advice.',

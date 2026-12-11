@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'react'
+import { ReactNode, useEffect, useMemo, useState } from 'react'
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import Clipboard from '@react-native-clipboard/clipboard'
 import * as Haptics from 'expo-haptics'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js'
 import { MINT_SIZE } from '@solana/spl-token'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { appStyles, colors } from '@/constants/app-styles'
+import { appStyles, colors, verdictColor } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
 import { Attribution, Btn, Chip, Link, StatusLine, useAction } from '@/components/ui'
 import { fetchDemo, fetchPositions } from '@/lib/api'
@@ -42,7 +42,6 @@ import { Receipt, solscanTxUrl } from '@/lib/csv'
 import { walletErrorMessage } from '@/lib/wallet-errors'
 import { formatError } from '@/utils/format-error'
 import {
-  basisTag,
   burnBatchText,
   canAddToSelection,
   costCoverage,
@@ -56,6 +55,7 @@ import {
   shareText,
   valueConfirmTitle,
 } from '@/lib/summary'
+import { LOADING_LINES, deadBagsToSelect, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
@@ -84,6 +84,17 @@ export default function PositionsScreen() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const { busy, status, setStatus, run } = useAction(network)
   const [burnResult, setBurnResult] = useState<BurnResult | null>(null)
+  const router = useRouter()
+  // loading copy moves on every 4s and stops on the last line
+  const [loadStep, setLoadStep] = useState(0)
+  useEffect(() => {
+    if (!q.isLoading) return
+    const id = setInterval(() => setLoadStep((s) => Math.min(s + 1, LOADING_LINES.length - 1)), 4000)
+    return () => {
+      clearInterval(id)
+      setLoadStep(0)
+    }
+  }, [q.isLoading])
 
   const data = q.data?.data
   const source = q.data?.source
@@ -105,20 +116,37 @@ export default function PositionsScreen() {
   const loss = deadBagLoss(rows)
   const coverage = costCoverage(rows)
 
-  function toggle(p: Position) {
-    const next = new Set(selected)
+  // base lets selectDead chain several toggles in one render; returns the set it committed (or the unchanged one)
+  function toggle(p: Position, base: Set<string> = selected): Set<string> {
+    const next = new Set(base)
     if (next.has(p.token_account)) {
       next.delete(p.token_account)
-      return setSelected(next)
+      setSelected(next)
+      return next
     }
-    if (!canAddToSelection(next, rows))
-      return Alert.alert(`${MAX_BURN_SELECTION} accounts max`, 'Burn & close these first, then select more.')
-    const add = () => setSelected(new Set(next).add(p.token_account))
-    if (!needsValueConfirm(p)) return add()
+    if (!canAddToSelection(next, rows)) {
+      Alert.alert(`${MAX_BURN_SELECTION} accounts max`, 'Burn & close these first, then select more.')
+      return next
+    }
+    const added = new Set(next).add(p.token_account)
+    const add = () => setSelected(added)
+    if (!needsValueConfirm(p)) {
+      add()
+      return added
+    }
     Alert.alert(valueConfirmTitle(p), 'Burning destroys it for good. Select it anyway?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Yes, select', style: 'destructive', onPress: add },
     ])
+    return next
+  }
+
+  function selectDead() {
+    let cur = selected
+    for (const p of deadBagsToSelect(rows, selected)) {
+      if (!canAddToSelection(cur, rows)) break
+      cur = toggle(p, cur)
+    }
   }
 
   async function saveReceipts(
@@ -356,6 +384,20 @@ export default function PositionsScreen() {
     }
   }
 
+  const isDemo = mode === 'demo' || source === 'sample'
+  const deadToSelect = deadBagsToSelect(rows, selected)
+  const byVerdict = (v: Position['verdict']) => rows.filter((p) => p.verdict === v)
+  const rowProps = (p: Position) => ({
+    p,
+    network: mode === 'demo' && data ? data.network : network,
+    canAct,
+    selected: selected.has(p.token_account),
+    onToggle: () => void toggle(p),
+    onSell: () => chooseSell(p),
+    selling: busy === 'Sell',
+  })
+  const burnSol = sol(rentLamports(selectedRows, closeOnly))
+
   return (
     <View style={appStyles.screen}>
       <ScrollView
@@ -364,7 +406,7 @@ export default function PositionsScreen() {
           <RefreshControl refreshing={q.isFetching} onRefresh={() => void q.refetch()} tintColor={colors.text} />
         }
       >
-        {data && (mode === 'demo' || source === 'sample') ? (
+        {data && isDemo ? (
           <View style={appStyles.banner}>
             <Text style={[appStyles.text, { color: colors.warn }]}>
               {mode === 'demo' ? '' : 'Could not read this wallet. Showing the demo report instead: '}
@@ -383,12 +425,17 @@ export default function PositionsScreen() {
           <Text style={appStyles.textDanger}>Wallet not connected. Go back and connect.</Text>
         ) : null}
         {burnResult ? (
-          <View style={appStyles.card}>
-            <Text style={[appStyles.big, { color: colors.success }]} accessibilityRole="header">
-              +{sol(burnResult.lamports)} SOL
+          <View style={[appStyles.card, { padding: 20 }]}>
+            <Text
+              style={[appStyles.big, { color: colors.success }]}
+              accessibilityRole="header"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              +{sol(burnResult.lamports)} SOL back
             </Text>
             <Text style={appStyles.text}>
-              {burnResult.closed} dead bag{burnResult.closed === 1 ? '' : 's'} closed
+              {burnResult.closed} account{burnResult.closed === 1 ? '' : 's'} closed. Receipt saved.
             </Text>
             {burnResult.txs.map((r) => (
               <Link key={r.signature} url={solscanTxUrl(r.signature, burnResult.network)}>
@@ -410,35 +457,64 @@ export default function PositionsScreen() {
             />
           </View>
         ) : null}
-        {q.isLoading ? <Text style={appStyles.muted}>Reading wallet...</Text> : null}
-        {q.error ? <Text style={appStyles.textDanger}>{String(q.error)}</Text> : null}
+
+        {q.isLoading ? (
+          <>
+            <View style={[appStyles.card, { padding: 20, height: 180 }]} />
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={[appStyles.card, { height: 88 }]} />
+            ))}
+            <Text style={appStyles.muted} accessibilityLiveRegion="polite">
+              {LOADING_LINES[loadStep]}
+            </Text>
+          </>
+        ) : null}
+        {q.error ? (
+          <View style={appStyles.card}>
+            <Text style={appStyles.h2}>Could not read this wallet.</Text>
+            <Text style={appStyles.muted}>{String(q.error)}</Text>
+            <Btn title="Try again" onPress={() => void q.refetch()} />
+          </View>
+        ) : null}
 
         {data ? (
           <>
-            <View style={appStyles.card}>
-              <Text style={appStyles.muted}>Estimated unrealised loss (bags with known cost)</Text>
-              <Text style={[appStyles.big, !loss && { color: colors.text }]} accessibilityRole="header">
-                {loss == null ? 'Unknown' : formatUsd(loss)}
+            <View style={[appStyles.card, { padding: 20 }]}>
+              <Text style={appStyles.muted}>You can get back</Text>
+              <Text
+                style={[appStyles.big, { color: colors.success }]}
+                accessibilityRole="header"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {data.summary.rent_reclaimable_sol > 0
+                  ? `${data.summary.rent_reclaimable_sol.toFixed(4)} SOL`
+                  : 'Wallet is clean'}
               </Text>
-              <Text style={appStyles.muted}>
-                Estimate from CoinGecko data. Not tax or financial advice.
-                {coverage.unknown ? ` ${coverage.unknown} of ${coverage.held} tokens have unknown cost.` : ''}
-              </Text>
-              <Text style={appStyles.text}>
-                Rent you can reclaim:{' '}
-                <Text style={{ fontWeight: '800' }}>{data.summary.rent_reclaimable_sol.toFixed(4)} SOL</Text>
-              </Text>
-              {source !== 'sample' && mode !== 'demo' ? (
+              {data.summary.rent_reclaimable_sol > 0 ? (
+                <Text style={appStyles.muted}>
+                  from {data.summary.dead_count} dead account{data.summary.dead_count === 1 ? '' : 's'}
+                </Text>
+              ) : null}
+              {isDemo ? (
+                <Btn title="Demo view: actions are off." disabled onPress={() => {}} />
+              ) : !canAct ? (
+                <Btn title="Connect this wallet to clean it" onPress={() => router.back()} />
+              ) : deadToSelect.length ? (
                 <Btn
-                  title={mode === 'wallet' ? 'Share my autopsy' : 'Share this autopsy'}
-                  kind="ghost"
-                  onPress={() =>
-                    void run('Share', async () => {
-                      await Share.share({ message: shareText(data, rows, mode === 'wallet') })
-                    })
-                  }
+                  title={`Select ${deadToSelect.length} dead bag${deadToSelect.length === 1 ? '' : 's'}`}
+                  onPress={selectDead}
                 />
               ) : null}
+              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
+              {loss != null && loss <= -1 ? (
+                <Text style={appStyles.text}>Paper loss on bags with known cost: {formatUsd(loss)}</Text>
+              ) : coverage.unknown ? (
+                <Text style={appStyles.text}>
+                  Cost unknown for {coverage.unknown} of {coverage.held} bags
+                </Text>
+              ) : null}
+              <Text style={appStyles.muted}>Estimate from CoinGecko data. Not tax or financial advice.</Text>
               <SeekerBadge address={wallet} network={network} />
               <Text style={appStyles.muted}>
                 {ellipsify(data.wallet, 6)} on {data.network} · worth {formatUsd(data.summary.value_now_usd)} now
@@ -451,11 +527,54 @@ export default function PositionsScreen() {
                 </Text>
               ) : null}
               {(data.warnings ?? []).map((w) => (
-                <Text key={w} style={[appStyles.text, { color: colors.warn }]}>
+                <Text key={w} style={appStyles.muted}>
                   {w}
                 </Text>
               ))}
             </View>
+
+            <StatusLine status={status} />
+
+            {rows.length ? (
+              <>
+                <Section
+                  title="Dead: close for rent"
+                  verdict="BURN"
+                  meta={(n) => `${n} · ~${(n * 0.00204).toFixed(3)} SOL`}
+                  rows={byVerdict('BURN')}
+                  render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
+                />
+                <Section
+                  title="Losers you can sell"
+                  verdict="SELL"
+                  rows={byVerdict('SELL')}
+                  render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
+                />
+                <Section
+                  title="Needs review"
+                  verdict="REVIEW"
+                  collapsedHint="Cost unknown, so we will not guess. Tap to see them."
+                  rows={byVerdict('REVIEW')}
+                  render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
+                />
+                <Section
+                  title="Keep"
+                  verdict="KEEP"
+                  collapsedHint="Worth holding. Tap to see them."
+                  rows={byVerdict('KEEP')}
+                  render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
+                />
+              </>
+            ) : (
+              <View style={[appStyles.card, { alignItems: 'center', padding: 20 }]}>
+                <Text style={[appStyles.title, { color: colors.success }]} accessibilityRole="header">
+                  Clean wallet
+                </Text>
+                <Text style={[appStyles.muted, { textAlign: 'center' }]}>
+                  No token accounts left. Every bit of rent is back with you.
+                </Text>
+              </View>
+            )}
 
             {canAct && network === 'devnet' ? (
               <View style={appStyles.card}>
@@ -473,25 +592,17 @@ export default function PositionsScreen() {
                 />
               </View>
             ) : null}
-            {/* the demo banner already says read-only */}
-            {!canAct && source !== 'sample' && mode !== 'demo' ? (
-              <Text style={appStyles.muted}>Read-only view. Connect this wallet to act on it.</Text>
-            ) : null}
-            <StatusLine status={status} />
-
-            {rows.map((p) => (
-              <PositionRow
-                key={p.token_account}
-                p={p}
-                network={mode === 'demo' ? data.network : network}
-                canAct={canAct}
-                selected={selected.has(p.token_account)}
-                onToggle={() => toggle(p)}
-                onSell={() => chooseSell(p)}
-                selling={busy === 'Sell'}
+            {source !== 'sample' && mode !== 'demo' ? (
+              <Btn
+                title={mode === 'wallet' ? 'Share my autopsy' : 'Share this autopsy'}
+                kind="ghost"
+                onPress={() =>
+                  void run('Share', async () => {
+                    await Share.share({ message: shareText(data, rows, mode === 'wallet') })
+                  })
+                }
               />
-            ))}
-            {!rows.length ? <Text style={appStyles.muted}>No token accounts left. Clean wallet.</Text> : null}
+            ) : null}
             {source === 'api' || data.snapshot ? <Attribution /> : null}
           </>
         ) : null}
@@ -501,12 +612,56 @@ export default function PositionsScreen() {
         <View style={{ position: 'absolute', left: 16, right: 16, bottom: 24 }}>
           <Btn
             kind="danger"
-            title={`Burn & close ${selectedRows.length} account${selectedRows.length > 1 ? 's' : ''}`}
+            title={`Burn & close ${selectedRows.length} · get ~${burnSol} SOL`}
             busy={busy === 'Burn & close'}
             onPress={burnSelected}
           />
         </View>
       ) : null}
+    </View>
+  )
+}
+
+function Section({
+  title,
+  verdict,
+  rows,
+  render,
+  meta,
+  collapsedHint,
+}: {
+  title: string
+  verdict: Position['verdict']
+  rows: Position[]
+  render: (p: Position) => ReactNode
+  meta?: (n: number) => string
+  /** set = collapsed by default */
+  collapsedHint?: string
+}) {
+  const [open, setOpen] = useState(!collapsedHint)
+  if (!rows.length) return null
+  const head = { color: verdictColor[verdict], fontSize: 13, fontWeight: '800' as const, letterSpacing: 1 }
+  return (
+    <View style={appStyles.stack}>
+      {collapsedHint ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={() => setOpen(!open)}
+          style={{ minHeight: 48, justifyContent: 'center' }}
+        >
+          <Text style={head}>
+            {title.toUpperCase()} ({rows.length}) {open ? '▾' : '▸'}
+          </Text>
+          {!open ? <Text style={appStyles.muted}>{collapsedHint}</Text> : null}
+        </Pressable>
+      ) : (
+        <Text style={head} accessibilityRole="header">
+          {title.toUpperCase()}
+          {meta ? ` · ${meta(rows.length)}` : ''}
+        </Text>
+      )}
+      {open ? rows.map(render) : null}
     </View>
   )
 }
@@ -531,10 +686,14 @@ function PositionRow({
   const selectable = canAct && isBurnable(p)
   // a dead logo URL falls back to the initials circle underneath
   const [logoFailed, setLogoFailed] = useState(false)
+  const pnl = p.unrealized_pnl_usd
   return (
     <Pressable
       accessibilityRole={selectable ? 'checkbox' : undefined}
       accessibilityState={selectable ? { checked: selected } : undefined}
+      accessibilityLabel={`${p.symbol}, ${p.verdict}, worth ${formatUsd(p.value_usd)}${
+        selectable ? (selected ? ', selected' : ', not selected') : ''
+      }`}
       disabled={!selectable}
       onPress={onToggle}
       style={[appStyles.card, selected && { borderColor: colors.danger }]}
@@ -569,28 +728,43 @@ function PositionRow({
         </View>
         <Chip verdict={p.verdict} />
         {selectable ? (
-          <Text style={{ color: selected ? colors.danger : colors.muted, fontSize: 20 }}>{selected ? '☑' : '☐'}</Text>
+          <View
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: 6,
+              borderWidth: 2,
+              borderColor: selected ? colors.danger : colors.muted,
+              backgroundColor: selected ? colors.danger : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {selected ? <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>✓</Text> : null}
+          </View>
         ) : null}
       </View>
-      <Text style={appStyles.text}>
-        Now {formatUsd(p.value_usd)} · cost {formatUsd(p.cost_basis_usd)}
-        {p.cost_basis_usd != null ? ` (${basisTag(p)})` : ''}
-        {p.unrealized_pnl_usd != null ? (
-          <Text style={p.unrealized_pnl_usd < 0 ? appStyles.textDanger : appStyles.textSuccess}>
-            {' '}
-            ({formatUsd(p.unrealized_pnl_usd)})
+      <View style={appStyles.row}>
+        <Text style={{ flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' }}>
+          Worth {formatUsd(p.value_usd)}
+        </Text>
+        {pnl != null ? (
+          <Text style={[{ fontWeight: '600' }, pnl < 0 ? appStyles.textDanger : appStyles.textSuccess]}>
+            {pnl > 0 ? '+' : ''}
+            {formatUsd(pnl)}
           </Text>
         ) : null}
-      </Text>
+      </View>
+      <Text style={appStyles.muted}>{paidLine(p)}</Text>
       {reserveLine(p) ? <Text style={appStyles.muted}>{reserveLine(p)}</Text> : null}
-      {p.reasons.map((r) => (
+      {rowReasons(p).map((r) => (
         <Text key={r} style={appStyles.muted}>
           · {r}
         </Text>
       ))}
       {marketLine(p) ? <Text style={appStyles.muted}>{marketLine(p)}</Text> : null}
       {p.next_step ? <Text style={appStyles.muted}>Next: {p.next_step}</Text> : null}
-      {p.frozen ? <Text style={appStyles.muted}>Frozen by issuer: cannot be burned or closed.</Text> : null}
+      {showFrozenLine(p) ? <Text style={appStyles.muted}>Frozen by issuer: cannot be burned or closed.</Text> : null}
       {p.close_blocked_reason ? <Text style={appStyles.muted}>Cannot close yet: {p.close_blocked_reason}.</Text> : null}
       {p.verdict === 'SELL' && canAct ? (
         network === 'mainnet' ? (

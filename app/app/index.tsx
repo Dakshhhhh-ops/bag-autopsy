@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ScrollView, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Clipboard from '@react-native-clipboard/clipboard'
 import { PublicKey } from '@solana/web3.js'
 import { useRouter } from 'expo-router'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { appStyles } from '@/constants/app-styles'
+import { appStyles, colors } from '@/constants/app-styles'
 import { SeekerBadge } from '@/components/seeker-badge'
 import { useNetwork } from '@/features/network/use-network'
 import { Btn, StatusLine, useAction } from '@/components/ui'
@@ -42,9 +43,21 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={appStyles.screen}>
       <ScrollView contentContainerStyle={appStyles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={[appStyles.title, { fontSize: 30 }]}>Bag Autopsy</Text>
+        <View style={[appStyles.row, { gap: 12 }]}>
+          <Image
+            source={require('@/assets/images/icon.png')}
+            style={{ width: 56, height: 56, borderRadius: 14 }}
+            accessibilityIgnoresInvertColors
+          />
+          <Text style={[appStyles.title, { fontSize: 30, color: colors.brand }]} accessibilityRole="header">
+            Bag Autopsy
+          </Text>
+        </View>
+        <Text style={[appStyles.text, { fontSize: 20, fontWeight: '700' }]}>
+          Find the dead bags in your wallet. Get your SOL back.
+        </Text>
         <Text style={appStyles.muted}>
-          What each memecoin and airdrop cost you, what it is worth now, and what to do about it.
+          We price every token, show what you paid, and close the dead ones for rent. You approve every transaction.
         </Text>
 
         <View style={appStyles.card}>
@@ -130,7 +143,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={appStyles.card}>
-          <Text style={appStyles.h2}>Network</Text>
+          <Text style={appStyles.h2}>Network (advanced)</Text>
           <View style={appStyles.row}>
             {networks.map((n) => (
               <View key={n.id} style={{ flex: 1 }}>
@@ -151,7 +164,13 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        <Btn title="Receipts" kind="ghost" onPress={() => router.push('/receipts')} />
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => router.push('/receipts')}
+          style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}
+        >
+          <Text style={[appStyles.link, { fontSize: 15 }]}>Your receipts</Text>
+        </Pressable>
 
         <StatusLine status={status} />
       </ScrollView>

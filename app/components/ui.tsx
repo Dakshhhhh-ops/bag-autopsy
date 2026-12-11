@@ -38,7 +38,7 @@ export function Btn({
         borderRadius: 12,
         paddingVertical: 13,
         paddingHorizontal: 16,
-        minHeight: 44,
+        minHeight: 48,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
@@ -62,11 +62,11 @@ export function Chip({ verdict }: { verdict: Verdict }) {
         borderWidth: 1,
         borderRadius: 999,
         paddingHorizontal: 8,
-        paddingVertical: 2,
+        paddingVertical: 3,
         backgroundColor: c + '22',
       }}
     >
-      <Text style={{ color: c, fontSize: 11, fontWeight: '800' }}>{verdict}</Text>
+      <Text style={{ color: c, fontSize: 12, fontWeight: '800' }}>{verdict}</Text>
     </View>
   )
 }
