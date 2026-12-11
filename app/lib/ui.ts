@@ -1,5 +1,5 @@
 import { NATIVE_MINT } from './majors'
-import { accountsText, basisTag, formatUsd, isBurnable, needsValueConfirm } from './summary'
+import { accountsText, basisTag, formatUsd, isBurnable, marketLine, needsValueConfirm, reserveLine } from './summary'
 import { Position } from './types'
 
 // rent-exempt minimum of a plain 165-byte token account
@@ -47,6 +47,32 @@ export function rowReasons(p: Position): string[] {
 /** The separate frozen line, unless a reason already says so. */
 export function showFrozenLine(p: Position): boolean {
   return p.frozen && !p.reasons.some((r) => /frozen/i.test(r))
+}
+
+/** The Market line, or null when a reason already names the same health (and the exit cost, if known). */
+export function marketDetail(p: Position): string | null {
+  const line = marketLine(p)
+  if (!line) return null
+  const label = line.slice('Market: '.length).split(' · ')[0].toLowerCase()
+  const said = p.reasons.some((r) => r.toLowerCase().includes(label))
+  const costSaid = p.exit_impact_pct == null || p.reasons.some((r) => r.includes('%'))
+  return said && costSaid ? null : line
+}
+
+/**
+ * A row's one always-shown detail line, and the rest behind "More". Frozen or blocked rows lead with why
+ * they cannot be closed; SELL leads with the next step; BURN and REVIEW with the first reason.
+ */
+export function rowLines(p: Position): { detail: string | null; more: string[] } {
+  const next = p.next_step ? `Next: ${p.next_step}` : null
+  const frozen = showFrozenLine(p) ? 'Frozen by issuer: cannot be burned or closed.' : null
+  const blocked = p.close_blocked_reason ? `Cannot close yet: ${p.close_blocked_reason}.` : null
+  const reasons = rowReasons(p).map((r) => `· ${r}`)
+  const all = [paidLine(p), reserveLine(p), ...reasons, marketDetail(p), next, frozen, blocked].filter(
+    (l): l is string => !!l,
+  )
+  const detail = frozen ?? blocked ?? (p.verdict === 'SELL' ? (next ?? reasons[0]) : (reasons[0] ?? next)) ?? null
+  return { detail, more: all.filter((l) => l !== detail) }
 }
 
 /** Under the burn result: says "Receipt saved." only when a confirmed transaction was actually saved as one. */

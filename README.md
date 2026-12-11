@@ -28,11 +28,12 @@ Each number and verdict in a report comes from these CoinGecko onchain endpoints
 | `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Price, pool reserve, 24 h volume, last trade, top pool | Exit value (what selling the whole bag into that reserve returns), market health, the pool for the OHLCV call, and the dead signal behind BURN |
 | `GET /onchain/networks/solana/tokens/{address}/info` | GT score, honeypot flag, mint authority | Rug signals in the market health label, up to 25 rows per report |
 
-What that produced on the demo report, a snapshot of public wallet 86xCn…2MMY captured 11 Dec 2026 18:25 UTC:
+What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm captured 11 Dec 2026 21:27 UTC:
 
-- 57 rows shown. 54 have a cost answer from CoinGecko: 4 airdrops priced at receipt and 50 where PnL shows no buy. 3 are marked unknown, not guessed.
-- The 4 airdrops were worth $2,383 the day they landed and $1,907 at capture.
-- 32 rows are BURN, with about 0.065 SOL of rent to reclaim.
+- 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt and 17 where PnL shows no buy. 6 are marked unknown, not guessed.
+- 1 row is SELL: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact).
+- The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
+- 17 rows are BURN, with about 0.034 SOL of rent to reclaim.
 
 Speed, measured 11 Dec 2026 on the deployed backend: a mainnet wallet holding 1,052 tokens built its report in 8.2 s fresh and 0.5 s cached.
 

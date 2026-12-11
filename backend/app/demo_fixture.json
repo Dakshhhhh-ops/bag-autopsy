@@ -1,320 +1,97 @@
 {
- "wallet": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+ "wallet": "F2vLKERgM6ySWJpt1A21KnZ3bSmhaHnMgyb9LJi3FVvm",
  "network": "mainnet",
- "generated_at": "2026-12-11T18:25:12.651249+00:00",
+ "generated_at": "2026-12-11T21:27:38.822363+00:00",
  "coingecko_plan": "pro",
- "warnings": [
-  "Wallet holds 1052 different tokens with a balance; only the first 500 were priced."
- ],
+ "warnings": [],
  "summary": {
-  "positions": 57,
-  "hidden_positions": 1068,
-  "unpriced_mints": 552,
-  "indexed": 57,
-  "priced": 57,
-  "value_now_usd": 72928.27872873162,
-  "cost_basis_usd": 2383.1444626857588,
-  "unrealized_pnl_usd": -475.7362636557137,
-  "dead_count": 32,
+  "positions": 41,
+  "hidden_positions": 5,
+  "unpriced_mints": 0,
+  "indexed": 26,
+  "priced": 26,
+  "value_now_usd": 4498.156485823958,
+  "cost_basis_usd": 36917.579073899506,
+  "unrealized_pnl_usd": -32420.502956106066,
+  "dead_count": 17,
   "basis_counts": {
-   "airdrop_value_at_receipt": 4,
-   "no_buy_on_record": 50,
-   "unknown": 3
+   "coingecko_wallet_pnl": 16,
+   "airdrop_value_at_receipt": 2,
+   "no_buy_on_record": 17,
+   "unknown": 6
   },
-  "sell_count": 0,
-  "rent_reclaimable_sol": 0.065073249
+  "sell_count": 1,
+  "rent_reclaimable_sol": 0.03411692
  },
  "positions": [
   {
-   "mint": "3T3mTfaWjA5fZBwPnCNUzGJhnfNrRzT8EDsQRwpMpump",
+   "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
    "token_program": "spl-token",
-   "token_account": "4gRUnrz27fMtGMxG6Ao7yu9NgKp7K9XB1baCLGq2oNFN",
-   "symbol": "PVE",
-   "name": "Profits Virtually Everywhere",
-   "image": "https://assets.geckoterminal.com/jekzj7h3kq9vydccb3qoupknw9gs",
-   "amount": 20000000.0,
+   "token_account": "4PUeddmzhqQK9ZfJWhN2dFmQeCfWhrQoUnvgnRBBkjqC",
+   "symbol": "JUP",
+   "name": "Jupiter",
+   "image": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+   "amount": 10977.684868,
    "decimals": 6,
-   "raw_amount": "20000000000000",
-   "price_usd": 4.230895699e-05,
-   "reserve_usd": 3842.881905103525,
-   "value_usd": 587.4661977270016,
-   "value_uncapped_usd": 846.1791397999999,
-   "exit_impact_pct": 30.574251940806164,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-09-09T01:01:07+00:00",
-   "health": "thin_exit",
+   "raw_amount": "10977684868",
+   "price_usd": 0.1928887389,
+   "reserve_usd": 3002703.8892195984,
+   "value_usd": 2114.4895634328923,
+   "value_uncapped_usd": 2117.471790230133,
+   "exit_impact_pct": 0.14083903318102053,
+   "volume_24h_usd": 2446353.10886956,
+   "last_trade_at": "2026-12-11T21:04:19+00:00",
+   "health": "exit_ok",
    "next_step": null,
-   "cost_basis_usd": 509.2328932287276,
-   "basis_source": "airdrop_value_at_receipt",
-   "basis_received_at": "2026-09-09T00:57:32+00:00",
-   "basis_note": "found",
-   "unrealized_pnl_usd": 78.23330449827398,
-   "gt_score": 36.36363636363637,
+   "cost_basis_usd": 8693.455931538461,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": -6578.966368105569,
+   "gt_score": null,
    "frozen": false,
    "is_native": false,
    "close_blocked_reason": null,
-   "rent_lamports": 1855569,
+   "rent_lamports": 2039280,
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/3T3mTfaWjA5fZBwPnCNUzGJhnfNrRzT8EDsQRwpMpump"
+     "url": "https://www.geckoterminal.com/solana/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/3T3mTfaWjA5fZBwPnCNUzGJhnfNrRzT8EDsQRwpMpump"
+     "url": "https://solscan.io/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
     }
    ],
    "verdict": "KEEP",
    "reasons": [
-    "In profit by $78.23",
-    "Thin exit: selling would cost ~31%"
+    "Major token (JUP)"
    ]
   },
   {
-   "mint": "EnPRwvRUSPqBcDkqypVKzFZiAY1LpYdZPAWhyazNpump",
+   "mint": "5TbmMAGqGwFDRhu1ikBWEKiVWmsWH9cEt3h3QUqGpmCV",
    "token_program": "spl-token",
-   "token_account": "6r1wwR9qodaEnLSYacKv3mcEXts6o1FEbTUDa1zL5tCV",
-   "symbol": "RTM",
-   "name": "Return to Memes",
-   "image": "https://assets.geckoterminal.com/f6lc8ti3tnlap8i0nvuc5sq4j3m9",
-   "amount": 25000000.0,
-   "decimals": 6,
-   "raw_amount": "25000000000000",
-   "price_usd": 2.695657908e-05,
-   "reserve_usd": 2968.0628352032763,
-   "value_usd": 463.4547414494835,
-   "value_uncapped_usd": 673.914477,
-   "exit_impact_pct": 31.229442716144007,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-06-25T16:54:14+00:00",
-   "health": "thin_exit",
-   "next_step": null,
-   "cost_basis_usd": 433.29652020590015,
-   "basis_source": "airdrop_value_at_receipt",
-   "basis_received_at": "2026-06-25T16:45:47+00:00",
-   "basis_note": "found",
-   "unrealized_pnl_usd": 30.15822124358334,
-   "gt_score": 35.064935064935064,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/EnPRwvRUSPqBcDkqypVKzFZiAY1LpYdZPAWhyazNpump"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/EnPRwvRUSPqBcDkqypVKzFZiAY1LpYdZPAWhyazNpump"
-    }
-   ],
-   "verdict": "KEEP",
-   "reasons": [
-    "In profit by $30.16",
-    "Thin exit: selling would cost ~31%"
-   ]
-  },
-  {
-   "mint": "AqqieVZQHx9q6EDxVefkf94VvX4ug3CptaaAcBJwR6Nt",
-   "token_program": "spl-token",
-   "token_account": "2sBkhPxdm8HprEQjiajDDM2wv6JuC6yBCxGvjyMcG7Cj",
-   "symbol": "APU",
-   "name": "Apu Apustaja",
-   "image": null,
-   "amount": 25000000.0,
-   "decimals": 6,
-   "raw_amount": "25000000000000",
-   "price_usd": 2.758377092e-05,
-   "reserve_usd": 2366.4917481206817,
-   "value_usd": 435.6803113088119,
-   "value_uncapped_usd": 689.594273,
-   "exit_impact_pct": 36.82077587253805,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-08-08T16:18:49+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 734.1834153827531,
-   "basis_source": "airdrop_value_at_receipt",
-   "basis_received_at": "2026-08-08T16:18:46+00:00",
-   "basis_note": "found",
-   "unrealized_pnl_usd": -298.5031040739412,
-   "gt_score": 33.76623376623377,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AqqieVZQHx9q6EDxVefkf94VvX4ug3CptaaAcBJwR6Nt"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AqqieVZQHx9q6EDxVefkf94VvX4ug3CptaaAcBJwR6Nt"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "At a loss of $298.50; selling would cost ~37% more; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "AYmqrX9Af3Jr8KWL1JSs4Xky9s4pmdZj8tQ5VLRBw2cM",
-   "token_program": "spl-token",
-   "token_account": "4CybvZo1kchNmLwvDsvRjAXUgNRACFsdkPiuLaeie8uc",
-   "symbol": "\ud83d\ude4f",
-   "name": "\ud83d\ude4f",
-   "image": null,
-   "amount": 25000000.0,
-   "decimals": 6,
-   "raw_amount": "25000000000000",
-   "price_usd": 2.825726535e-05,
-   "reserve_usd": 2081.552159542493,
-   "value_usd": 420.806948544748,
-   "value_uncapped_usd": 706.43163375,
-   "exit_impact_pct": 40.432034971176286,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-06-23T19:40:14+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 706.4316338683778,
-   "basis_source": "airdrop_value_at_receipt",
-   "basis_received_at": "2026-06-23T19:40:17+00:00",
-   "basis_note": "found",
-   "unrealized_pnl_usd": -285.6246853236298,
-   "gt_score": 31.16883116883117,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AYmqrX9Af3Jr8KWL1JSs4Xky9s4pmdZj8tQ5VLRBw2cM"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AYmqrX9Af3Jr8KWL1JSs4Xky9s4pmdZj8tQ5VLRBw2cM"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "At a loss of $285.62; selling would cost ~40% more; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "AT79ReYU9XtHUTF5vM6Q4oa9K8w7918Fp5SU7G1MDMQY",
-   "token_program": "spl-token",
-   "token_account": "5PWRbeuLqbEKJnEpupV4Do2hJbwwZJbkcUNWpsVG6wzh",
-   "symbol": "SPDR",
-   "name": "SpiderSwap",
-   "image": "https://coin-images.coingecko.com/coins/images/34054/large/spdr.png?1703746623",
-   "amount": 500000000.0,
+   "token_account": "ApxWXdhnc3vsxe3eHNLJkbpotFJVrvQsAvFosz7o8arE",
+   "symbol": "NOAH",
+   "name": "NOAH",
+   "image": "https://assets.geckoterminal.com/qs4ac1f760o0o4zbmx1173qac4kv",
+   "amount": 27687904.785752073,
    "decimals": 9,
-   "raw_amount": "500000000000000000",
-   "price_usd": 0.001609145953,
-   "reserve_usd": 86427.59838715964,
-   "value_usd": 41011.084437602076,
-   "value_uncapped_usd": 804572.9765,
-   "exit_impact_pct": 94.9027514426341,
-   "volume_24h_usd": 1246.1799558305,
-   "last_trade_at": "2026-12-11T17:30:42+00:00",
-   "health": "thin_exit",
-   "next_step": "sell in parts",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 65.71428571428571,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AT79ReYU9XtHUTF5vM6Q4oa9K8w7918Fp5SU7G1MDMQY"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AT79ReYU9XtHUTF5vM6Q4oa9K8w7918Fp5SU7G1MDMQY"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: bag is bigger than the $86,428 pool can pay; selling it all would move price ~95%; only $1,246 traded in 24h"
-   ]
-  },
-  {
-   "mint": "BsVNT3sNn954uWL44gBQPpUVJBnsxcs2drqVJiMpump",
-   "token_program": "spl-token",
-   "token_account": "9vp668FVfgVfqUb1yuxpzHXeYSRcki215hTju82iN4Do",
-   "symbol": "NSA",
-   "name": "never sleeping again",
-   "image": "https://assets.geckoterminal.com/yz28jrx5qzdtnlvhszkdhkvvvah2",
-   "amount": 25000000.0,
-   "decimals": 6,
-   "raw_amount": "25000000000000",
-   "price_usd": 0.0006318463749,
-   "reserve_usd": 25679.58053511666,
-   "value_usd": 7082.683686945213,
-   "value_uncapped_usd": 15796.159372499998,
-   "exit_impact_pct": 55.1619889371611,
+   "raw_amount": "27687904785752073",
+   "price_usd": 0.002293451868,
+   "reserve_usd": 1644.3663244894358,
+   "value_usd": 811.67394282824,
+   "value_uncapped_usd": 63500.87695188924,
+   "exit_impact_pct": 98.72179097078738,
    "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-01-18T09:54:08+00:00",
+   "last_trade_at": "2024-07-17T18:23:43+00:00",
    "health": "thin_exit",
    "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "cost_basis_usd": 4587.76794166485,
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 46.493506493506494,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/BsVNT3sNn954uWL44gBQPpUVJBnsxcs2drqVJiMpump"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/BsVNT3sNn954uWL44gBQPpUVJBnsxcs2drqVJiMpump"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $15,796 would move price ~55%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "Du5jeHGyytXijZ5JCnahMscVMYDghFazx7fb8P1sdXkC",
-   "token_program": "spl-token",
-   "token_account": "3LwEk4s6hARYG6hEDb291hmwdeJhYAKhGE8FXtKM5ZCk",
-   "symbol": "CAT",
-   "name": "Crypto AI Tech (CAT)",
-   "image": "https://assets.geckoterminal.com/itsgw11eimhko3q7d54qcuo6xcf7",
-   "amount": 10500000000.0,
-   "decimals": 6,
-   "raw_amount": "10500000000000000",
-   "price_usd": 7.594836657e-07,
-   "reserve_usd": 23913.388526362163,
-   "value_usd": 4783.919123598181,
-   "value_uncapped_usd": 7974.578489850001,
-   "exit_impact_pct": 40.010382621637916,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-05-04T01:43:50+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": -3776.09399883661,
    "gt_score": 41.2987012987013,
    "frozen": false,
    "is_native": false,
@@ -323,43 +100,43 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/Du5jeHGyytXijZ5JCnahMscVMYDghFazx7fb8P1sdXkC"
+     "url": "https://www.geckoterminal.com/solana/tokens/5TbmMAGqGwFDRhu1ikBWEKiVWmsWH9cEt3h3QUqGpmCV"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/Du5jeHGyytXijZ5JCnahMscVMYDghFazx7fb8P1sdXkC"
+     "url": "https://solscan.io/token/5TbmMAGqGwFDRhu1ikBWEKiVWmsWH9cEt3h3QUqGpmCV"
     }
    ],
    "verdict": "REVIEW",
    "reasons": [
-    "Thin exit: selling $7,975 would move price ~40%; no trades in the last 24h"
+    "At a loss of $3,776.09; selling would cost ~99% more; no trades in the last 24h"
    ]
   },
   {
-   "mint": "bP9DS9D6ASqAYs29UTiTMkUpaxSRn9iKRVUYUiy1aWF",
+   "mint": "7U7FZaLfJTt2pN9Canp1Njt3vbz6eiqHbxn2bpmEwtYB",
    "token_program": "spl-token",
-   "token_account": "AdjhYPph6JEFB81pAHQ9EXnTrNLQ2sH4ZE18dPR6j5j3",
-   "symbol": "GIT",
-   "name": "G\u00f6del Incompleteness Theorem",
-   "image": "https://assets.geckoterminal.com/g780e742vxw14ejjhgrwyx1ue6hb",
-   "amount": 776026110.023052,
+   "token_account": "GRKfWtQGEA4hHFaPunmBgU5FzyFnXPJKn3WGQMqxuwyZ",
+   "symbol": "MOSHI",
+   "name": "Moshi",
+   "image": "https://assets.geckoterminal.com/wc2dmca8azlilebw9iagyn2mqx4c",
+   "amount": 73862820.535946,
    "decimals": 6,
-   "raw_amount": "776026110023052",
-   "price_usd": 2.928185669e-05,
-   "reserve_usd": 6637.066534003837,
-   "value_usd": 2895.6527211502116,
-   "value_uncapped_usd": 22723.48534139318,
-   "exit_impact_pct": 87.25700447072052,
+   "raw_amount": "73862820535946",
+   "price_usd": 0.0002936570294,
+   "reserve_usd": 1435.9080728662334,
+   "value_usd": 694.9510323229304,
+   "value_uncapped_usd": 21690.33646169122,
+   "exit_impact_pct": 96.79603387642082,
    "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-07-05T17:13:51+00:00",
+   "last_trade_at": "2024-11-05T03:13:22+00:00",
    "health": "thin_exit",
    "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "cost_basis_usd": 8984.93564449344,
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 43.11688311688312,
+   "basis_note": null,
+   "unrealized_pnl_usd": -8289.98461217051,
+   "gt_score": 46.493506493506494,
    "frozen": false,
    "is_native": false,
    "close_blocked_reason": null,
@@ -367,43 +144,133 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/bP9DS9D6ASqAYs29UTiTMkUpaxSRn9iKRVUYUiy1aWF"
+     "url": "https://www.geckoterminal.com/solana/tokens/7U7FZaLfJTt2pN9Canp1Njt3vbz6eiqHbxn2bpmEwtYB"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/bP9DS9D6ASqAYs29UTiTMkUpaxSRn9iKRVUYUiy1aWF"
+     "url": "https://solscan.io/token/7U7FZaLfJTt2pN9Canp1Njt3vbz6eiqHbxn2bpmEwtYB"
     }
    ],
    "verdict": "REVIEW",
    "reasons": [
-    "Thin exit: bag is bigger than the $6,637 pool can pay; selling it all would move price ~87%; no trades in the last 24h"
+    "At a loss of $8,289.98; selling would cost ~97% more; no trades in the last 24h"
    ]
   },
   {
-   "mint": "BRUV9DjBeDZRamtWjhzQEH5roosnBApPhfqS1HQ23Xgy",
+   "mint": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
    "token_program": "spl-token",
-   "token_account": "9614BvtTJqVpbbKXKnrKTCDnD8khSW1R5qvusKDgWfdw",
-   "symbol": "BRUV",
-   "name": "BRUV",
-   "image": "https://assets.geckoterminal.com/rdsczofpmwxtdyw34eiyw36eiwon",
-   "amount": 4761000000000.0,
-   "decimals": 5,
-   "raw_amount": "476100000000000000",
-   "price_usd": 6.435806694e-10,
-   "reserve_usd": 33564.58410509056,
-   "value_usd": 2591.022312881429,
-   "value_uncapped_usd": 3064.0875670134,
-   "exit_impact_pct": 15.439025281939736,
+   "token_account": "BxvwrZhgmKmqGxmtPZdiNPXLAzhittX6JU3nPVvp7pHA",
+   "symbol": "W",
+   "name": "Wormhole Token",
+   "image": "https://coin-images.coingecko.com/coins/images/35087/large/W_Token_%283%29.png?1758122686",
+   "amount": 66101.47346,
+   "decimals": 6,
+   "raw_amount": "66101473460",
+   "price_usd": 0.007063655896,
+   "reserve_usd": 461382.2663120113,
+   "value_usd": 465.9749310767954,
+   "value_uncapped_usd": 466.91806274001647,
+   "exit_impact_pct": 0.20199082847353228,
+   "volume_24h_usd": 30237.5529071852,
+   "last_trade_at": "2026-12-11T21:24:02+00:00",
+   "health": "exit_ok",
+   "next_step": "sell; the pool can take it",
+   "cost_basis_usd": 9655.71239602101,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": -9189.737464944215,
+   "gt_score": 57.1948051948052,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ"
+    }
+   ],
+   "verdict": "SELL",
+   "reasons": [
+    "At a loss of $9,189.74",
+    "Exit ~0.2% impact, $30,238 24h volume"
+   ]
+  },
+  {
+   "mint": "GQdMaG4jKsX4X8SQnngnsBifRkom5JJkRWfhheNSpump",
+   "token_program": "token-2022",
+   "token_account": "3tHuWGtvKYkmXAZSRJ4AfMDVFjwAfjGrA5SD512kcrxY",
+   "symbol": "GOONLYMPIC",
+   "name": "The Goonlympics",
+   "image": "https://assets.geckoterminal.com/a44jh3dnn3ijypdtrbse587ay0uo",
+   "amount": 13974883.628994,
+   "decimals": 6,
+   "raw_amount": "13974883628994",
+   "price_usd": 3.385267604e-05,
+   "reserve_usd": 1808.7826061516894,
+   "value_usd": 310.60808076759906,
+   "value_uncapped_usd": 473.08720818903345,
+   "exit_impact_pct": 34.344434727669054,
    "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-12-09T16:34:18+00:00",
+   "last_trade_at": "2026-02-14T01:18:50+00:00",
+   "health": "thin_exit",
+   "next_step": null,
+   "cost_basis_usd": 121.21938358568234,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": 189.3886971819167,
+   "gt_score": 36.36363636363637,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2074080,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/GQdMaG4jKsX4X8SQnngnsBifRkom5JJkRWfhheNSpump"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/GQdMaG4jKsX4X8SQnngnsBifRkom5JJkRWfhheNSpump"
+    }
+   ],
+   "verdict": "KEEP",
+   "reasons": [
+    "In profit by $189.39",
+    "Thin exit: selling would cost ~34%"
+   ]
+  },
+  {
+   "mint": "GPKirqt5z8quqmWHh7QmJNhDMhyHZy5d5TccgbFDgpkq",
+   "token_program": "spl-token",
+   "token_account": "EeLsU3PnNazV8x9KMGUEYbUqQ4qjDQ4ne13tdZTKt5ba",
+   "symbol": "PERRY",
+   "name": "RIP PERRY",
+   "image": "https://assets.geckoterminal.com/xzihalful8tr2s64spogui1d5nvu",
+   "amount": 29923388.402691,
+   "decimals": 6,
+   "raw_amount": "29923388402691",
+   "price_usd": 2.692729538e-06,
+   "reserve_usd": 2922.2755173771493,
+   "value_usd": 76.36441599890692,
+   "value_uncapped_usd": 80.57559182897269,
+   "exit_impact_pct": 5.226366613607112,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-20T09:08:37+00:00",
    "health": "thin_exit",
    "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "cost_basis_usd": 4515.117965826596,
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 57.92207792207792,
+   "basis_note": null,
+   "unrealized_pnl_usd": -4438.753549827689,
+   "gt_score": 54.805194805194816,
    "frozen": false,
    "is_native": false,
    "close_blocked_reason": null,
@@ -411,87 +278,43 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/BRUV9DjBeDZRamtWjhzQEH5roosnBApPhfqS1HQ23Xgy"
+     "url": "https://www.geckoterminal.com/solana/tokens/GPKirqt5z8quqmWHh7QmJNhDMhyHZy5d5TccgbFDgpkq"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/BRUV9DjBeDZRamtWjhzQEH5roosnBApPhfqS1HQ23Xgy"
+     "url": "https://solscan.io/token/GPKirqt5z8quqmWHh7QmJNhDMhyHZy5d5TccgbFDgpkq"
     }
    ],
    "verdict": "REVIEW",
    "reasons": [
-    "Thin exit: selling $3,064 would move price ~15%; no trades in the last 24h"
+    "At a loss of $4,438.75; selling would cost ~5.2% more; no trades in the last 24h"
    ]
   },
   {
-   "mint": "8PzFWyLpCVEmbZmVJcaRTU5r69XKJx1rd7YGpWvnpump",
+   "mint": "6cZNtjTmRVR9wKPFfeXi9h6N7ZVpD6jLZvEz5LaWpump",
    "token_program": "spl-token",
-   "token_account": "DQieDG3nKUSR5jGK6bQRkVq9wMJ23SqBC689e2MLfB1b",
-   "symbol": "Percolator",
-   "name": "Percolator",
-   "image": "https://coin-images.coingecko.com/coins/images/102178829/large/pecolator.jpg?1790434649",
-   "amount": 27020935.0,
+   "token_account": "AnRKckqpJkwxc8C9wiyNj5tUushGPPvi6oKgH4FaHztm",
+   "symbol": "Bidenomics",
+   "name": "Bidenomics",
+   "image": "https://assets.geckoterminal.com/ff77dc1yeqsswxn5usl8dwdv7cp6",
+   "amount": 15636031.932939,
    "decimals": 6,
-   "raw_amount": "27020935000000",
-   "price_usd": 8.487501716e-05,
-   "reserve_usd": 102376.85601356305,
-   "value_usd": 2195.0568804208406,
-   "value_uncapped_usd": 2293.402321804245,
-   "exit_impact_pct": 4.288189666871653,
-   "volume_24h_usd": 460.525734996903,
-   "last_trade_at": "2026-12-11T15:44:21+00:00",
-   "health": "thin_exit",
-   "next_step": "sell in parts",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 27.142857142857142,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/8PzFWyLpCVEmbZmVJcaRTU5r69XKJx1rd7YGpWvnpump"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/8PzFWyLpCVEmbZmVJcaRTU5r69XKJx1rd7YGpWvnpump"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $2,293 would move price ~4.3%; only $460.53 traded in 24h"
-   ]
-  },
-  {
-   "mint": "TMEvsrnGfUVQEBAFnQhC37jg27Nm3CLxSQyNi2duPce",
-   "token_program": "spl-token",
-   "token_account": "BCQqq8SxyfPVrVFeSF8HHmxKPRmpK9aBTWATNo4HJyZZ",
-   "symbol": "TestME",
-   "name": "TestME",
-   "image": "https://assets.geckoterminal.com/jcu6aw4kast408vfe4pswefgt9cm",
-   "amount": 987.0,
-   "decimals": 6,
-   "raw_amount": "987000000",
-   "price_usd": 487661.239930009,
-   "reserve_usd": 3525.036959078603,
-   "value_usd": 1762.5120255182633,
-   "value_uncapped_usd": 481321643.81091887,
-   "exit_impact_pct": 99.99963381824854,
+   "raw_amount": "15636031932939",
+   "price_usd": 1.475342735e-06,
+   "reserve_usd": 1356.7500027323815,
+   "value_usd": 22.30984776586016,
+   "value_uncapped_usd": 23.068506116489562,
+   "exit_impact_pct": 3.2887190301721,
    "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-10-28T18:15:40+00:00",
+   "last_trade_at": "2026-12-10T19:54:07+00:00",
    "health": "thin_exit",
    "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "cost_basis_usd": 359.17889365419285,
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 50.649350649350644,
+   "basis_note": null,
+   "unrealized_pnl_usd": -336.86904588833266,
+   "gt_score": 44.675324675324674,
    "frozen": false,
    "is_native": false,
    "close_blocked_reason": null,
@@ -499,213 +322,1011 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/TMEvsrnGfUVQEBAFnQhC37jg27Nm3CLxSQyNi2duPce"
+     "url": "https://www.geckoterminal.com/solana/tokens/6cZNtjTmRVR9wKPFfeXi9h6N7ZVpD6jLZvEz5LaWpump"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/TMEvsrnGfUVQEBAFnQhC37jg27Nm3CLxSQyNi2duPce"
+     "url": "https://solscan.io/token/6cZNtjTmRVR9wKPFfeXi9h6N7ZVpD6jLZvEz5LaWpump"
     }
    ],
    "verdict": "REVIEW",
    "reasons": [
-    "Thin exit: bag is bigger than the $3,525 pool can pay; selling it all would move price ~100%; no trades in the last 24h"
+    "At a loss of $336.87; selling would cost ~3.3% more; no trades in the last 24h"
    ]
   },
   {
-   "mint": "EHoYEWdMucFfXMVMR8sn7KXT3JCpqJPU73QodQKnawjg",
-   "token_program": "spl-token",
-   "token_account": "BGCcESs2GhWo2MpPmgg7DSov1EMNmxduMTHboUraRt5w",
-   "symbol": "$KRYO",
-   "name": "KRYO",
-   "image": "https://assets.geckoterminal.com/lgagpiplv9i257sowldo1xmzswoj",
-   "amount": 690000000.0,
+   "mint": "H4Fx7kqZcxbyNnF7qKBZsiJ1VGeTTSQMWjCXFp9maugQ",
+   "token_program": "token-2022",
+   "token_account": "DGiPQyHoFwq8YT5FPkVh1gWWdrh6AdVr3etWxGDD1mzv",
+   "symbol": "STONKB",
+   "name": "StonkBuilder",
+   "image": "https://assets.geckoterminal.com/drndd89sa6ij8wo9u7mxfv58hlto",
+   "amount": 4950.0,
    "decimals": 6,
-   "raw_amount": "690000000000000",
-   "price_usd": 1.546425105e-05,
-   "reserve_usd": 3160.6806069268578,
-   "value_usd": 1376.47596334775,
-   "value_uncapped_usd": 10670.333224499998,
-   "exit_impact_pct": 87.09997209658606,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-01-19T04:47:28+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 38.701298701298704,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/EHoYEWdMucFfXMVMR8sn7KXT3JCpqJPU73QodQKnawjg"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/EHoYEWdMucFfXMVMR8sn7KXT3JCpqJPU73QodQKnawjg"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: bag is bigger than the $3,161 pool can pay; selling it all would move price ~87%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "Hqc9MLy4ebx2z6PNgS1w7PiU3umYdciQZfno6wR33iqy",
-   "token_program": "spl-token",
-   "token_account": "9Hvy6ki9LFjrCmBy5ixKEey2WUE77rPpTotS4aX7K8UK",
-   "symbol": "Z",
-   "name": "Token Z",
-   "image": "https://assets.geckoterminal.com/jexks6q6rqt6kro1lkq6h8mf4oji",
-   "amount": 500000000.0,
-   "decimals": 6,
-   "raw_amount": "500000000000000",
-   "price_usd": 6.798251532e-06,
-   "reserve_usd": 3352.2454938435612,
-   "value_usd": 1122.5759687500702,
-   "value_uncapped_usd": 3399.1257659999997,
-   "exit_impact_pct": 66.97456799101941,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-06-29T16:41:00+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 22.857142857142858,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/Hqc9MLy4ebx2z6PNgS1w7PiU3umYdciQZfno6wR33iqy"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/Hqc9MLy4ebx2z6PNgS1w7PiU3umYdciQZfno6wR33iqy"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: bag is bigger than the $3,352 pool can pay; selling it all would move price ~67%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "FhPD26xTwtWccW6E3yoqCULwFm1QeFKZu3uE9vekpump",
-   "token_program": "spl-token",
-   "token_account": "36qgxkJTacnCNRsw87A9BwN3CYHmsjtdaxuvUzBcQiVh",
-   "symbol": "NEWPROFILE",
-   "name": "NewProfilePic",
-   "image": "https://assets.geckoterminal.com/0izsjpr77lv5dkwlln5tg835a9fw",
-   "amount": 500000000.0,
-   "decimals": 6,
-   "raw_amount": "500000000000000",
-   "price_usd": 5.444425841e-06,
-   "reserve_usd": 2722.864210478942,
-   "value_usd": 907.5490263983701,
-   "value_uncapped_usd": 2722.2129205,
-   "exit_impact_pct": 66.66135041958155,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-07-06T22:28:40+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 0.0,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/FhPD26xTwtWccW6E3yoqCULwFm1QeFKZu3uE9vekpump"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/FhPD26xTwtWccW6E3yoqCULwFm1QeFKZu3uE9vekpump"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $2,722 would move price ~67%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "5JEdwCUafTGLFZz8wDLmWNLbJKKwFafrHJ7A3W1Wpump",
-   "token_program": "spl-token",
-   "token_account": "7qB4qZsuh8NgMnGF6yVJYqBidWyqipnnsaGkzZq6CiUE",
-   "symbol": "GREENLAND",
-   "name": "America 51st State",
-   "image": "https://assets.geckoterminal.com/pttevykh5j45hbb23mfxrx0vqj0z",
-   "amount": 133700000.0,
-   "decimals": 6,
-   "raw_amount": "133700000000000",
-   "price_usd": 8.910572463e-06,
-   "reserve_usd": 6519.991802734954,
-   "value_usd": 872.4958194327581,
-   "value_uncapped_usd": 1191.3435383031,
-   "exit_impact_pct": 26.76370909137556,
-   "volume_24h_usd": 21.5190181311,
-   "last_trade_at": "2026-12-11T18:16:40+00:00",
-   "health": "thin_exit",
-   "next_step": "sell in parts",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 49.090909090909086,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/5JEdwCUafTGLFZz8wDLmWNLbJKKwFafrHJ7A3W1Wpump"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/5JEdwCUafTGLFZz8wDLmWNLbJKKwFafrHJ7A3W1Wpump"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $1,191 would move price ~27%; only $21.52 traded in 24h"
-   ]
-  },
-  {
-   "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-   "token_program": "spl-token",
-   "token_account": "qCZEE1btHeVPFFa3kSWk8Gz9u6aTWSGwUwj4PhnEmuR",
-   "symbol": "Bonk",
-   "name": "Bonk",
-   "image": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
-   "amount": 397586970.55337,
-   "decimals": 5,
-   "raw_amount": "39758697055337",
-   "price_usd": 1.875875728e-06,
-   "reserve_usd": 1298329.9722786914,
-   "value_usd": 744.9678564456921,
-   "value_uncapped_usd": 745.8237478301174,
-   "exit_impact_pct": 0.1147578616148256,
-   "volume_24h_usd": 402002.520983402,
-   "last_trade_at": "2026-12-11T18:23:13+00:00",
+   "raw_amount": "4950000000",
+   "price_usd": 0.000124273381,
+   "reserve_usd": 36470.78644525938,
+   "value_usd": 0.6151324850545242,
+   "value_uncapped_usd": 0.6151532359499999,
+   "exit_impact_pct": 0.0033732888429911095,
+   "volume_24h_usd": 110.3547356159,
+   "last_trade_at": "2026-12-11T15:02:45+00:00",
    "health": "exit_ok",
    "next_step": null,
+   "cost_basis_usd": 0.10176488435982643,
+   "basis_source": "airdrop_value_at_receipt",
+   "basis_received_at": "2026-09-20T01:53:59+00:00",
+   "basis_note": "found",
+   "unrealized_pnl_usd": 0.5133676006946978,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 1574800,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/H4Fx7kqZcxbyNnF7qKBZsiJ1VGeTTSQMWjCXFp9maugQ"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/H4Fx7kqZcxbyNnF7qKBZsiJ1VGeTTSQMWjCXFp9maugQ"
+    }
+   ],
+   "verdict": "KEEP",
+   "reasons": [
+    "In profit by $0.51"
+   ]
+  },
+  {
+   "mint": "EndVzZAh2f1VhnqjXqeq31XE2YzyDja3712o7AcZhBWA",
+   "token_program": "spl-token",
+   "token_account": "8rtZh5zS2uKGV46EZBesHrmVWicEwvnLAqfaDxzLKsdc",
+   "symbol": "kUSD",
+   "name": "Knox USD",
+   "image": null,
+   "amount": 0.089029,
+   "decimals": 6,
+   "raw_amount": "89029",
+   "price_usd": 1.0015999101,
+   "reserve_usd": 49199.790933230455,
+   "value_usd": 0.08917111516253715,
+   "value_uncapped_usd": 0.08917143839629289,
+   "exit_impact_pct": 0.000362485748297395,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-12-09T11:01:11+00:00",
+   "health": "thin_exit",
+   "next_step": null,
+   "cost_basis_usd": 0.089152230914285,
+   "basis_source": "airdrop_value_at_receipt",
+   "basis_received_at": "2026-11-18T08:53:41+00:00",
+   "basis_note": "found",
+   "unrealized_pnl_usd": 1.8884248252151736e-05,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 1488440,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/EndVzZAh2f1VhnqjXqeq31XE2YzyDja3712o7AcZhBWA"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/EndVzZAh2f1VhnqjXqeq31XE2YzyDja3712o7AcZhBWA"
+    }
+   ],
+   "verdict": "KEEP",
+   "reasons": [
+    "About break-even",
+    "Thin exit: selling would cost under 0.1%"
+   ]
+  },
+  {
+   "mint": "49yprRnevhsgMDggHrzFgA2auytoxdZ6yCyqWj2ejS3Q",
+   "token_program": "spl-token",
+   "token_account": "HqTmZZQ1z6YaBe3tg3EQ7mNYZHpmRxqw78RWvVwfqR3L",
+   "symbol": "JPU",
+   "name": "Juptier",
+   "image": "https://assets.geckoterminal.com/j2nhh31r2390fqdx7ojukzqfiauh",
+   "amount": 47043.30732,
+   "decimals": 6,
+   "raw_amount": "47043307320",
+   "price_usd": 0.6109022598,
+   "reserve_usd": 0.8690982690608954,
+   "value_usd": 0.43454256398182384,
+   "value_uncapped_usd": 28738.862750253884,
+   "exit_impact_pct": 99.99848796186627,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2025-12-03T02:43:46+00:00",
+   "health": "likely_rug",
+   "next_step": "check the issuer's redeem or bridge page",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": "no_receipt",
+   "unrealized_pnl_usd": null,
+   "gt_score": 29.92207792207792,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/49yprRnevhsgMDggHrzFgA2auytoxdZ6yCyqWj2ejS3Q"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/49yprRnevhsgMDggHrzFgA2auytoxdZ6yCyqWj2ejS3Q"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: pool reserve $0.87, bag worth $28,739"
+   ]
+  },
+  {
+   "mint": "AmeroCaeKg55p6J8d1y2R4t9taqgn3TH4BARgzQJyHvd",
+   "token_program": "spl-token",
+   "token_account": "FaCnazwm7YpHGyraxsWSt1K8NNZKUv6v2giRPMXUegPp",
+   "symbol": "AMERO",
+   "name": "Amero",
+   "image": "https://assets.geckoterminal.com/h7pignny2ec9g5lvwdxiivfs4h06",
+   "amount": 7147.0,
+   "decimals": 9,
+   "raw_amount": "7147000000000",
+   "price_usd": 4.894466287e-05,
+   "reserve_usd": 14599.154100357508,
+   "value_usd": 0.34979074299531776,
+   "value_uncapped_usd": 0.34980750553189,
+   "exit_impact_pct": 0.004791931650159813,
+   "volume_24h_usd": 216.302643167936,
+   "last_trade_at": "2026-12-11T21:12:19+00:00",
+   "health": "exit_ok",
+   "next_step": "decide hold or sell; cost not on record",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": "no_receipt",
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/AmeroCaeKg55p6J8d1y2R4t9taqgn3TH4BARgzQJyHvd"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/AmeroCaeKg55p6J8d1y2R4t9taqgn3TH4BARgzQJyHvd"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Exit possible: $0.35 into $14,599 pool, under 0.1% impact; $216.30 traded in 24h"
+   ]
+  },
+  {
+   "mint": "Fwc57T3TChTfdFVp4boNwzquspGRjDKJQFDTpm9LKuPX",
+   "token_program": "spl-token",
+   "token_account": "47nybF7HN3cPnS6vFtusgH95zthRRgbPUNxnRf6mWags",
+   "symbol": "ROBLOX",
+   "name": "ROBLOX",
+   "image": null,
+   "amount": 100000.0,
+   "decimals": 8,
+   "raw_amount": "10000000000000",
+   "price_usd": 1.029515104e-06,
+   "reserve_usd": 398.3237997817593,
+   "value_usd": 0.10289831981762129,
+   "value_uncapped_usd": 0.1029515104,
+   "exit_impact_pct": 0.05166566490578722,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2024-06-09T21:55:54+00:00",
+   "health": "likely_rug",
+   "next_step": "sell in parts if a buyer is left; it is never auto-burned",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": "no_receipt",
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/Fwc57T3TChTfdFVp4boNwzquspGRjDKJQFDTpm9LKuPX"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/Fwc57T3TChTfdFVp4boNwzquspGRjDKJQFDTpm9LKuPX"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Likely rug: no trade in 915 days, pool $398",
+    "Selling would cost under 0.1%"
+   ]
+  },
+  {
+   "mint": "5RTjNAzfa8DDU92BqPspoJJZTT2kGhrNwMdV4LUmW7x3",
+   "token_program": "spl-token",
+   "token_account": "7zwd2ENDTxX6WKRdAQdyqrym1yYMGWCwgRUX8XF5Yyau",
+   "symbol": "$MYRE",
+   "name": "Myre",
+   "image": "https://assets.geckoterminal.com/ngyh9ktsof86dxb11zyvj1f8tlox",
+   "amount": 38457.913602,
+   "decimals": 6,
+   "raw_amount": "38457913602",
+   "price_usd": 1.824383955e-06,
+   "reserve_usd": 1837.191357155602,
+   "value_usd": 0.07015664197972005,
+   "value_uncapped_usd": 0.07016200051826506,
+   "exit_impact_pct": 0.007637379928494633,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-13T07:17:24+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": "no_receipt",
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/5RTjNAzfa8DDU92BqPspoJJZTT2kGhrNwMdV4LUmW7x3"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/5RTjNAzfa8DDU92BqPspoJJZTT2kGhrNwMdV4LUmW7x3"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.07 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "Fq5V2ZGTD23Mo49YpQVNVeCwRqaVr27nQAcPpwpUpump",
+   "token_program": "spl-token",
+   "token_account": "8RwRAAGiqYR5iJUErjYTikdFnHNvfuWTZzNHHo4bd8CL",
+   "symbol": "GG",
+   "name": "Gary",
+   "image": "https://assets.geckoterminal.com/1il6h46im8dxh9595tp8hyvtevhk",
+   "amount": 9128.0,
+   "decimals": 6,
+   "raw_amount": "9128000000",
+   "price_usd": 4.97335707e-06,
+   "reserve_usd": 3293.244333318669,
+   "value_usd": 0.04539555179530575,
+   "value_uncapped_usd": 0.045396803334960004,
+   "exit_impact_pct": 0.002756889389349362,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2025-12-10T11:01:04+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": "no_receipt",
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/Fq5V2ZGTD23Mo49YpQVNVeCwRqaVr27nQAcPpwpUpump"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/Fq5V2ZGTD23Mo49YpQVNVeCwRqaVr27nQAcPpwpUpump"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.05 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "CyGRJWHHZFqyPAW3jwTHxes7gZuVhSKijo8Daqtc5qST",
+   "token_program": "spl-token",
+   "token_account": "5TJtgddu6pfysejoz5Udm5sNqN6KLKaUkJEgCxtut7VH",
+   "symbol": "USD-J",
+   "name": "Jupiter USD",
+   "image": "https://assets.geckoterminal.com/24bdhbu7sm89q4pqjvab1m2fjn3e",
+   "amount": 1.0,
+   "decimals": 9,
+   "raw_amount": "1000000000",
+   "price_usd": 0.07047843888,
+   "reserve_usd": 0.16967560641775653,
+   "value_usd": 0.038497170983243546,
+   "value_uncapped_usd": 0.07047843888,
+   "exit_impact_pct": 45.37737839399267,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-11T13:22:47+00:00",
+   "health": "likely_rug",
+   "next_step": "check the issuer's redeem or bridge page",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": "no_receipt",
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/CyGRJWHHZFqyPAW3jwTHxes7gZuVhSKijo8Daqtc5qST"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/CyGRJWHHZFqyPAW3jwTHxes7gZuVhSKijo8Daqtc5qST"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: pool reserve $0.17, bag worth $0.07"
+   ]
+  },
+  {
+   "mint": "6LH9NDBYUf7thDx8sMZppZpxAsdXtsQ9VN37gKMpZRSp",
+   "token_program": "spl-token",
+   "token_account": "JE9iB7BX8g44sfRLJvKYXQqKqmSRujYucYHMtC9K3iYQ",
+   "symbol": "PKM",
+   "name": "Pockemy",
+   "image": "https://coin-images.coingecko.com/coins/images/68817/large/PKM_logo.jpeg?1756647320",
+   "amount": 1000.0,
+   "decimals": 6,
+   "raw_amount": "1000000000",
+   "price_usd": 8.400923051e-06,
+   "reserve_usd": 2961.100431176844,
+   "value_usd": 0.008400875382837915,
+   "value_uncapped_usd": 0.008400923051,
+   "exit_impact_pct": 0.0005674157684343801,
+   "volume_24h_usd": 4.8671360331,
+   "last_trade_at": "2026-12-11T15:26:58+00:00",
+   "health": "exit_ok",
+   "next_step": "decide hold or sell; cost not on record",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/6LH9NDBYUf7thDx8sMZppZpxAsdXtsQ9VN37gKMpZRSp"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/6LH9NDBYUf7thDx8sMZppZpxAsdXtsQ9VN37gKMpZRSp"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Exit possible: $0.01 into $2,961 pool, under 0.1% impact; $4.87 traded in 24h"
+   ]
+  },
+  {
+   "mint": "BARBAe5cb7XZ55coHKbY4sdk6BtALX8cwjq7mzPNm7zk",
+   "token_program": "spl-token",
+   "token_account": "4HSgEJEhp5qs6pKX3t6GndhUEBe1jSrY6KhojUVYUkpK",
+   "symbol": "BARBARIKI",
+   "name": "Barbariki",
+   "image": "https://assets.geckoterminal.com/u6yr886fjlibypy95xl7rw6cd7pv",
+   "amount": 3763.0,
+   "decimals": 9,
+   "raw_amount": "3763000000000",
+   "price_usd": 2.206642329e-06,
+   "reserve_usd": 3813.652788954724,
+   "value_usd": 0.008303558924788136,
+   "value_uncapped_usd": 0.008303595084027,
+   "exit_impact_pct": 0.00043546486186877236,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-12-01T20:22:36+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/BARBAe5cb7XZ55coHKbY4sdk6BtALX8cwjq7mzPNm7zk"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/BARBAe5cb7XZ55coHKbY4sdk6BtALX8cwjq7mzPNm7zk"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.01 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "5hrT5zyNe9NDG3C1AvuxT3oAfhKNM6uSNQ3fRsxXpump",
+   "token_program": "spl-token",
+   "token_account": "8BZ2pefspP8CPKF7uLRPrBncmLqksxbn8Qs2Hg8eJvyu",
+   "symbol": "TRT",
+   "name": "Tryton",
+   "image": "https://assets.geckoterminal.com/f8arev73lqcziib73tb5xfkwf97d",
+   "amount": 1361.994401,
+   "decimals": 6,
+   "raw_amount": "1361994401",
+   "price_usd": 4.16811173e-06,
+   "reserve_usd": 2655.9781006816897,
+   "value_usd": 0.005676920571057648,
+   "value_uncapped_usd": 0.005676944839002424,
+   "exit_impact_pct": 0.00042748248335335254,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-22T18:01:34+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/5hrT5zyNe9NDG3C1AvuxT3oAfhKNM6uSNQ3fRsxXpump"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/5hrT5zyNe9NDG3C1AvuxT3oAfhKNM6uSNQ3fRsxXpump"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.01 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "MLSTr1BMtHirz9KASPVimXAhSP5372NkJayfS2B2ecF",
+   "token_program": "spl-token",
+   "token_account": "8zMaHh7A795ShLsoCwjfRVEkJPDYJ6kPev6CqTGHJdNc",
+   "symbol": "MLST",
+   "name": "Mellstroy",
+   "image": "https://assets.geckoterminal.com/uz247ha4agexu4guy6ot5y1c9v4c",
+   "amount": 2746.0,
+   "decimals": 9,
+   "raw_amount": "2746000000000",
+   "price_usd": 1.413906864e-06,
+   "reserve_usd": 1316.659337967746,
+   "value_usd": 0.003882565350589807,
+   "value_uncapped_usd": 0.0038825882485440002,
+   "exit_impact_pct": 0.0005897600447785557,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-25T02:59:09+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/MLSTr1BMtHirz9KASPVimXAhSP5372NkJayfS2B2ecF"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/MLSTr1BMtHirz9KASPVimXAhSP5372NkJayfS2B2ecF"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.00 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "HaSbULSHz7S2eEkmGSgyYwmbHcTecc5xcNAo6e8TfWFs",
+   "token_program": "token-2022",
+   "token_account": "4VVKCpaVQ1jwEcw2CUD2WVnUWBWo3mwJwRUvyHu1EzXZ",
+   "symbol": "HASBI",
+   "name": "Hasbi Community Token",
+   "image": null,
+   "amount": 10000.0,
+   "decimals": 6,
+   "raw_amount": "10000000000",
+   "price_usd": 3.657010272e-07,
+   "reserve_usd": 2277.947335673732,
+   "value_usd": 0.0036569985301296067,
+   "value_uncapped_usd": 0.0036570102720000002,
+   "exit_impact_pct": 0.00032107840886918507,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-21T21:15:25+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2157600,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/HaSbULSHz7S2eEkmGSgyYwmbHcTecc5xcNAo6e8TfWFs"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/HaSbULSHz7S2eEkmGSgyYwmbHcTecc5xcNAo6e8TfWFs"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.00 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "Afu8DWguBUfxMegxpbvBdu6K2aBqLXBkffFCBb8eZAfM",
+   "token_program": "spl-token",
+   "token_account": "HCJ5fGtbb4KbFC9ipcRv2ygAvimX7LGP7geGwHwagqwM",
+   "symbol": "PUKA",
+   "name": "PUKA",
+   "image": "https://assets.geckoterminal.com/tbn77crzz21tuf4lka52vvqfk6qk",
+   "amount": 1000.0,
+   "decimals": 5,
+   "raw_amount": "100000000",
+   "price_usd": 3.43475001e-06,
+   "reserve_usd": 1184.8499123823979,
+   "value_usd": 0.0034347300961879487,
+   "value_uncapped_usd": 0.00343475001,
+   "exit_impact_pct": 0.0005797747141292652,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-12-09T01:30:35+00:00",
+   "health": "thin_exit",
+   "next_step": "no one traded it today; check again before selling",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/Afu8DWguBUfxMegxpbvBdu6K2aBqLXBkffFCBb8eZAfM"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/Afu8DWguBUfxMegxpbvBdu6K2aBqLXBkffFCBb8eZAfM"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Thin exit: selling $0.00 would move price under 0.1%; no trades in the last 24h"
+   ]
+  },
+  {
+   "mint": "7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1",
+   "token_program": "token-2022",
+   "token_account": "DoRr6g6hbBELhPt7xKKWp4DQDeGfZ2Wap5EaWykXihRM",
+   "symbol": "$CWIF",
+   "name": "catwifhat",
+   "image": "https://coin-images.coingecko.com/coins/images/35267/large/download_%283%29.png?1708021220",
+   "amount": 192000.0,
+   "decimals": 2,
+   "raw_amount": "19200000",
+   "price_usd": 1.066148355e-08,
+   "reserve_usd": 106899.32231954313,
+   "value_usd": 0.0020470047632042054,
+   "value_uncapped_usd": 0.0020470048416,
+   "exit_impact_pct": 3.8297806174772646e-06,
+   "volume_24h_usd": 545.6409989283,
+   "last_trade_at": "2026-12-11T16:16:08+00:00",
+   "health": "exit_ok",
+   "next_step": "decide hold or sell; cost not on record",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": "Withheld transfer fees must be harvested before closing",
+   "rent_lamports": 2157600,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Exit possible: $0.00 into $106,899 pool, under 0.1% impact; $545.64 traded in 24h"
+   ]
+  },
+  {
+   "mint": "5EX6cqYRBharZq5U7zJxka4wpj5qq5byJd8NyRWR8XvJ",
+   "token_program": "spl-token",
+   "token_account": "FTmFbURFKYy1fnGzbdnBCd47KbPnz3xhWXPCrL1DisTf",
+   "symbol": "TYLEE",
+   "name": "Tylee",
+   "image": "https://assets.geckoterminal.com/331h7u30wouikskbgwi94ofuoizo",
+   "amount": 1000.0,
+   "decimals": 9,
+   "raw_amount": "1000000000000",
+   "price_usd": 1.525373623e-06,
+   "reserve_usd": 726.4596054077408,
+   "value_usd": 0.001525367217262086,
+   "value_uncapped_usd": 0.001525373623,
+   "exit_impact_pct": 0.00041994550169267614,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-12-05T21:14:06+00:00",
+   "health": "likely_rug",
+   "next_step": "sell in parts if a buyer is left; it is never auto-burned",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/5EX6cqYRBharZq5U7zJxka4wpj5qq5byJd8NyRWR8XvJ"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/5EX6cqYRBharZq5U7zJxka4wpj5qq5byJd8NyRWR8XvJ"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Likely rug: $0 traded in 24h, pool $726",
+    "Selling would cost under 0.1%"
+   ]
+  },
+  {
+   "mint": "4yE5Rm4rHqeifvSQ9FwtZZMdxG3AxJrwXWbTubhik9an",
+   "token_program": "spl-token",
+   "token_account": "8B5b4pq81UBF1zBnCc44xRijQetZkGa8PWvEi1cW41ia",
+   "symbol": "SOLETF",
+   "name": "SOL ETF MEME",
+   "image": "https://assets.geckoterminal.com/pbbmts4dbf31nnaxsutiagxpq4bx",
+   "amount": 1000.0,
+   "decimals": 9,
+   "raw_amount": "1000000000000",
+   "price_usd": 1.260921104e-06,
+   "reserve_usd": 748.9037129146262,
+   "value_usd": 0.0012609168580157719,
+   "value_uncapped_usd": 0.001260921104,
+   "exit_impact_pct": 0.00033673670894445525,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-06T20:29:59+00:00",
+   "health": "likely_rug",
+   "next_step": "sell in parts if a buyer is left; it is never auto-burned",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/4yE5Rm4rHqeifvSQ9FwtZZMdxG3AxJrwXWbTubhik9an"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/4yE5Rm4rHqeifvSQ9FwtZZMdxG3AxJrwXWbTubhik9an"
+    }
+   ],
+   "verdict": "REVIEW",
+   "reasons": [
+    "Likely rug: no trade in 35 days, pool $749",
+    "Selling would cost under 0.1%"
+   ]
+  },
+  {
+   "mint": "VVWAy5U2KFd1p8AdchjUxqaJbZPBeP5vUQRZtAy8hyc",
+   "token_program": "spl-token",
+   "token_account": "E6eYLHwvrDL37S3uvDRBRYkw92zs2LnhKLCeZBWv5xUX",
+   "symbol": "FLIPGG",
+   "name": "Flip.gg | #1 Lootbox Game",
+   "image": "https://assets.geckoterminal.com/u24uvrzz1qe5avmhfqjp7vw6nyd0",
+   "amount": 4662.0,
+   "decimals": 9,
+   "raw_amount": "4662000000000",
+   "price_usd": 1.925281776e-07,
+   "reserve_usd": 24.596651145915725,
+   "value_usd": 0.0008975008618359345,
+   "value_uncapped_usd": 0.0008975663639712,
+   "exit_impact_pct": 0.007297748433407891,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-28T16:13:25+00:00",
+   "health": "likely_rug",
+   "next_step": "Burn it and close the account",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/VVWAy5U2KFd1p8AdchjUxqaJbZPBeP5vUQRZtAy8hyc"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/VVWAy5U2KFd1p8AdchjUxqaJbZPBeP5vUQRZtAy8hyc"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Pool reserve $24.60",
+    "Bag worth $0.00; closing returns ~0.002 SOL rent"
+   ]
+  },
+  {
+   "mint": "HBf1MQJQ7fCuib3TumRQgyLTQCTKFpTVvUZuep86AoPX",
+   "token_program": "spl-token",
+   "token_account": "7Nr37ytnMmqNEwygy9GDw7XiQRWTen9DkQj5xTjHH5vB",
+   "symbol": "Cookie\ud83c\udf6a",
+   "name": "Santa Cookie",
+   "image": null,
+   "amount": 1600.0,
+   "decimals": 8,
+   "raw_amount": "160000000000",
+   "price_usd": 3.752548902e-10,
+   "reserve_usd": 43.72540693276314,
+   "value_usd": 6.004078078312092e-07,
+   "value_uncapped_usd": 6.004078243200001e-07,
+   "exit_impact_pct": 2.746265157712359e-06,
+   "volume_24h_usd": 0.0,
+   "last_trade_at": "2026-11-13T00:22:21+00:00",
+   "health": "likely_rug",
+   "next_step": "Burn it and close the account",
+   "cost_basis_usd": 0.0,
+   "basis_source": "no_buy_on_record",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/HBf1MQJQ7fCuib3TumRQgyLTQCTKFpTVvUZuep86AoPX"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/HBf1MQJQ7fCuib3TumRQgyLTQCTKFpTVvUZuep86AoPX"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Pool reserve $43.73",
+    "Bag worth $0.00; closing returns ~0.002 SOL rent"
+   ]
+  },
+  {
+   "mint": "8wXtPeU6557ETkp9WHFY1n1EcU6NxDvbAggHGsMYiHsB",
+   "token_program": "spl-token",
+   "token_account": "5MLQGuu77CycCWCgp8TLZPDkhTaARYH97v7eznq2EFX",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 9,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": 0.0,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/8wXtPeU6557ETkp9WHFY1n1EcU6NxDvbAggHGsMYiHsB"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/8wXtPeU6557ETkp9WHFY1n1EcU6NxDvbAggHGsMYiHsB"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "1cmuT7kUKzF6BXJ1TyYXxFSNC2kTXcRRhB3RBmRpump",
+   "token_program": "spl-token",
+   "token_account": "we3Uo7Vz3ETkbnserXgW8tMn2Am8AzFwFfbGd1pdAPZ",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": 0.0,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/1cmuT7kUKzF6BXJ1TyYXxFSNC2kTXcRRhB3RBmRpump"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/1cmuT7kUKzF6BXJ1TyYXxFSNC2kTXcRRhB3RBmRpump"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "HhJpBhRRn4g56VsyLuT8DL5Bv31HkXqsrahTTUCZeZg4",
+   "token_program": "spl-token",
+   "token_account": "27Tpm5kjXzra7EqXbVS6VbV2QoLMsqsUdpHLeGka6ogA",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 9,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": 0.0,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/HhJpBhRRn4g56VsyLuT8DL5Bv31HkXqsrahTTUCZeZg4"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/HhJpBhRRn4g56VsyLuT8DL5Bv31HkXqsrahTTUCZeZg4"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+   "token_program": "spl-token",
+   "token_account": "2VSSjWW1PumXE3DTfuh4yx7Gkdffz3ZEaAp4i7nmSheC",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
    "cost_basis_usd": null,
    "basis_source": "unknown",
    "basis_received_at": null,
@@ -719,43 +1340,43 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+     "url": "https://www.geckoterminal.com/solana/tokens/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+     "url": "https://solscan.io/token/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
     }
    ],
-   "verdict": "KEEP",
+   "verdict": "BURN",
    "reasons": [
-    "Major token (BONK)"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
-   "mint": "3WsSAah94iAR3incVRfQJ2T3km4n3bQMN2BxKZQZULz9",
+   "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
    "token_program": "spl-token",
-   "token_account": "3G4XMYGfJQZMNjBGHh7aQcBruTMkCB4NnD2fis1Mwy2L",
-   "symbol": "DIB",
-   "name": "doginbed",
-   "image": "https://assets.geckoterminal.com/zimmvc0ngs7acvmutnziqq5di6ku",
-   "amount": 50000000000.0,
+   "token_account": "3BQSq6mcxiCiBQ96ub1AAju5admzi53NKbxCzahzyrNx",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
    "decimals": 6,
-   "raw_amount": "50000000000000000",
-   "price_usd": 4.092536724e-08,
-   "reserve_usd": 1735.4421370218959,
-   "value_usd": 609.333085063198,
-   "value_uncapped_usd": 2046.268362,
-   "exit_impact_pct": 70.22223006626352,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-04T15:58:46+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
    "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
-   "basis_note": "no_receipt",
+   "basis_note": null,
    "unrealized_pnl_usd": null,
-   "gt_score": 45.714285714285715,
+   "gt_score": null,
    "frozen": false,
    "is_native": false,
    "close_blocked_reason": null,
@@ -763,39 +1384,171 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/3WsSAah94iAR3incVRfQJ2T3km4n3bQMN2BxKZQZULz9"
+     "url": "https://www.geckoterminal.com/solana/tokens/27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/3WsSAah94iAR3incVRfQJ2T3km4n3bQMN2BxKZQZULz9"
+     "url": "https://solscan.io/token/27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4"
     }
    ],
-   "verdict": "REVIEW",
+   "verdict": "BURN",
    "reasons": [
-    "Thin exit: bag is bigger than the $1,735 pool can pay; selling it all would move price ~70%; no trades in the last 24h"
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "token_program": "spl-token",
+   "token_account": "4ygV3KZgoA8migVtH33yRZuHMhAtd8GrwB3Kjjopvsc6",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 8,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": null,
+   "basis_source": "unknown",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 1488440,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "token_program": "spl-token",
+   "token_account": "5uEvRTH5teUZx4ZuYRpQd4s42osa5vvE2XtHdk3DD2eM",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": 0.0,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+   "token_program": "spl-token",
+   "token_account": "6wrAWEVSXhE52Gi4XcWkrVT7smmJgGXqGuQy7wwazr57",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": null,
+   "basis_source": "unknown",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
    "token_program": "spl-token",
-   "token_account": "9SHQTA66Ekh7ZgMnKWsjxXk6DwXku8przs45E8bcEe38",
-   "symbol": "USDC",
-   "name": "USD Coin",
-   "image": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
-   "amount": 561.398067,
+   "token_account": "7VjudCq76FsxGHcNQunyromPytghyzaiJunds8WnuTX8",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
    "decimals": 6,
-   "raw_amount": "561398067",
-   "price_usd": 0.9990923834,
-   "reserve_usd": 292693335.8639346,
-   "value_usd": 560.8863831409068,
-   "value_uncapped_usd": 560.8885327951829,
-   "exit_impact_pct": 0.0003832587315220926,
-   "volume_24h_usd": 520396457.581455,
-   "last_trade_at": "2026-12-11T17:41:48+00:00",
-   "health": "exit_ok",
-   "next_step": null,
-   "cost_basis_usd": null,
-   "basis_source": "unknown",
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": 0.0,
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
    "basis_note": null,
    "unrealized_pnl_usd": null,
@@ -814,387 +1567,77 @@
      "url": "https://solscan.io/token/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
     }
    ],
-   "verdict": "KEEP",
+   "verdict": "BURN",
    "reasons": [
-    "Major token (USDC)"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
-   "mint": "H2agE24JMHC3GqoC6WUzsQSGQgg6PnindSKDxV8yodSg",
+   "mint": "9jaZhJM6nMHTo4hY9DGabQ1HNuUWhJtm7js1fmKMVpkN",
    "token_program": "spl-token",
-   "token_account": "QEYUwFBQGJSB7zLFNJoWEkAf4umpcQDZ5RV9bMwnfpp",
-   "symbol": "DRAG",
-   "name": "DRAGON TOLY'S NUTS",
-   "image": "https://assets.geckoterminal.com/l0x28m4cajwuu2ry1xjn9vhx83ci",
-   "amount": 333333333.0,
-   "decimals": 9,
-   "raw_amount": "333333333000000000",
-   "price_usd": 3.906704573e-06,
-   "reserve_usd": 1401.3792938926706,
-   "value_usd": 455.56509006651794,
-   "value_uncapped_usd": 1302.2348563644318,
-   "exit_impact_pct": 65.01667208184239,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-02-26T22:28:15+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 19.116883116883116,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/H2agE24JMHC3GqoC6WUzsQSGQgg6PnindSKDxV8yodSg"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/H2agE24JMHC3GqoC6WUzsQSGQgg6PnindSKDxV8yodSg"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $1,302 would move price ~65%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "8cDY2KKYKM7s2USFAAFqxU9nhHPW2nmgFrFjLXoTT2S3",
-   "token_program": "spl-token",
-   "token_account": "EyXPBJrGhTuajh7rMH5cDacJuE3ggJ19hMjRtuKcwSBd",
-   "symbol": "P-Token",
-   "name": "P-Token",
+   "token_account": "7xicqPSXeVcrkViz7m32nhfKZncBRsqz2tp96uZ7vHvs",
+   "symbol": null,
+   "name": null,
    "image": null,
-   "amount": 100000000.0,
-   "decimals": 6,
-   "raw_amount": "100000000000000",
-   "price_usd": 1.782121325e-05,
-   "reserve_usd": 1193.19836762407,
-   "value_usd": 446.9680754886183,
-   "value_uncapped_usd": 1782.1213249999998,
-   "exit_impact_pct": 74.91932399784181,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-05-13T14:20:57+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 10.38961038961039,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/8cDY2KKYKM7s2USFAAFqxU9nhHPW2nmgFrFjLXoTT2S3"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/8cDY2KKYKM7s2USFAAFqxU9nhHPW2nmgFrFjLXoTT2S3"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: bag is bigger than the $1,193 pool can pay; selling it all would move price ~75%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "6tt4Dr3bfRoF43cV4nrTs6dsgoDqjXkY8CKfJGpCx3mt",
-   "token_program": "spl-token",
-   "token_account": "BdBTjvT2KgdZNCWLTuk4i4E5vSSpYRoq6Lc4PQVqZXWn",
-   "symbol": "SCB",
-   "name": "Super Crash Bandy",
-   "image": "https://assets.geckoterminal.com/4kjjjkw8es8k6m826dkx7d0kenm2",
-   "amount": 5000000000.0,
-   "decimals": 6,
-   "raw_amount": "5000000000000000",
-   "price_usd": 2.939305243e-07,
-   "reserve_usd": 1161.3138403674739,
-   "value_usd": 416.21225848627387,
-   "value_uncapped_usd": 1469.6526215,
-   "exit_impact_pct": 71.67954845945384,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-08-13T03:07:08+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 16.623376623376625,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/6tt4Dr3bfRoF43cV4nrTs6dsgoDqjXkY8CKfJGpCx3mt"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/6tt4Dr3bfRoF43cV4nrTs6dsgoDqjXkY8CKfJGpCx3mt"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: bag is bigger than the $1,161 pool can pay; selling it all would move price ~72%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
-   "token_program": "spl-token",
-   "token_account": "5k3xMd1x83NkVbNtXrGuc7GdShCYtb8wYU3HCAapBNMx",
-   "symbol": "STONK",
-   "name": "STONK",
-   "image": "https://coin-images.coingecko.com/coins/images/102175239/large/tscmgapqpfx5j4hu8gbs3aj85s7a.?1785895603",
-   "amount": 6360.385680196,
+   "amount": 0.0,
    "decimals": 9,
-   "raw_amount": "6360385680196",
-   "price_usd": 0.05087951348,
-   "reserve_usd": 2471392.4868425434,
-   "value_usd": 323.52860087565745,
-   "value_uncapped_usd": 323.6133289535313,
-   "exit_impact_pct": 0.026181887547048293,
-   "volume_24h_usd": 4780803.40009359,
-   "last_trade_at": "2026-12-11T18:19:00+00:00",
-   "health": "exit_ok",
-   "next_step": "decide hold or sell; cost not on record",
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": 0.0,
+   "basis_source": "coingecko_wallet_pnl",
+   "basis_received_at": null,
+   "basis_note": null,
+   "unrealized_pnl_usd": null,
+   "gt_score": null,
+   "frozen": false,
+   "is_native": false,
+   "close_blocked_reason": null,
+   "rent_lamports": 2039280,
+   "sources": [
+    {
+     "label": "GeckoTerminal",
+     "url": "https://www.geckoterminal.com/solana/tokens/9jaZhJM6nMHTo4hY9DGabQ1HNuUWhJtm7js1fmKMVpkN"
+    },
+    {
+     "label": "Solscan",
+     "url": "https://solscan.io/token/9jaZhJM6nMHTo4hY9DGabQ1HNuUWhJtm7js1fmKMVpkN"
+    }
+   ],
+   "verdict": "BURN",
+   "reasons": [
+    "Empty account: close it to reclaim its rent deposit"
+   ]
+  },
+  {
+   "mint": "LionjmhzrzhkxPa4zeWmveQ6GiwmSspeBjmGDxb2mk8",
+   "token_program": "spl-token",
+   "token_account": "8GLQvsBMAdEjRwTwctG5pr2DpfE87iiRGzLiw61XTjne",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 9,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
    "cost_basis_usd": null,
    "basis_source": "unknown",
    "basis_received_at": null,
-   "basis_note": "too_many_receipts",
-   "unrealized_pnl_usd": null,
-   "gt_score": 90.64935064935065,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 1488440,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Exit possible: $323.61 into $2,471,392 pool, under 0.1% impact; $4,780,803 traded in 24h"
-   ]
-  },
-  {
-   "mint": "5s9sr4XER9VyQh4LRGLaEFHbGbaXpBtTtMVmuZHfbonk",
-   "token_program": "spl-token",
-   "token_account": "zNXv8y3UH4758xsnDrdeFAcrDkoNB17jo5SR8HQke3U",
-   "symbol": "ShillGUY",
-   "name": "just a ShillGUY",
-   "image": "https://assets.geckoterminal.com/jb7poi7ig8chvgkkv60g0d0lfmdx",
-   "amount": 4000000.0,
-   "decimals": 6,
-   "raw_amount": "4000000000000",
-   "price_usd": 9.154929406e-05,
-   "reserve_usd": 3082.1455413445565,
-   "value_usd": 295.8870598858637,
-   "value_uncapped_usd": 366.19717624,
-   "exit_impact_pct": 19.200070594770537,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-04-29T15:53:14+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 37.4025974025974,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/5s9sr4XER9VyQh4LRGLaEFHbGbaXpBtTtMVmuZHfbonk"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/5s9sr4XER9VyQh4LRGLaEFHbGbaXpBtTtMVmuZHfbonk"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $366.20 would move price ~19%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "5ehTbfcnj3q8sPHcDHwS6avabGhmkC5hmFsDKJf9pump",
-   "token_program": "spl-token",
-   "token_account": "DHcuZBeTDYZ4U3RRTqjjV4wcb9XVZ9dgkynj5E9ZJhDU",
-   "symbol": "CUM",
-   "name": "Cumpression",
-   "image": "https://assets.geckoterminal.com/y9aowowc5eydkbmxxcf0w8tw7eon",
-   "amount": 150000000.0,
-   "decimals": 6,
-   "raw_amount": "150000000000000",
-   "price_usd": 2.567149744e-06,
-   "reserve_usd": 2172.1416382147336,
-   "value_usd": 284.27955948961824,
-   "value_uncapped_usd": 385.0724616,
-   "exit_impact_pct": 26.175048117328615,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-10-10T16:20:49+00:00",
-   "health": "thin_exit",
-   "next_step": "no one traded it today; check again before selling",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 18.7012987012987,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/5ehTbfcnj3q8sPHcDHwS6avabGhmkC5hmFsDKJf9pump"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/5ehTbfcnj3q8sPHcDHwS6avabGhmkC5hmFsDKJf9pump"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Thin exit: selling $385.07 would move price ~26%; no trades in the last 24h"
-   ]
-  },
-  {
-   "mint": "ENTJy1JXcyMeyY41Zm2AKU1uqx8xhaUkXgXT5GeQA9RT",
-   "token_program": "spl-token",
-   "token_account": "9aVDqRLSD2vTKPDsUFBSRjUdHJUHXPkbMUVb5whap7qY",
-   "symbol": "obema",
-   "name": "obema",
-   "image": "https://assets.geckoterminal.com/j947d0nai4nsz3dnoe3qulpe3q0o",
-   "amount": 100.0,
-   "decimals": 6,
-   "raw_amount": "100000000",
-   "price_usd": 146.63,
-   "reserve_usd": 573.0573195232813,
-   "value_usd": 281.036936595426,
-   "value_uncapped_usd": 14663.0,
-   "exit_impact_pct": 98.08335990864471,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-03-10T10:51:29+00:00",
-   "health": "likely_rug",
-   "next_step": "sell in parts if a buyer is left; it is never auto-burned",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": "no_receipt",
-   "unrealized_pnl_usd": null,
-   "gt_score": 42.59740259740259,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/ENTJy1JXcyMeyY41Zm2AKU1uqx8xhaUkXgXT5GeQA9RT"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/ENTJy1JXcyMeyY41Zm2AKU1uqx8xhaUkXgXT5GeQA9RT"
-    }
-   ],
-   "verdict": "REVIEW",
-   "reasons": [
-    "Likely rug: no trade in 1006 days, pool $573",
-    "Selling would cost ~98%"
-   ]
-  },
-  {
-   "mint": "AoPZi6gXYKArxUdAk5aGtYsq4XjRGpotq5xVkvkZr3dK",
-   "token_program": "spl-token",
-   "token_account": "DcREC8SYMMv8R1J9kVcUdodWauJndAWJmJ9N2mxUmuAr",
-   "symbol": "AURA",
-   "name": "Aurelia",
-   "image": "https://assets.geckoterminal.com/9r4ijol336vn22g022h9y3wp84br",
-   "amount": 100000.0,
-   "decimals": 9,
-   "raw_amount": "100000000000000",
-   "price_usd": 3.155977395e-06,
-   "reserve_usd": 41.14388110112883,
-   "value_usd": 0.31082925353509877,
-   "value_uncapped_usd": 0.31559773950000003,
-   "exit_impact_pct": 1.5109379339839226,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-29T09:55:47+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 1855569,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AoPZi6gXYKArxUdAk5aGtYsq4XjRGpotq5xVkvkZr3dK"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AoPZi6gXYKArxUdAk5aGtYsq4XjRGpotq5xVkvkZr3dK"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $41.14",
-    "Bag worth $0.32; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "FPbYTBhCgktqGk9fxNNXEHw7tCpRqLk4bSuw1Ehh1XoZ",
-   "token_program": "spl-token",
-   "token_account": "7uCFGKu8TE5LZgVXVZ7bCUUSrnWTrxp2eRKWjE7CTDad",
-   "symbol": "BLINK",
-   "name": "blinkdotfun",
-   "image": "https://assets.geckoterminal.com/2xli7z5908qf3ajzhp8s7ckmmv6q",
-   "amount": 20.0,
-   "decimals": 6,
-   "raw_amount": "20000000",
-   "price_usd": 0.01447524115,
-   "reserve_usd": 11.124516336667707,
-   "value_usd": 0.275182123556365,
-   "value_uncapped_usd": 0.289504823,
-   "exit_impact_pct": 4.947309442107295,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-03-18T15:46:26+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
    "basis_note": null,
    "unrealized_pnl_usd": null,
    "gt_score": null,
@@ -1205,1210 +1648,39 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/FPbYTBhCgktqGk9fxNNXEHw7tCpRqLk4bSuw1Ehh1XoZ"
+     "url": "https://www.geckoterminal.com/solana/tokens/LionjmhzrzhkxPa4zeWmveQ6GiwmSspeBjmGDxb2mk8"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/FPbYTBhCgktqGk9fxNNXEHw7tCpRqLk4bSuw1Ehh1XoZ"
+     "url": "https://solscan.io/token/LionjmhzrzhkxPa4zeWmveQ6GiwmSspeBjmGDxb2mk8"
     }
    ],
    "verdict": "BURN",
    "reasons": [
-    "Pool reserve $11.12",
-    "Bag worth $0.29; closing returns ~0.002 SOL rent"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
-   "mint": "3Cnts4BygxVM7f2Phnsbv5TBJH9V5CiCL1KH2jQCKJTf",
+   "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
    "token_program": "spl-token",
-   "token_account": "4PiyDaf4mtCqBNAngDLNUzRcRuV8hJNtA4jEwRywbhRM",
-   "symbol": "TONKA",
-   "name": "TONKA",
-   "image": "https://assets.geckoterminal.com/n9atg2mc3g10gttb5w0z47tn6dg6",
-   "amount": 1000000.0,
-   "decimals": 9,
-   "raw_amount": "1000000000000000",
-   "price_usd": 2.446719635e-07,
-   "reserve_usd": 0.8192652545520411,
-   "value_usd": 0.15317884153986705,
-   "value_uncapped_usd": 0.2446719635,
-   "exit_impact_pct": 37.394199421681165,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-07-21T20:41:22+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/3Cnts4BygxVM7f2Phnsbv5TBJH9V5CiCL1KH2jQCKJTf"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/3Cnts4BygxVM7f2Phnsbv5TBJH9V5CiCL1KH2jQCKJTf"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.82",
-    "Bag worth $0.24; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "CDCzrKUHpumbbdQyoKZA9d67F7Y1sWfvZnhZSDbVQ97B",
-   "token_program": "spl-token",
-   "token_account": "7oWPHhpuBG7v21tz7WqjTB8H6Grsj8cxuQDaWwFrkUqb",
-   "symbol": "REKT",
-   "name": "REKT",
-   "image": "https://assets.geckoterminal.com/h5yo5vk9sy7028nbqzgcl0q6or8g",
-   "amount": 200000.0,
-   "decimals": 9,
-   "raw_amount": "200000000000000",
-   "price_usd": 6.94432505e-07,
-   "reserve_usd": 41.806435736462824,
-   "value_usd": 0.1379697932495989,
-   "value_uncapped_usd": 0.138886501,
-   "exit_impact_pct": 0.6600409282404534,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-08-22T23:09:28+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/CDCzrKUHpumbbdQyoKZA9d67F7Y1sWfvZnhZSDbVQ97B"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/CDCzrKUHpumbbdQyoKZA9d67F7Y1sWfvZnhZSDbVQ97B"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $41.81",
-    "Bag worth $0.14; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "8HerkAq1ZFg8tsqRLMCvgjyC3LLDULhkdrEJWEZDSj62",
-   "token_program": "spl-token",
-   "token_account": "54dUFoxUmUeexxK5K6Hjb3nzkDnsohtnRVtaao22soKW",
-   "symbol": "DPOUND",
-   "name": "Digital Pound",
-   "image": "https://assets.geckoterminal.com/5g39ssthxood601w9xvf6h0gq9cq",
-   "amount": 100.0,
-   "decimals": 6,
-   "raw_amount": "100000000",
-   "price_usd": 0.001150797436,
-   "reserve_usd": 24.281759559059626,
-   "value_usd": 0.11399917970273447,
-   "value_uncapped_usd": 0.1150797436,
-   "exit_impact_pct": 0.9389696774276878,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-01-23T07:36:32+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/8HerkAq1ZFg8tsqRLMCvgjyC3LLDULhkdrEJWEZDSj62"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/8HerkAq1ZFg8tsqRLMCvgjyC3LLDULhkdrEJWEZDSj62"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $24.28",
-    "Bag worth $0.12; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "B7kLWaRxbk4JTgntgC9p4cczsZG37nXiRkCeTmWEYrAu",
-   "token_program": "spl-token",
-   "token_account": "DwmTsqUKAuyqnoPdAwQiv1QLJvLf6McbGG1pe4Uz1Dnn",
-   "symbol": "$BOZO",
-   "name": "BOZO",
-   "image": "https://assets.geckoterminal.com/9cg2akso644otez2l5rdze4xne9h",
-   "amount": 400000.0,
-   "decimals": 8,
-   "raw_amount": "40000000000000",
-   "price_usd": 4.116192659e-07,
-   "reserve_usd": 0.389336165514641,
-   "value_usd": 0.08920190622913671,
-   "value_uncapped_usd": 0.16464770636,
-   "exit_impact_pct": 45.82256370210348,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-10-17T01:17:10+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/B7kLWaRxbk4JTgntgC9p4cczsZG37nXiRkCeTmWEYrAu"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/B7kLWaRxbk4JTgntgC9p4cczsZG37nXiRkCeTmWEYrAu"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.39",
-    "Bag worth $0.16; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "G7ShEqeEmPogtqEWs8CLG2t6dj1vo6geDzokpckEg7Fj",
-   "token_program": "spl-token",
-   "token_account": "ABmm8bVRG4EgMjWz7gTYxBqZ61hF7MFBVVfd6Zuzgnhn",
-   "symbol": "BUMPP",
-   "name": "Bumpp Inu",
-   "image": "https://assets.geckoterminal.com/h1xsf7w4zy3oyepzgktml4yk4180",
-   "amount": 30000000.0,
-   "decimals": 5,
-   "raw_amount": "3000000000000",
-   "price_usd": 1.112112224e-09,
-   "reserve_usd": 0.38183217285475435,
-   "value_usd": 0.028400298443916047,
-   "value_uncapped_usd": 0.033363366719999996,
-   "exit_impact_pct": 14.875801707112446,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-16T02:55:04+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/G7ShEqeEmPogtqEWs8CLG2t6dj1vo6geDzokpckEg7Fj"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/G7ShEqeEmPogtqEWs8CLG2t6dj1vo6geDzokpckEg7Fj"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.38",
-    "Bag worth $0.03; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "inuXXDC6Tw1Fu6qUAfRbELG5x5pSA4afTskf7MvwjhN",
-   "token_program": "spl-token",
-   "token_account": "9o77dNRm7xj1GzjMeQUgjzBnJUFkry2aaPHnmYVFiaUf",
-   "symbol": "KINU",
-   "name": "KIN INU",
+   "token_account": "8xLiFsxVv9NjGUvz7bNNsDxULHkAUBKT8N3gGGQaMa5Y",
+   "symbol": null,
+   "name": null,
    "image": null,
-   "amount": 4309105.0,
-   "decimals": 5,
-   "raw_amount": "430910500000",
-   "price_usd": 4.619465142e-09,
-   "reserve_usd": 5.411170249292301,
-   "value_usd": 0.019760377614646527,
-   "value_uncapped_usd": 0.01990576034071791,
-   "exit_impact_pct": 0.7303550509145738,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-24T17:34:53+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/inuXXDC6Tw1Fu6qUAfRbELG5x5pSA4afTskf7MvwjhN"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/inuXXDC6Tw1Fu6qUAfRbELG5x5pSA4afTskf7MvwjhN"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $5.41",
-    "Bag worth $0.02; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "6mP6p5f4M7Z3mtsktZfKmP5PxDBzQGyGTRocz1EiWA6Z",
-   "token_program": "spl-token",
-   "token_account": "6nUryntPCsXau2DPNQzTSCtMfdisdddEZLqXxiwGmHSE",
-   "symbol": "HGE",
-   "name": "222.2",
-   "image": "https://assets.geckoterminal.com/qvwd3fm95l0fgcltzj9r1q7a06hc",
-   "amount": 2000000.0,
-   "decimals": 8,
-   "raw_amount": "200000000000000",
-   "price_usd": 1.610973172e-07,
-   "reserve_usd": 0.04207886069999999,
-   "value_usd": 0.019749763399911816,
-   "value_uncapped_usd": 0.3221946344,
-   "exit_impact_pct": 93.87023826865075,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-12-18T21:26:56+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/6mP6p5f4M7Z3mtsktZfKmP5PxDBzQGyGTRocz1EiWA6Z"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/6mP6p5f4M7Z3mtsktZfKmP5PxDBzQGyGTRocz1EiWA6Z"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.04",
-    "Bag worth $0.32; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "5oWd3QrqPbQR5UMB1MSt3V2uBKwK8iYGMz8yF6k7xBbo",
-   "token_program": "spl-token",
-   "token_account": "BPT3MAERg78KgfJeHwLV6WRCAuwTCXtwKA4isrCh6oKG",
-   "symbol": "WIMDY",
-   "name": "WIMDY",
-   "image": "https://assets.geckoterminal.com/bocr9uhbxhxbx3328cwq8o41rada",
-   "amount": 4000000.0,
-   "decimals": 6,
-   "raw_amount": "4000000000000",
-   "price_usd": 2.61480625e-09,
-   "reserve_usd": 3.3446332654731026,
-   "value_usd": 0.010394216111800376,
-   "value_uncapped_usd": 0.010459225,
-   "exit_impact_pct": 0.6215459386295437,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-08-26T12:01:54+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/5oWd3QrqPbQR5UMB1MSt3V2uBKwK8iYGMz8yF6k7xBbo"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/5oWd3QrqPbQR5UMB1MSt3V2uBKwK8iYGMz8yF6k7xBbo"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $3.34",
-    "Bag worth $0.01; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "5my6XsyRt8tjbYtc4iyZ55ikTNJHZrJvBHQtQpatuGaR",
-   "token_program": "spl-token",
-   "token_account": "2E2wuR5oj6tiG3xicZSXxkKHd12PMgkNi7ZHrQBzV6LW",
-   "symbol": "SANDWICH",
-   "name": "SANDWICH SOLANA",
-   "image": "https://assets.geckoterminal.com/8h5ovzm01wobxl007ql4vbr1zzji",
-   "amount": 3000000.0,
-   "decimals": 6,
-   "raw_amount": "3000000000000",
-   "price_usd": 1.853225659e-09,
-   "reserve_usd": 2.9700286140458667,
-   "value_usd": 0.005538939993515532,
-   "value_uncapped_usd": 0.0055596769769999995,
-   "exit_impact_pct": 0.37298899864605767,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-12-31T14:30:45+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/5my6XsyRt8tjbYtc4iyZ55ikTNJHZrJvBHQtQpatuGaR"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/5my6XsyRt8tjbYtc4iyZ55ikTNJHZrJvBHQtQpatuGaR"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $2.97",
-    "Bag worth $0.01; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "8NFa3QXg3kKqvdmJNjUhzqwvAnUYA9F5R4ymyjJfHcVB",
-   "token_program": "spl-token",
-   "token_account": "EGT8LrrGgSqaz19pPwLH3hhiqTs1D5TYKomMRVPogyqC",
-   "symbol": "BBONK",
-   "name": "Baby Bonk Inu",
-   "image": null,
-   "amount": 117333.0,
-   "decimals": 5,
-   "raw_amount": "11733300000",
-   "price_usd": 2.357892916e-08,
-   "reserve_usd": 11.640161450743339,
-   "value_usd": 0.0027652720177921168,
-   "value_uncapped_usd": 0.0027665864951302802,
-   "exit_impact_pct": 0.047512605894577634,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-29T20:59:01+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/8NFa3QXg3kKqvdmJNjUhzqwvAnUYA9F5R4ymyjJfHcVB"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/8NFa3QXg3kKqvdmJNjUhzqwvAnUYA9F5R4ymyjJfHcVB"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $11.64",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "B8oADiraWBuzttxKQbF7g8Wy8mSMJRkVBYsPRozjMiEp",
-   "token_program": "spl-token",
-   "token_account": "AoBPPvGBdgnceT1M12e6XULJuFosk2WYMeR1VAEXXcgR",
-   "symbol": "$COK",
-   "name": "CokTheCatSol",
-   "image": "https://assets.geckoterminal.com/wj8zg1t6einlfd3hg3rmqifb7gz7",
-   "amount": 50000000.0,
-   "decimals": 6,
-   "raw_amount": "50000000000000",
-   "price_usd": 5.518021053e-11,
-   "reserve_usd": 0.33550092581000013,
-   "value_usd": 0.0027143670299707833,
-   "value_uncapped_usd": 0.0027590105265,
-   "exit_impact_pct": 1.6180980862675622,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-12-09T09:55:57+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/B8oADiraWBuzttxKQbF7g8Wy8mSMJRkVBYsPRozjMiEp"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/B8oADiraWBuzttxKQbF7g8Wy8mSMJRkVBYsPRozjMiEp"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.34",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "BEARs6toGY6fRGsmz2Se8NDuR2NVPRmJuLPpeF8YxCq2",
-   "token_program": "spl-token",
-   "token_account": "Bo4rPUUvdYgtxEUeWhGKAJBHJEz1dA6bPevc1CpcLdh9",
-   "symbol": "BEARCOIN",
-   "name": "BearCoin",
-   "image": null,
-   "amount": 679.33,
+   "amount": 0.0,
    "decimals": 9,
-   "raw_amount": "679330000000",
-   "price_usd": 3.972100342e-06,
-   "reserve_usd": 5.912131809818151,
-   "value_usd": 0.0026959060384893394,
-   "value_uncapped_usd": 0.0026983669253308603,
-   "exit_impact_pct": 0.09119911819328202,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-09-30T12:32:32+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/BEARs6toGY6fRGsmz2Se8NDuR2NVPRmJuLPpeF8YxCq2"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/BEARs6toGY6fRGsmz2Se8NDuR2NVPRmJuLPpeF8YxCq2"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $5.91",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "FASTAr1in6u53vykPbCuFTUZnGdiLJrXaTEQ7UAArdBm",
-   "token_program": "spl-token",
-   "token_account": "2e4t2izZRyUy4Wjzho2KQrvhyUydpZPR2soRu4hKS54e",
-   "symbol": "$FAST",
-   "name": "FAST",
-   "image": "https://assets.geckoterminal.com/5xxv6ro3t9tq3wnhgl1bzzjboedc",
-   "amount": 20000.0,
-   "decimals": 7,
-   "raw_amount": "200000000000",
-   "price_usd": 8.614079273e-08,
-   "reserve_usd": 0.3137996214814857,
-   "value_usd": 0.001704104183178539,
-   "value_uncapped_usd": 0.0017228158545999999,
-   "exit_impact_pct": 1.0861097761260887,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-14T19:54:05+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/FASTAr1in6u53vykPbCuFTUZnGdiLJrXaTEQ7UAArdBm"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/FASTAr1in6u53vykPbCuFTUZnGdiLJrXaTEQ7UAArdBm"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.31",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "3e9pHUxa2nvAqso2Kr2KqJxYvZaz9qZLjoLaG77uQwB1",
-   "token_program": "spl-token",
-   "token_account": "9ykj9tfTKrbadpTzcQujh2pMxZ4r7oButdZbfyEuVHQD",
-   "symbol": "BAIL",
-   "name": "BAIL COIN",
-   "image": null,
-   "amount": 200.0,
-   "decimals": 9,
-   "raw_amount": "200000000000",
-   "price_usd": 6.483912492e-06,
-   "reserve_usd": 3.090476506772016,
-   "value_usd": 0.0012956951354828094,
-   "value_uncapped_usd": 0.0012967824983999999,
-   "exit_impact_pct": 0.08385083223532769,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-10-26T22:40:30+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/3e9pHUxa2nvAqso2Kr2KqJxYvZaz9qZLjoLaG77uQwB1"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/3e9pHUxa2nvAqso2Kr2KqJxYvZaz9qZLjoLaG77uQwB1"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $3.09",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "HstSAfyaQGnPkWGxPzmhexwoRct96dZRzQN268FjUxuP",
-   "token_program": "spl-token",
-   "token_account": "4eY5euoJDWRxSPxLBJd8n188bsjHkxBQbDL2C6qVipTU",
-   "symbol": "$XRP",
-   "name": "HPOPMS8I",
-   "image": "https://assets.geckoterminal.com/cy9h0z304e24u7je6pp4ip11tkog",
-   "amount": 100000000.0,
-   "decimals": 0,
-   "raw_amount": "100000000",
-   "price_usd": 5.119493967e-12,
-   "reserve_usd": 0.19299018208980012,
-   "value_usd": 0.0005092476115142197,
-   "value_uncapped_usd": 0.0005119493966999999,
-   "exit_impact_pct": 0.5277445785063429,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-10-20T17:46:38+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/HstSAfyaQGnPkWGxPzmhexwoRct96dZRzQN268FjUxuP"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/HstSAfyaQGnPkWGxPzmhexwoRct96dZRzQN268FjUxuP"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.19",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "4vhTXzQNj7ohes1v5wy71UYarHW7cpc2YHJDbd3K7fLL",
-   "token_program": "spl-token",
-   "token_account": "BihYjaPUPARhHBgULVQ2BE7x13AtPXD9nJQbugHkjh3s",
-   "symbol": "CAT",
-   "name": "CAT",
-   "image": "https://assets.geckoterminal.com/o2p84b0wul4icoiyvye45s2w5cce",
-   "amount": 30000000.0,
-   "decimals": 6,
-   "raw_amount": "30000000000000",
-   "price_usd": 1.52916292e-11,
-   "reserve_usd": 0.1927605484600001,
-   "value_usd": 0.00045657567634885417,
-   "value_uncapped_usd": 0.000458748876,
-   "exit_impact_pct": 0.4737231554864543,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-12-04T19:33:44+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/4vhTXzQNj7ohes1v5wy71UYarHW7cpc2YHJDbd3K7fLL"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/4vhTXzQNj7ohes1v5wy71UYarHW7cpc2YHJDbd3K7fLL"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.19",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "CWzSC2H7ow3cDBqQcGr5rB1EKTAfpuhdopWJmfHRGGS8",
-   "token_program": "spl-token",
-   "token_account": "CfxiUrEcaGE7NAMSbytPqJsHGtUw2umv9PpuwjChNR3a",
-   "symbol": "$CHAD",
-   "name": "$CHAD",
-   "image": "https://assets.geckoterminal.com/j2nym0c64yrqfez5254nxeo0460g",
-   "amount": 900000000.0,
-   "decimals": 6,
-   "raw_amount": "900000000000000",
-   "price_usd": 4.2675865e-13,
-   "reserve_usd": 0.1556936496496799,
-   "value_usd": 0.00038219709058278734,
-   "value_uncapped_usd": 0.000384082785,
-   "exit_impact_pct": 0.4909604103221343,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-02-04T09:21:37+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/CWzSC2H7ow3cDBqQcGr5rB1EKTAfpuhdopWJmfHRGGS8"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/CWzSC2H7ow3cDBqQcGr5rB1EKTAfpuhdopWJmfHRGGS8"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.16",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "HeCVutWsPxqDfb6dnTWwsEYZo4RTzjhcyaFouJabwzCT",
-   "token_program": "spl-token",
-   "token_account": "6YkXpWnXVVGtpUM6vHZ3dF1Nb9JUVATgpErhyT3U39My",
-   "symbol": "WAOSY",
-   "name": "WAO, ARMANI SEXY LASS?",
-   "image": "https://assets.geckoterminal.com/cyo6zl0rsb7me3dhm6g2sg87jyyf",
-   "amount": 16503228.0,
-   "decimals": 4,
-   "raw_amount": "165032280000",
-   "price_usd": 3.12185976e-11,
-   "reserve_usd": 0.002776648649594666,
-   "value_usd": 0.0003757621653428221,
-   "value_uncapped_usd": 0.0005152076340330528,
-   "exit_impact_pct": 27.065877809039733,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-08T01:21:17+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/HeCVutWsPxqDfb6dnTWwsEYZo4RTzjhcyaFouJabwzCT"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/HeCVutWsPxqDfb6dnTWwsEYZo4RTzjhcyaFouJabwzCT"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.00",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "GNAu3X9Hg8KzogSHiAtG9Re6NuqQg2AgC3NVUt46Gfkm",
-   "token_program": "spl-token",
-   "token_account": "ACTz3Gp4e72DSjTE5LBPqCXoQmc6ALLNHRSCYEStJSJ6",
-   "symbol": "BLOOD",
-   "name": "BLOOD",
-   "image": "https://assets.geckoterminal.com/vmyfrq8sokxqheq1ngl74z8l64p7",
-   "amount": 9.99,
-   "decimals": 9,
-   "raw_amount": "9990000000",
-   "price_usd": 3.105772322e-05,
-   "reserve_usd": 5.138289917169915,
-   "value_usd": 0.0003102291896731184,
-   "value_uncapped_usd": 0.0003102666549678,
-   "exit_impact_pct": 0.012075192123218594,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-10-09T23:01:31+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/GNAu3X9Hg8KzogSHiAtG9Re6NuqQg2AgC3NVUt46Gfkm"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/GNAu3X9Hg8KzogSHiAtG9Re6NuqQg2AgC3NVUt46Gfkm"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $5.14",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "BS9pPTRJey87FMveWGJaquF9uy66nPey5UBw28MmMozu",
-   "token_program": "spl-token",
-   "token_account": "C5Y4EsppojFZ88SLJCeNbVUYk6kK6kRQPQREidEaK7gk",
-   "symbol": "DIWALI\ud83e\ude94",
-   "name": "SOLANADIWALI\ud83e\ude94",
-   "image": "https://assets.geckoterminal.com/zhfsvg4273sia3i70lr6myqz3bj5",
-   "amount": 1000000.0,
-   "decimals": 6,
-   "raw_amount": "1000000000000",
-   "price_usd": 1.946648218e-10,
-   "reserve_usd": 1.8146858698784585,
-   "value_usd": 0.00019462306662329282,
-   "value_uncapped_usd": 0.00019466482179999998,
-   "exit_impact_pct": 0.021449780356346523,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-03-06T09:01:46+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/BS9pPTRJey87FMveWGJaquF9uy66nPey5UBw28MmMozu"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/BS9pPTRJey87FMveWGJaquF9uy66nPey5UBw28MmMozu"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $1.81",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "AUXkwFPFckbYU3tKjt8TtPnLdUpbSKMopEXn1RJxjRTL",
-   "token_program": "spl-token",
-   "token_account": "3tXUd1XG9SAd6ga92mrx5V4FqHv8MbCzLhjdb6TitTm8",
-   "symbol": "TITI",
-   "name": "TITI",
-   "image": "https://assets.geckoterminal.com/7ddbuz53mqvojmubq75lyki7gjsm",
-   "amount": 100.0,
-   "decimals": 9,
-   "raw_amount": "100000000000",
-   "price_usd": 1.467113897e-07,
-   "reserve_usd": 8.285692708345005,
-   "value_usd": 1.467108701500625e-05,
-   "value_uncapped_usd": 1.467113897e-05,
-   "exit_impact_pct": 0.0003541306087837445,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-10-22T21:36:37+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AUXkwFPFckbYU3tKjt8TtPnLdUpbSKMopEXn1RJxjRTL"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AUXkwFPFckbYU3tKjt8TtPnLdUpbSKMopEXn1RJxjRTL"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $8.29",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "76N3kbPe9pEY5bzvN4HfukXhNHSPDwWK2nVwRJagBksy",
-   "token_program": "spl-token",
-   "token_account": "2HDAtB1sAbH6YDj4t1Sf8zjfNiFGw5N5znienkBoWHHj",
-   "symbol": "DODO",
-   "name": "DODO",
-   "image": "https://assets.geckoterminal.com/hf8ftgej4nbvhh872sfxt3kdu84h",
-   "amount": 77777.0,
-   "decimals": 6,
-   "raw_amount": "77777000000",
-   "price_usd": 1.829936945e-10,
-   "reserve_usd": 0.0002856900181130839,
-   "value_usd": 1.2943085607627874e-05,
-   "value_uncapped_usd": 1.42327005771265e-05,
-   "exit_impact_pct": 9.060929529924737,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-12-09T19:50:14+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/76N3kbPe9pEY5bzvN4HfukXhNHSPDwWK2nVwRJagBksy"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/76N3kbPe9pEY5bzvN4HfukXhNHSPDwWK2nVwRJagBksy"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.00",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "4KK77K7Xm8dfwLVRZ7j4AdZGYE4tvjHHRGm33qSCDaku",
-   "token_program": "spl-token",
-   "token_account": "2cNvTSf3QPnry6R1WW76ezBXQafc7ot3cd8HDnic3Gfa",
-   "symbol": "ONLY",
-   "name": "#OnlyUp | 1000x - $SOL",
-   "image": "https://assets.geckoterminal.com/se6cyfe6slw2oq16zigcyl2z6vd0",
-   "amount": 200000000.0,
-   "decimals": 9,
-   "raw_amount": "200000000000000000",
-   "price_usd": 5.859683105e-14,
-   "reserve_usd": 0.1885529218099998,
-   "value_usd": 1.1717909574142049e-05,
-   "value_uncapped_usd": 1.1719366210000002e-05,
-   "exit_impact_pct": 0.012429305747857784,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-12-02T02:09:36+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/4KK77K7Xm8dfwLVRZ7j4AdZGYE4tvjHHRGm33qSCDaku"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/4KK77K7Xm8dfwLVRZ7j4AdZGYE4tvjHHRGm33qSCDaku"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.19",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "AKxNZzXx3BdzSL6xXnAmUnVPsR8yBW1d2MBbJjRpzg74",
-   "token_program": "spl-token",
-   "token_account": "DKd6wckcJcC9Lu5ApFrZ9TF1JZ9gGLjxPciNaYHx4va",
-   "symbol": "Doink",
-   "name": "Doink",
-   "image": "https://assets.geckoterminal.com/dm1f2un0ybe2xyh104akhbymisam",
-   "amount": 100000000.0,
-   "decimals": 5,
-   "raw_amount": "10000000000000",
-   "price_usd": 4.528937033e-14,
-   "reserve_usd": 0.21418912570680002,
-   "value_usd": 4.528745516243827e-06,
-   "value_uncapped_usd": 4.528937033e-06,
-   "exit_impact_pct": 0.004228735236954234,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-10-01T07:09:54+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AKxNZzXx3BdzSL6xXnAmUnVPsR8yBW1d2MBbJjRpzg74"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AKxNZzXx3BdzSL6xXnAmUnVPsR8yBW1d2MBbJjRpzg74"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.21",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "7mnDnNfW58fWjeWYaxKbG9wGSCc1NquFdxCiMcKdvjrT",
-   "token_program": "spl-token",
-   "token_account": "nvpB1qNC48hkC8crCtGbf3iRWWhJ1XQAH1mvuxDHw9o",
-   "symbol": "CFD",
-   "name": "Camel From Dubai",
-   "image": "https://assets.geckoterminal.com/2xstlzuepjx42a5kemd3np6k9wxu",
-   "amount": 3400.0,
-   "decimals": 6,
-   "raw_amount": "3400000000",
-   "price_usd": 2.054512868e-05,
-   "reserve_usd": 5.75872e-06,
-   "value_usd": 2.879241317619067e-06,
-   "value_uncapped_usd": 0.069853437512,
-   "exit_impact_pct": 99.99587816803272,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-12-21T22:18:21+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/7mnDnNfW58fWjeWYaxKbG9wGSCc1NquFdxCiMcKdvjrT"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/7mnDnNfW58fWjeWYaxKbG9wGSCc1NquFdxCiMcKdvjrT"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.00",
-    "Bag worth $0.07; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "AKWKTyiiqsm2BSKUjZainpUp36TfKFU3EujTyhetignF",
-   "token_program": "spl-token",
-   "token_account": "6R7BV3W8tWSmgszw83DUMUbDB7px54eqG2DVf9mUZCDw",
-   "symbol": "$RFD",
-   "name": "RefundonSol",
-   "image": "https://assets.geckoterminal.com/0p29m1nku3pld2g8bz17ao413uyq",
-   "amount": 20000.0,
-   "decimals": 6,
-   "raw_amount": "20000000000",
-   "price_usd": 1.063806724e-10,
-   "reserve_usd": 0.23321456603104818,
-   "value_usd": 2.12757462832876e-06,
-   "value_uncapped_usd": 2.127613448e-06,
-   "exit_impact_pct": 0.0018245641038094618,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2024-12-11T03:23:07+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
-   "basis_received_at": null,
-   "basis_note": null,
-   "unrealized_pnl_usd": null,
-   "gt_score": null,
-   "frozen": false,
-   "is_native": false,
-   "close_blocked_reason": null,
-   "rent_lamports": 2039280,
-   "sources": [
-    {
-     "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AKWKTyiiqsm2BSKUjZainpUp36TfKFU3EujTyhetignF"
-    },
-    {
-     "label": "Solscan",
-     "url": "https://solscan.io/token/AKWKTyiiqsm2BSKUjZainpUp36TfKFU3EujTyhetignF"
-    }
-   ],
-   "verdict": "BURN",
-   "reasons": [
-    "Pool reserve $0.23",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
-   ]
-  },
-  {
-   "mint": "AGeqSrCjB1rLgQRMXyw4qZSz8oLtgsWCWVSQwcwp6KQY",
-   "token_program": "spl-token",
-   "token_account": "27SZq8QGxAinb56EiD3N4HdLa68knm3YeV4uJq7tX3M3",
-   "symbol": "MEME",
-   "name": "MEME",
-   "image": "https://assets.geckoterminal.com/j18dmgnnzdhcp0gb2nlf9tig7rec",
-   "amount": 681633.9230904,
-   "decimals": 7,
-   "raw_amount": "6816339230904",
-   "price_usd": 5.200603578e-11,
-   "reserve_usd": 9.994678703583303e-07,
-   "value_usd": 4.927870017150356e-07,
-   "value_uncapped_usd": 3.5449078193101115e-05,
-   "exit_impact_pct": 98.60987357970018,
-   "volume_24h_usd": 0.0,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
    "last_trade_at": null,
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
    "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
    "basis_note": null,
    "unrealized_pnl_usd": null,
@@ -2420,40 +1692,39 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/AGeqSrCjB1rLgQRMXyw4qZSz8oLtgsWCWVSQwcwp6KQY"
+     "url": "https://www.geckoterminal.com/solana/tokens/J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/AGeqSrCjB1rLgQRMXyw4qZSz8oLtgsWCWVSQwcwp6KQY"
+     "url": "https://solscan.io/token/J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"
     }
    ],
    "verdict": "BURN",
    "reasons": [
-    "Pool reserve $0.00",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
-   "mint": "9ThwfwW6cM8trkjLffoKqCTeB3Vj1yTHVKCFa1ioTCoU",
+   "mint": "AcV2T3mwLUqMiiqcsafVm35zwPQkmLrfRtaW3716Fzvi",
    "token_program": "spl-token",
-   "token_account": "583Ej7kqmV1vA2o7SFxc9b42Vkm2cro1fyjeYDxJQ48U",
-   "symbol": "CERB",
-   "name": "Cerberus",
-   "image": "https://assets.geckoterminal.com/jfc9yrizojn6y0op8vamy19a5d72",
-   "amount": 1000000.0,
-   "decimals": 1,
-   "raw_amount": "10000000",
-   "price_usd": 5.937413958e-14,
-   "reserve_usd": 8.289530968104936,
-   "value_usd": 5.937413872946011e-08,
-   "value_uncapped_usd": 5.937413958000001e-08,
-   "exit_impact_pct": 1.4325090034143052e-06,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-14T23:31:10+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "token_account": "CHhiYZ2oTmgp5bgRoHWfhfsJk8uBZA5xABGXYa261A1V",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": null,
+   "basis_source": "unknown",
    "basis_received_at": null,
    "basis_note": null,
    "unrealized_pnl_usd": null,
@@ -2465,40 +1736,39 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/9ThwfwW6cM8trkjLffoKqCTeB3Vj1yTHVKCFa1ioTCoU"
+     "url": "https://www.geckoterminal.com/solana/tokens/AcV2T3mwLUqMiiqcsafVm35zwPQkmLrfRtaW3716Fzvi"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/9ThwfwW6cM8trkjLffoKqCTeB3Vj1yTHVKCFa1ioTCoU"
+     "url": "https://solscan.io/token/AcV2T3mwLUqMiiqcsafVm35zwPQkmLrfRtaW3716Fzvi"
     }
    ],
    "verdict": "BURN",
    "reasons": [
-    "Pool reserve $8.29",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
-   "mint": "HVZjwESsw9xci2Vyo56t1PUiQyYNdyyViwJMav6NiiDb",
+   "mint": "8PH1XWXyhvFWXWeixSbcWmfHX4uRJHQtcjnwkCgzfTkY",
    "token_program": "spl-token",
-   "token_account": "eUWS14GiZpcfEfZj28N32onVSy1aNiCEGE8MNatGaoR",
-   "symbol": "$GRIM",
-   "name": "GRIM",
-   "image": "https://assets.geckoterminal.com/0fkvfgpyq2ku99yh8vbmp4spv9lv",
-   "amount": 1.0,
-   "decimals": 9,
-   "raw_amount": "1000000000",
-   "price_usd": 1.695025215e-08,
-   "reserve_usd": 8.020042542486227,
-   "value_usd": 1.6950252078351743e-08,
-   "value_uncapped_usd": 1.695025215e-08,
-   "exit_impact_pct": 4.226973108573345e-07,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2025-12-12T15:24:39+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
-   "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "token_account": "FtA9ep3xwHHYdF5ujUF3hQdpRzWKZDfG8HbV65EwWBL7",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
+   "cost_basis_usd": null,
+   "basis_source": "unknown",
    "basis_received_at": null,
    "basis_note": null,
    "unrealized_pnl_usd": null,
@@ -2510,40 +1780,39 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/HVZjwESsw9xci2Vyo56t1PUiQyYNdyyViwJMav6NiiDb"
+     "url": "https://www.geckoterminal.com/solana/tokens/8PH1XWXyhvFWXWeixSbcWmfHX4uRJHQtcjnwkCgzfTkY"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/HVZjwESsw9xci2Vyo56t1PUiQyYNdyyViwJMav6NiiDb"
+     "url": "https://solscan.io/token/8PH1XWXyhvFWXWeixSbcWmfHX4uRJHQtcjnwkCgzfTkY"
     }
    ],
    "verdict": "BURN",
    "reasons": [
-    "Pool reserve $8.02",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   },
   {
-   "mint": "5yws7G9HJr1h7a1jXPiixqoG4dcFpYcuqmHSEJgMyvpX",
+   "mint": "a1U2dq7dTEMa3u6DhR6PWAjEWboEwNF12WbiBFfitLx",
    "token_program": "spl-token",
-   "token_account": "3fyV3bLUZwGB6N6DGPeBBXErjAeTke4xd8oEsfydjYW6",
-   "symbol": "YUVI",
-   "name": "Yuvi",
-   "image": "https://assets.geckoterminal.com/1fznxj828s84cq9t6clmi1xph7is",
-   "amount": 0.0012,
-   "decimals": 7,
-   "raw_amount": "12000",
-   "price_usd": 7.751859534e-06,
-   "reserve_usd": 6.373258030157661,
-   "value_usd": 9.302231413645437e-09,
-   "value_uncapped_usd": 9.302231440799998e-09,
-   "exit_impact_pct": 2.919144766971037e-07,
-   "volume_24h_usd": 0.0,
-   "last_trade_at": "2026-11-13T03:38:13+00:00",
-   "health": "likely_rug",
-   "next_step": "Burn it and close the account",
+   "token_account": "GCzJn3V6Hm1P7WELcgp8HBsNk79wKZXAzCEizjXN6dCk",
+   "symbol": null,
+   "name": null,
+   "image": null,
+   "amount": 0.0,
+   "decimals": 6,
+   "raw_amount": "0",
+   "price_usd": null,
+   "reserve_usd": null,
+   "value_usd": null,
+   "value_uncapped_usd": null,
+   "exit_impact_pct": null,
+   "volume_24h_usd": null,
+   "last_trade_at": null,
+   "health": "unknown",
+   "next_step": "Close it to get the rent back",
    "cost_basis_usd": 0.0,
-   "basis_source": "no_buy_on_record",
+   "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
    "basis_note": null,
    "unrealized_pnl_usd": null,
@@ -2555,17 +1824,16 @@
    "sources": [
     {
      "label": "GeckoTerminal",
-     "url": "https://www.geckoterminal.com/solana/tokens/5yws7G9HJr1h7a1jXPiixqoG4dcFpYcuqmHSEJgMyvpX"
+     "url": "https://www.geckoterminal.com/solana/tokens/a1U2dq7dTEMa3u6DhR6PWAjEWboEwNF12WbiBFfitLx"
     },
     {
      "label": "Solscan",
-     "url": "https://solscan.io/token/5yws7G9HJr1h7a1jXPiixqoG4dcFpYcuqmHSEJgMyvpX"
+     "url": "https://solscan.io/token/a1U2dq7dTEMa3u6DhR6PWAjEWboEwNF12WbiBFfitLx"
     }
    ],
    "verdict": "BURN",
    "reasons": [
-    "Pool reserve $6.37",
-    "Bag worth $0.00; closing returns ~0.002 SOL rent"
+    "Empty account: close it to reclaim its rent deposit"
    ]
   }
  ],
@@ -2574,6 +1842,6 @@
   "url": "https://www.coingecko.com/en/api"
  },
  "snapshot": true,
- "captured_at": "2026-12-11T18:25:12.651249+00:00",
- "source_call": "GET /positions/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY?network=mainnet&fresh=1"
+ "captured_at": "2026-12-11T21:27:38.822363+00:00",
+ "source_call": "GET /positions/F2vLKERgM6ySWJpt1A21KnZ3bSmhaHnMgyb9LJi3FVvm?network=mainnet&fresh=1"
 }

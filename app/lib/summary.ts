@@ -45,6 +45,34 @@ export function pnlText(b: ReturnType<typeof pnlBreakdown>): string | null {
   return `${bags(b.losers)} at a loss: ${formatUsd(b.loss)} · net ${formatUsd(b.net)} with ${b.winners} in profit`
 }
 
+/**
+ * The report hero leads with net P&L when any cost is known, else with rent (null = keep the rent hero).
+ * label is the pnlText wording without the net, since the big number already is the net.
+ */
+export function pnlHero(
+  b: ReturnType<typeof pnlBreakdown>,
+): { big: string; label: string; a11y: string; tone: 'loss' | 'profit' | 'flat' } | null {
+  if (!b) return null
+  const bags = (n: number) => `${n} bag${n === 1 ? '' : 's'}`
+  const label =
+    b.losers && b.winners
+      ? `${bags(b.losers)} at a loss: ${formatUsd(b.loss)} · ${b.winners} in profit`
+      : b.losers
+        ? `Loss on ${bags(b.losers)} with known cost`
+        : b.winners
+          ? `Up on ${bags(b.winners)} with known cost`
+          : 'No gain or loss on bags with known cost'
+  const big = formatUsd(b.net)
+  const tone = b.net < 0 ? 'loss' : b.net > 0 ? 'profit' : 'flat'
+  return { big, label, tone, a11y: `Net ${tone === 'loss' ? 'loss' : 'profit and loss'} ${big}. ${label}` }
+}
+
+/** Rent line under the P&L hero. */
+export function rentHeroLine(s: { rent_reclaimable_sol: number; dead_count: number }): string {
+  if (!(s.rent_reclaimable_sol > 0)) return 'Nothing to reclaim'
+  return `Get back ~${formatSol(s.rent_reclaimable_sol)} SOL from ${s.dead_count} dead account${s.dead_count === 1 ? '' : 's'}`
+}
+
 /** Held tokens (non-zero balance, not majors) and how many of them have no known cost. */
 export function costCoverage(positions: Position[]): { held: number; unknown: number } {
   const held = positions.filter((p) => p.raw_amount !== '0' && !isMajorMint(p.mint))

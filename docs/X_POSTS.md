@@ -33,8 +33,9 @@ Attach: an Autopsy row showing "Paid" and "-X% since it landed".
 
 > On a real mainnet wallet (snapshot, 11 Dec 2026):
 >
-> 4 airdrops were worth $2,383 the day they landed. $1,907 at capture.
-> 32 dead token accounts, about 0.065 SOL of rent to reclaim.
+> 1 bag bought for $9,656 is worth $466 and still trades: SELL.
+> 2 airdrops were worth $0.19 the day they landed. $0.70 at capture.
+> 17 dead token accounts, about 0.034 SOL of rent to reclaim.
 >
 > BURN needs a positive dead signal. Missing data gives REVIEW.
 
@@ -83,5 +84,5 @@ Attach: the result card showing SOL back.
 ## Notes
 
 - Do not write "partnered with CoinGecko" or anything that suggests endorsement (CoinGecko attribution guide).
-- Numbers in post 3/5 come from the snapshot in `app/fixtures/sample.json` (captured 11 Dec 2026 18:25 UTC). Keep the date with them. No other numbers.
+- Numbers in post 3/5 come from the snapshot in `app/fixtures/sample.json` (captured 11 Dec 2026 21:27 UTC). Keep the date with them. No other numbers.
 - No emojis needed. At most one, if any.

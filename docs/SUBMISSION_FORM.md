@@ -24,7 +24,7 @@ A Seeker app that shows what each Solana memecoin and airdrop cost you against w
 
 ## What role does CoinGecko API play?
 
-Every number and verdict comes from CoinGecko onchain data. Wallet PnL gives the average buy price, the cost basis for tokens the wallet bought. For tokens it never bought, wallet transfers find when they landed and pool OHLCV prices them at that minute, so each airdrop gets a value at receipt. `tokens/multi` with `top_pools` gives price, pool reserve and 24 h volume: the exit value and market health. Token info adds honeypot, mint authority and GT score as rug signals. On a real wallet snapshot (11 Dec 2026): 57 rows, 54 with a cost answer, 4 airdrops priced at receipt, 32 BURN, about 0.065 SOL rent to reclaim. The key stays on our backend.
+Every number and verdict comes from CoinGecko onchain data. Wallet PnL gives the average buy price, the cost basis for tokens the wallet bought. For tokens it never bought, wallet transfers find when they landed and pool OHLCV prices them at that minute, so each airdrop gets a value at receipt. `tokens/multi` with `top_pools` gives price, pool reserve and 24 h volume: the exit value and market health. Token info adds honeypot, mint authority and GT score as rug signals. On a real wallet snapshot (11 Dec 2026): 41 rows, 35 with a cost answer, 2 airdrops priced at receipt, 1 SELL, 17 BURN, about 0.034 SOL rent to reclaim. The key stays on our backend.
 
 ## How does your app use Solana (MWA or Seeker Connect)?
 

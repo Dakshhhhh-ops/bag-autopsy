@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { airdropLedger, formatUsd, pnlBreakdown, pnlText } from '@/lib/summary'
+import { airdropLedger, formatUsd, pnlBreakdown, pnlHero, pnlText, rentHeroLine } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -37,5 +37,48 @@ test('demo snapshot: net matches the summary and the airdrop line', () => {
   if (ledger && known.every((p) => p.basis_source === 'airdrop_value_at_receipt'))
     expect(Math.abs(b.net - (ledger.now - ledger.atReceipt))).toBeLessThan(1)
   expect(pnlText(b)).toContain(`net ${formatUsd(b.net)}`)
-  if (data.snapshot) expect(pnlText(b)).toBe('2 bags at a loss: -$584.13 · net -$475.74 with 2 in profit')
+  if (data.snapshot) {
+    // exact hero text, recounted from the snapshot's rows and the backend summary (no wallet-specific numbers)
+    const pnl = data.positions.map((p) => p.unrealized_pnl_usd).filter((v): v is number => Number.isFinite(v))
+    const losses = pnl.filter((v) => v < 0)
+    const winners = pnl.filter((v) => v > 0).length
+    expect(losses.length > 1 && winners > 0).toBe(true) // the demo shows losers and winners
+    expect(pnlText(b)).toBe(
+      `${losses.length} bags at a loss: ${formatUsd(losses.reduce((s, v) => s + v, 0))} · ` +
+        `net ${formatUsd(data.summary.unrealized_pnl_usd)} with ${winners} in profit`,
+    )
+  }
+})
+
+test('pnlHero: net is the big number, label keeps the pnlText wording without the net', () => {
+  const both = pnlHero(pnlBreakdown(rows(-10, -5, 4)))!
+  expect(both).toMatchObject({ big: '-$11.00', tone: 'loss', label: '2 bags at a loss: -$15.00 · 1 in profit' })
+  expect(both.a11y).toBe('Net loss -$11.00. 2 bags at a loss: -$15.00 · 1 in profit')
+  expect(pnlHero(pnlBreakdown(rows(-10)))!.label).toBe('Loss on 1 bag with known cost')
+  expect(pnlHero(pnlBreakdown(rows(20, 1)))).toMatchObject({
+    big: '$21.00',
+    tone: 'profit',
+    label: 'Up on 2 bags with known cost',
+  })
+  expect(pnlHero(pnlBreakdown(rows(0)))!.tone).toBe('flat')
+  // cost unknown everywhere: keep the rent hero
+  expect(pnlHero(pnlBreakdown(rows(null, null)))).toBeNull()
+})
+
+test('pnlHero on the demo fixture agrees with pnlText', () => {
+  const b = pnlBreakdown(data.positions)
+  const h = pnlHero(b)
+  if (!b) return expect(h).toBeNull()
+  expect(h!.big).toBe(formatUsd(b.net))
+  if (b.losers && b.winners) expect(pnlText(b)).toContain(h!.label.split(' · ')[0])
+})
+
+test('rentHeroLine', () => {
+  expect(rentHeroLine({ rent_reclaimable_sol: 0.0651, dead_count: 32 })).toBe(
+    'Get back ~0.0651 SOL from 32 dead accounts',
+  )
+  expect(rentHeroLine({ rent_reclaimable_sol: 0.00204, dead_count: 1 })).toBe(
+    'Get back ~0.00204 SOL from 1 dead account',
+  )
+  expect(rentHeroLine({ rent_reclaimable_sol: 0, dead_count: 0 })).toBe('Nothing to reclaim')
 })

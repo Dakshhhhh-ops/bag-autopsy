@@ -53,25 +53,15 @@ import {
   formatSol,
   formatUsd,
   isBurnable,
-  marketLine,
   needsValueConfirm,
   pnlBreakdown,
-  pnlText,
-  reserveLine,
+  pnlHero,
+  rentHeroLine,
   shareText,
   sinceLanded,
   valueConfirmTitle,
 } from '@/lib/summary'
-import {
-  LOADING_LINES,
-  burnResultLine,
-  deadBagsToSelect,
-  deadRentLamports,
-  paidLine,
-  rentLamports,
-  rowReasons,
-  showFrozenLine,
-} from '@/lib/ui'
+import { LOADING_LINES, burnResultLine, deadBagsToSelect, deadRentLamports, rentLamports, rowLines } from '@/lib/ui'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
@@ -145,7 +135,7 @@ export default function PositionsScreen() {
   const canAct = !!owner && source !== 'sample' && wallet === owner.toBase58() && data?.network === network
   // rows that turned KEEP or were hidden after selection do not count
   const selectedRows = rows.filter((p) => selected.has(p.token_account) && isBurnable(p))
-  const pnl = pnlText(pnlBreakdown(rows))
+  const hero = pnlHero(pnlBreakdown(rows))
   const coverage = costCoverage(rows)
   const ledger = airdropLedger(rows)
 
@@ -432,6 +422,13 @@ export default function PositionsScreen() {
     selling: busy === 'Sell',
   })
   const burnSol = sol(rentLamports(selectedRows, closeOnly))
+  const heroButton = isDemo ? (
+    <Btn title="Demo view: actions are off." disabled onPress={() => {}} />
+  ) : !canAct ? (
+    <Btn title="Connect this wallet to clean it" onPress={() => router.back()} />
+  ) : deadToSelect.length ? (
+    <Btn title={`Select ${deadToSelect.length} dead bag${deadToSelect.length === 1 ? '' : 's'}`} onPress={selectDead} />
+  ) : null
   // devnet kit results show next to the kit buttons, where the user is looking when they come back
   const kitStatus = status?.action === 'Airdrop' || status?.action === 'Mint test bags'
 
@@ -515,43 +512,59 @@ export default function PositionsScreen() {
         {data ? (
           <>
             <View style={[appStyles.card, { padding: 20 }]}>
-              <Text style={appStyles.muted}>
-                {data.summary.rent_reclaimable_sol > 0 ? 'You can get back' : 'Nothing to reclaim'}
-              </Text>
-              <Text
-                style={[appStyles.big, { color: colors.success }]}
-                accessibilityRole="header"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-              >
-                {data.summary.rent_reclaimable_sol > 0
-                  ? `${formatSol(data.summary.rent_reclaimable_sol)} SOL`
-                  : 'Wallet is clean'}
-              </Text>
-              {data.summary.rent_reclaimable_sol > 0 ? (
-                <Text style={appStyles.muted}>
-                  from {data.summary.dead_count} dead account{data.summary.dead_count === 1 ? '' : 's'}
-                </Text>
-              ) : null}
-              {isDemo ? (
-                <Btn title="Demo view: actions are off." disabled onPress={() => {}} />
-              ) : !canAct ? (
-                <Btn title="Connect this wallet to clean it" onPress={() => router.back()} />
-              ) : deadToSelect.length ? (
-                <Btn
-                  title={`Select ${deadToSelect.length} dead bag${deadToSelect.length === 1 ? '' : 's'}`}
-                  onPress={selectDead}
-                />
-              ) : null}
-              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
-              {pnl ? (
-                <Text style={appStyles.text}>{pnl}</Text>
-              ) : coverage.unknown ? (
-                <Text style={appStyles.text}>
-                  Cost unknown for {coverage.unknown} of {coverage.held} bags with a balance
-                </Text>
-              ) : null}
-              {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
+              {hero ? (
+                <>
+                  <Text
+                    style={[
+                      appStyles.big,
+                      {
+                        color:
+                          hero.tone === 'loss' ? colors.danger : hero.tone === 'profit' ? colors.success : colors.text,
+                      },
+                    ]}
+                    accessibilityRole="header"
+                    accessibilityLabel={hero.a11y}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {hero.big}
+                  </Text>
+                  <Text style={appStyles.text}>{hero.label}</Text>
+                  {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
+                  <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
+                  <Text style={[appStyles.text, { fontWeight: '600' }]}>{rentHeroLine(data.summary)}</Text>
+                  {heroButton}
+                </>
+              ) : (
+                <>
+                  <Text style={appStyles.muted}>
+                    {data.summary.rent_reclaimable_sol > 0 ? 'You can get back' : 'Nothing to reclaim'}
+                  </Text>
+                  <Text
+                    style={[appStyles.big, { color: colors.success }]}
+                    accessibilityRole="header"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {data.summary.rent_reclaimable_sol > 0
+                      ? `${formatSol(data.summary.rent_reclaimable_sol)} SOL`
+                      : 'Wallet is clean'}
+                  </Text>
+                  {data.summary.rent_reclaimable_sol > 0 ? (
+                    <Text style={appStyles.muted}>
+                      from {data.summary.dead_count} dead account{data.summary.dead_count === 1 ? '' : 's'}
+                    </Text>
+                  ) : null}
+                  {heroButton}
+                  <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
+                  {coverage.unknown ? (
+                    <Text style={appStyles.text}>
+                      Cost unknown for {coverage.unknown} of {coverage.held} bags with a balance
+                    </Text>
+                  ) : null}
+                  {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
+                </>
+              )}
               <Text style={appStyles.muted}>Estimate from CoinGecko data. Not tax or financial advice.</Text>
               <SeekerBadge address={wallet} network={network} />
               <Text style={appStyles.muted}>
@@ -726,6 +739,8 @@ function PositionRow({
   // a dead logo URL falls back to the initials circle underneath
   const [logoFailed, setLogoFailed] = useState(false)
   const pnl = p.unrealized_pnl_usd
+  const { detail, more } = rowLines(p)
+  const [open, setOpen] = useState(false)
   return (
     <Pressable
       accessibilityRole={selectable ? 'checkbox' : undefined}
@@ -797,17 +812,25 @@ function PositionRow({
           </Text>
         ) : null}
       </View>
-      <Text style={appStyles.muted}>{paidLine(p)}</Text>
-      {reserveLine(p) ? <Text style={appStyles.muted}>{reserveLine(p)}</Text> : null}
-      {rowReasons(p).map((r) => (
-        <Text key={r} style={appStyles.muted}>
-          · {r}
-        </Text>
-      ))}
-      {marketLine(p) ? <Text style={appStyles.muted}>{marketLine(p)}</Text> : null}
-      {p.next_step ? <Text style={appStyles.muted}>Next: {p.next_step}</Text> : null}
-      {showFrozenLine(p) ? <Text style={appStyles.muted}>Frozen by issuer: cannot be burned or closed.</Text> : null}
-      {p.close_blocked_reason ? <Text style={appStyles.muted}>Cannot close yet: {p.close_blocked_reason}.</Text> : null}
+      {detail ? <Text style={appStyles.muted}>{detail}</Text> : null}
+      {more.length ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={`${open ? 'Less' : 'More'} about ${p.symbol}`}
+          onPress={() => setOpen(!open)}
+          style={{ minHeight: 48, justifyContent: 'center' }}
+        >
+          <Text style={[appStyles.text, { fontWeight: '600' }]}>{open ? 'Less ▴' : 'More ▾'}</Text>
+        </Pressable>
+      ) : null}
+      {open
+        ? more.map((l) => (
+            <Text key={l} style={appStyles.muted}>
+              {l}
+            </Text>
+          ))
+        : null}
       {p.verdict === 'SELL' && canAct ? (
         network === 'mainnet' ? (
           <Btn title="Sell (Jupiter)" kind="ghost" busy={selling} onPress={onSell} />

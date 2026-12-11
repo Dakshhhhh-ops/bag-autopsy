@@ -1,8 +1,19 @@
 import { expect, test } from '@jest/globals'
-import { burnResultLine, deadBagsToSelect, deadRentLamports, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
+import {
+  burnResultLine,
+  deadBagsToSelect,
+  deadRentLamports,
+  marketDetail,
+  paidLine,
+  rentLamports,
+  rowLines,
+  rowReasons,
+  showFrozenLine,
+} from '@/lib/ui'
 import { NATIVE_MINT } from '@/lib/majors'
 import { formatSol } from '@/lib/summary'
-import { Position } from '@/lib/types'
+import { Position, PositionsResponse } from '@/lib/types'
+import sample from '@/fixtures/sample.json'
 
 const row = (over: Partial<Position> = {}): Position => ({
   mint: 'M',
@@ -86,4 +97,50 @@ test('burnResultLine only claims a receipt when a confirmed transaction was save
   expect(burnResultLine(1, [{ error: null }])).toBe('1 account closed. Receipt saved.')
   expect(burnResultLine(3, [])).toBe('3 accounts closed. No confirmed signature found, so no receipt was saved.')
   expect(burnResultLine(2, [{ error: 'not confirmed' }])).toContain('no receipt was saved')
+})
+
+test('rowLines: one detail line by verdict, the rest behind More', () => {
+  const burn = row({ reasons: ['Pool reserve $1', 'Bag worth $0.01'], next_step: 'Burn it', health: 'likely_rug' })
+  const b = rowLines(burn)
+  expect(b.detail).toBe('· Pool reserve $1')
+  expect(b.more).toEqual(['Paid: unknown', '· Bag worth $0.01', 'Market: Likely rug', 'Next: Burn it'])
+
+  const sell = rowLines(row({ verdict: 'SELL', reasons: ['At a loss of $5', 'Thin pool'], next_step: 'Sell it' }))
+  expect(sell.detail).toBe('Next: Sell it')
+  expect(sell.more).toEqual(['Paid: unknown', '· Thin pool'])
+
+  // a REVIEW row whose only reason is the P&L falls back to the next step
+  const review = rowLines(row({ verdict: 'REVIEW', reasons: ['At a loss of $5'], next_step: 'Check again' }))
+  expect(review.detail).toBe('Next: Check again')
+
+  // frozen or blocked rows lead with why they cannot be closed
+  expect(rowLines(row({ frozen: true, reasons: ['x'] })).detail).toBe('Frozen by issuer: cannot be burned or closed.')
+  expect(rowLines(row({ close_blocked_reason: 'withheld fees', reasons: ['x'] })).detail).toBe(
+    'Cannot close yet: withheld fees.',
+  )
+})
+
+test('marketDetail folds into a reason that already names the health and the cost', () => {
+  const rug = row({
+    health: 'likely_rug',
+    exit_impact_pct: 98,
+    reasons: ['Likely rug: no trade', 'Selling would cost ~98%'],
+  })
+  expect(marketDetail(rug)).toBeNull()
+  expect(rowLines(rug).more.some((l) => l.startsWith('Market:'))).toBe(false)
+  // same health, but the exit cost is new: keep the line
+  expect(marketDetail(row({ health: 'likely_rug', exit_impact_pct: 50, reasons: ['Likely rug'] }))).toBe(
+    'Market: Likely rug · selling costs ~50.0%',
+  )
+  expect(marketDetail(row({ health: 'thin_exit', reasons: ['Pool reserve $3'] }))).toBe('Market: Thin exit')
+})
+
+test('rowLines over the demo fixture: every row has at most one detail line and nothing is lost', () => {
+  for (const p of (sample as PositionsResponse).positions) {
+    const { detail, more } = rowLines(p)
+    expect(more).not.toContain(detail)
+    expect([detail, ...more]).toContain(paidLine(p))
+    for (const r of rowReasons(p)) expect([detail, ...more]).toContain(`· ${r}`)
+    if (p.next_step) expect([detail, ...more]).toContain(`Next: ${p.next_step}`)
+  }
 })
