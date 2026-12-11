@@ -108,6 +108,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "cost_basis_usd": basis, "basis_source": basis_source, "basis_received_at": None,
             "unrealized_pnl_usd": upnl, "gt_score": None, "frozen": a["frozen"],
             "is_native": a["is_native"], "close_blocked_reason": a["close_blocked_reason"],
+            "rent_lamports": a["lamports"],  # the real deposit, so the burn confirm states actual rent back
             "sources": _sources(mint, a["token_account"], network),
         }
         row["verdict"], row["reasons"] = judge(row, a)

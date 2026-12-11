@@ -55,7 +55,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN",
@@ -93,7 +94,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump",
@@ -130,7 +132,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -167,7 +170,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "4UAKiJ5pqdaSzUXbGETtjJ8s1HisznLZN2boCfBbNbUT",
@@ -204,7 +208,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
@@ -241,7 +246,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "2PGzsg8yeAXRA6i9WYztBs3YWdbr4jRbixM1oTZEArX7",
@@ -278,7 +284,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "ARsXQpTRdmQu2pQ8HeBxSXnEoWKh7TKvQsLohT4Pke5e",
@@ -315,7 +322,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     },
     {
       "mint": "CT4BJTcwKDa5P19Cq4uqDK8hcBwWooB2rnDyTAXvXT5K",
@@ -352,7 +360,8 @@
       ],
       "basis_received_at": null,
       "is_native": false,
-      "close_blocked_reason": null
+      "close_blocked_reason": null,
+      "rent_lamports": 2039280
     }
   ],
   "attribution": {

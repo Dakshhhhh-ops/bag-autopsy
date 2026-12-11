@@ -60,7 +60,7 @@ def by_mint(data):
     return {p["mint"]: p for p in data["positions"]}
 
 
-POSITION_KEYS = {"mint", "token_program", "token_account", "symbol", "name", "image", "amount", "decimals",
+POSITION_KEYS = {"rent_lamports", "mint", "token_program", "token_account", "symbol", "name", "image", "amount", "decimals",
                  "raw_amount", "price_usd", "reserve_usd", "value_usd", "value_uncapped_usd", "cost_basis_usd",
                  "basis_source", "unrealized_pnl_usd", "gt_score", "verdict", "reasons", "frozen", "sources",
                  "basis_received_at", "is_native", "close_blocked_reason"}

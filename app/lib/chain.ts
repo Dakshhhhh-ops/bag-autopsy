@@ -258,11 +258,26 @@ export async function landedBurnSignatures(
   return out
 }
 
-/** Accounts from the list that no longer exist on chain. */
-export async function closedAccounts(connection: Connection, accounts: PublicKey[]): Promise<Set<string>> {
+/**
+ * Accounts from the list that no longer exist on chain. Retries: right after the wallet hands control back,
+ * Android may not have restored the app's network yet (seen as "Unable to resolve host" on the first call).
+ */
+export async function closedAccounts(
+  connection: Connection,
+  accounts: PublicKey[],
+  waitMs = (attempt: number) => 1000 * attempt,
+): Promise<Set<string>> {
   const closed = new Set<string>()
   for (const batch of chunk(accounts, 100)) {
-    const infos = await connection.getMultipleAccountsInfo(batch)
+    let infos: Awaited<ReturnType<Connection['getMultipleAccountsInfo']>> | undefined
+    for (let attempt = 1; !infos; attempt++) {
+      try {
+        infos = await connection.getMultipleAccountsInfo(batch)
+      } catch (e) {
+        if (attempt >= 5) throw e
+        await new Promise((r) => setTimeout(r, waitMs(attempt)))
+      }
+    }
     infos.forEach((acc, i) => !acc && closed.add(batch[i].toBase58()))
   }
   return closed

@@ -127,6 +127,22 @@ test('closedAccounts reports only accounts that are gone', async () => {
   expect([...(await closedAccounts(conn, [a, b]))]).toEqual([b.toBase58()])
 })
 
+test('closedAccounts retries while the network is still coming back after the wallet', async () => {
+  const [a, b] = [key(), key()]
+  const { conn, getMultipleAccountsInfo } = fakeConnection(new Map([[a.toBase58(), tokenAcc(TOKEN_PROGRAM_ID)]]))
+  const offline = new Error('fetch failed: Unable to resolve host "api.devnet.solana.com"')
+  getMultipleAccountsInfo.mockRejectedValueOnce(offline).mockRejectedValueOnce(offline)
+  expect([...(await closedAccounts(conn, [a, b], () => 0))]).toEqual([b.toBase58()])
+  expect(getMultipleAccountsInfo).toHaveBeenCalledTimes(3)
+})
+
+test('closedAccounts gives up after 5 failed reads', async () => {
+  const { conn, getMultipleAccountsInfo } = fakeConnection(new Map())
+  getMultipleAccountsInfo.mockRejectedValue(new Error('offline'))
+  await expect(closedAccounts(conn, [key()], () => 0)).rejects.toThrow('offline')
+  expect(getMultipleAccountsInfo).toHaveBeenCalledTimes(5)
+})
+
 function chainConnection(legacy: [PublicKey, Acc][], t22: [PublicKey, Acc][]) {
   return {
     getParsedTokenAccountsByOwner: jest.fn(async (_o: PublicKey, { programId }: { programId: PublicKey }) => ({
