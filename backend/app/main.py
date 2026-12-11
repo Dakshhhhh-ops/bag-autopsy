@@ -181,7 +181,7 @@ def _stale(key: str) -> dict | None:
     last = coingecko.cached(f"last:{key}")
     if last is None:
         return None
-    note = f"Live data unavailable; showing the report from {last['generated_at']} UTC"
+    note = f"Live data unavailable; showing the report from {last['generated_at']} UTC."
     return {**last, "stale": True, "warnings": [note, *last.get("warnings", [])]}
 
 

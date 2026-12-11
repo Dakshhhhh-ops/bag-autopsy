@@ -89,7 +89,7 @@ export function Attribution() {
   )
 }
 
-export type Status = { ok: boolean; text: string } | null
+export type Status = { ok: boolean; text: string; action?: string } | null
 
 /** Runs an async action once at a time and keeps its outcome for inline display. */
 /** `network` turns known wallet failures into plain messages. */
@@ -105,9 +105,9 @@ export function useAction(network?: Network) {
     setStatus(null)
     try {
       const text = await fn()
-      if (text) setStatus({ ok: true, text })
+      if (text) setStatus({ ok: true, text, action: name })
     } catch (e) {
-      setStatus({ ok: false, text: actionErrorText(name, e, network) })
+      setStatus({ ok: false, text: actionErrorText(name, e, network), action: name })
     } finally {
       running.current = false
       setBusy(null)

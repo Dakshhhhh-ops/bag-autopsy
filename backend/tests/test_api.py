@@ -236,7 +236,7 @@ def test_pnl_page_failure_keeps_earlier_pages(client, monkeypatch):
     d = client.get(f"/positions/{WALLET}").json()
     p = by_mint(d)
     assert p[RUG]["basis_source"] == "coingecko_wallet_pnl" and p[MOON]["basis_source"] == "unknown"
-    assert "Cost basis data incomplete right now" in d["warnings"]
+    assert "Cost basis data incomplete right now." in d["warnings"]
     assert not calls("/transfers")  # incomplete PnL can't prove "never bought", so no airdrop lookup
 
 
@@ -262,7 +262,7 @@ def test_capped_counts_agree(client, monkeypatch):
     accounts = len(spl["result"]["value"]) + len(fx("rpc_token2022.json")["result"]["value"])
     assert s["positions"] + s["hidden_positions"] == accounts and s["hidden_positions"] > 0
     warn = next(w for w in d["warnings"] if "were priced" in w)
-    assert warn == f"Wallet holds {s['unpriced_mints'] + 2} different tokens with a balance; only the first 2 were priced"
+    assert warn == f"Wallet holds {s['unpriced_mints'] + 2} different tokens with a balance; only the first 2 were priced."
 
 
 def test_retries_429_from_coingecko_and_rpc(client, monkeypatch):
@@ -312,7 +312,7 @@ def test_demo_key_fallback_when_pro_key_rejected(client, monkeypatch):
     d = client.get(f"/positions/{WALLET}").json()
     assert d["coingecko_plan"] == "demo" and d["summary"]["priced"] == 6
     assert all(p["basis_source"] == "unknown" for p in d["positions"])  # PnL is not on Demo
-    assert "CoinGecko demo key in use: cost basis unavailable" in d["warnings"]
+    assert "CoinGecko demo key in use: cost basis unavailable." in d["warnings"]
     demo_calls = [c for c in CALLS if c.url.host == "api.coingecko.com"]
     assert demo_calls and all(c.headers["x-cg-demo-api-key"] == "demo-placeholder" for c in demo_calls)
     assert not [c for c in demo_calls if "/pnl" in str(c.url) or "/transfers" in str(c.url)]
@@ -453,7 +453,7 @@ def test_airdrop_timeout_marks_rows_not_burn(client, monkeypatch):
     d = client.get(f"/positions/{WALLET}").json()
     rug = by_mint(d)[RUG]
     assert rug["basis_note"] == "timed_out" and rug["verdict"] != "BURN"
-    assert "Some airdrop values timed out; their cost shows as unknown" in d["warnings"]
+    assert "Some airdrop values timed out; their cost shows as unknown." in d["warnings"]
 
 
 def test_timed_out_airdrop_stays_unknown_then_fills(client, monkeypatch):
@@ -470,7 +470,7 @@ def test_timed_out_airdrop_stays_unknown_then_fills(client, monkeypatch):
         rug = by_mint(d)[RUG]
         assert rug["basis_note"] == "timed_out" and rug["basis_source"] == "unknown"  # never a $0 fallback
         assert rug["cost_basis_usd"] is None and rug["verdict"] != "BURN"
-        assert "Some airdrop values timed out; their cost shows as unknown" in d["warnings"]
+        assert "Some airdrop values timed out; their cost shows as unknown." in d["warnings"]
         assert sum(d["summary"]["basis_counts"].values()) == len(d["positions"])
         deadline = _t.time() + 5
         while positions._background and _t.time() < deadline:
@@ -566,7 +566,7 @@ def test_unparseable_account_is_skipped_not_fatal(client, monkeypatch):
     monkeypatch.setattr("tests.test_api.fx", lambda n: spl if n == "rpc_spl.json" else json.loads((FX / n).read_text()))
     d = client.get(f"/positions/{WALLET}").json()
     assert d["summary"]["positions"] == 8
-    assert "1 spl-token accounts could not be read and are missing from this report" in d["warnings"]
+    assert "1 spl-token accounts could not be read and are missing from this report." in d["warnings"]
 
 
 def test_unexpected_crash_is_502_not_500(client, monkeypatch):

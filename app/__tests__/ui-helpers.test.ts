@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals'
 import { burnResultLine, deadBagsToSelect, deadRentLamports, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
 import { NATIVE_MINT } from '@/lib/majors'
+import { formatSol } from '@/lib/summary'
 import { Position } from '@/lib/types'
 
 const row = (over: Partial<Position> = {}): Position => ({
@@ -50,7 +51,7 @@ test('rentLamports uses exact rent, estimates wrapped SOL and unknowns, skips he
 })
 
 test('dead section rent matches the burn button and hero, not a flat count x 0.00204', () => {
-  // devnet test bags: 12 dead accounts that return 0.0091 SOL in all, not 12 x 0.00204
+  // devnet test bags: 12 dead accounts that return 0.00908 SOL in all, not 12 x 0.00204
   const dead = Array.from({ length: 12 }, (_, i) => row({ token_account: `d${i}`, rent_lamports: 757_000 }))
   const rows = [
     ...dead,
@@ -59,7 +60,7 @@ test('dead section rent matches the burn button and hero, not a flat count x 0.0
   ]
   expect(deadRentLamports(rows)).toBe(12 * 757_000)
   expect(deadRentLamports(rows)).toBe(rentLamports(dead)) // what "Select dead bags" then the burn button shows
-  expect((deadRentLamports(rows) / 1e9).toFixed(4)).toBe('0.0091')
+  expect(formatSol(deadRentLamports(rows) / 1e9)).toBe('0.00908')
   // close-only skips the same held rows the burn button skips
   expect(deadRentLamports([row({ raw_amount: '0', rent_lamports: 5 }), row({ rent_lamports: 7 })], true)).toBe(5)
 })

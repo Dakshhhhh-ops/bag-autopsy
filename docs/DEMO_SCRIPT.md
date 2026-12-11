@@ -14,7 +14,7 @@ Upload: YouTube unlisted or public. Check the link in a logged-out window.
 
 ## What the app really does (script only this)
 
-- The Autopsy screen opens on one big number: "Estimated unrealised loss (bags with known cost)". It shows "Unknown" if no row has a known cost. Directly under it, only when the wallet holds an airdrop with a value at receipt: "{count} airdrops were worth $x the day they landed. Now $y." Under that: rent you can reclaim in SOL, value now, cost where known, and any warnings.
+- The Autopsy screen opens on the rent you can get back, then the profit/loss line for bags with a known cost: "{n} bags at a loss: -$x · net -$y with {m} in profit". It is left out if no row has a known cost. Directly under it, only when the wallet holds an airdrop with a value at receipt: "{count} airdrops were worth $x the day they landed. Now $y." Under that: value now, cost where known, and any warnings.
 - Each row shows the token, a SELL / BURN / KEEP / REVIEW chip, "Now $x · cost $y (profit or loss)", and the reasons from the backend. For an airdrop the cost reads "value when received {date}" and the line ends with "· -X% since it landed".
 - SELL is one token at a time: tap **Sell (Jupiter)** on a SELL row and pick USDC or SKR, an in-app dialog shows the expected output and price impact, then one wallet approval. Mainnet only.
 - Burn & close: tick rows, tap **Burn & close N accounts**, confirm the in-app dialog, then one wallet request that holds every transaction (8 accounts per transaction).

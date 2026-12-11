@@ -88,12 +88,12 @@ def test_snapshot_script_gates_and_stamps():
     good = {"wallet": WALLET, "generated_at": "2026-12-11T00:00:00+00:00", "warnings": [],
             "summary": {"priced": 2}, "positions": []}
     assert problems(good) == []
-    assert problems({**good, "warnings": ["Cost basis data incomplete right now"]})
+    assert problems({**good, "warnings": ["Cost basis data incomplete right now."]})
     assert problems({**good, "summary": {"priced": 0}}) and problems({**good, "stale": True})
-    assert problems({**good, "warnings": ["Some airdrop values timed out; their cost shows as unknown"]})
-    cap = "Wallet holds 1052 different tokens with a balance; only the first 500 were priced"
+    assert problems({**good, "warnings": ["Some airdrop values timed out; their cost shows as unknown."]})
+    cap = "Wallet holds 1052 different tokens with a balance; only the first 500 were priced."
     assert problems({**good, "warnings": [cap]}) == []  # a complete report of a big wallet
-    assert problems({**good, "warnings": [cap, "Cost basis data incomplete right now"]})
+    assert problems({**good, "warnings": [cap, "Cost basis data incomplete right now."]})
     for note in ("timed_out", "lookup_failed"):
         assert problems({**good, "positions": [{"basis_note": note}]}) == [f"1 row(s) with airdrop lookup {note}"]
     for note in (None, "found", "no_receipt", "no_pool"):

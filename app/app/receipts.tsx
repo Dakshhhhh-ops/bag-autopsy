@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router'
 import { appStyles } from '@/constants/app-styles'
 import { Btn, Link, StatusLine, useAction } from '@/components/ui'
 import { loadReceipts } from '@/lib/receipts'
+import { accountsText } from '@/lib/summary'
 import { Receipt, receiptLabel, receiptsToCsv, solscanTxUrl } from '@/lib/csv'
 import { ellipsify } from '@/utils/ellipsify'
 
@@ -45,7 +46,7 @@ export default function ReceiptsScreen() {
           <View style={appStyles.card}>
             <Text style={appStyles.h2}>
               {receiptLabel(item)}{' '}
-              {item.accounts ? `· ${item.accounts} ${item.kind === 'burn-close' ? 'accounts' : 'ix'}` : ''}
+              {item.accounts ? `· ${item.kind === 'burn-close' ? accountsText(item.accounts) : `${item.accounts} ix`}` : ''}
             </Text>
             <Text style={appStyles.muted}>
               {new Date(item.at).toLocaleString()} · {item.network}

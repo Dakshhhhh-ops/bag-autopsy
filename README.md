@@ -68,7 +68,7 @@ For each token account in the wallet (SPL Token and Token-2022) the report shows
 
 **Value now** (`value_usd`) is what selling the whole bag would return: with v = price x amount and quote = reserve/2, exit value = quote x v / (v + quote) and price impact = v / (v + quote). This assumes a 50/50 constant-product pool; concentrated-liquidity pools differ. The spot number is kept as `value_uncapped_usd`. Profit or loss uses the exit value.
 
-**The big number** is "Estimated unrealised loss (bags with known cost)". It adds up the losses of rows with a known cost, and shows "Unknown", never $0.00, if there are none. Under it: the airdrop line ("{n} airdrops were worth $x the day they landed. Now $y."), "Estimate from CoinGecko data. Not tax or financial advice.", how many tokens have unknown cost, and the rent you can reclaim in SOL. **Share my autopsy** sends the same summary through the Android share sheet.
+**The profit/loss line** covers rows with a known cost: "{n} bags at a loss: -$x · net -$y with {m} in profit" (or "Loss on {n} bags with known cost: -$x" when none are in profit). It names both the losses and the net, so it agrees with the airdrop line, and it is left out, never shown as $0.00, when no row has a known cost. Under it: the airdrop line ("{n} airdrops were worth $x the day they landed. Now $y."), "Estimate from CoinGecko data. Not tax or financial advice.", how many tokens have unknown cost, and the rent you can reclaim in SOL. **Share my autopsy** sends the same summary through the Android share sheet.
 
 </details>
 

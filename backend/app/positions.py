@@ -74,21 +74,21 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         if unpriced:
             log.info("pricing capped", extra={"wallet": wallet, "mints": len(mints), "priced": MAX_PRICED_MINTS})
             warnings.append(f"Wallet holds {len(mints)} different tokens with a balance; only the first "
-                            f"{MAX_PRICED_MINTS} were priced")
+                            f"{MAX_PRICED_MINTS} were priced.")
         found, checked = await coingecko.markets(client, mints[:MAX_PRICED_MINTS])
         plan = coingecko.plan()  # read after the calls: a rejected pro key switches it to demo
         if plan is None:
-            warnings.append("CoinGecko key not set: prices unavailable")
+            warnings.append("CoinGecko key not set: prices unavailable.")
         else:
             missing = len(set(mints[:MAX_PRICED_MINTS]) - checked)
             if missing:
                 partial = True
-                warnings.append(f"Market data unavailable for {missing} tokens; they are marked REVIEW")
+                warnings.append(f"Market data unavailable for {missing} tokens; they are marked REVIEW.")
             if plan == "demo":
-                warnings.append("CoinGecko demo key in use: cost basis unavailable")
+                warnings.append("CoinGecko demo key in use: cost basis unavailable.")
             elif not pnl_complete:
                 partial = True
-                warnings.append("Cost basis data incomplete right now")
+                warnings.append("Cost basis data incomplete right now.")
     t2 = time.perf_counter()
 
     infos: dict[str, dict] = {}  # token info by mint, for the rows that got one
@@ -230,7 +230,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         _, pending = await asyncio.gather(run_infos(), run_airdrops())
         if pending:
             partial = True
-            warnings.append("Some airdrop values timed out; their cost shows as unknown")
+            warnings.append("Some airdrop values timed out; their cost shows as unknown.")
         for row, a, _ in visible:  # airdrop basis and token info both feed the verdict
             judge(row, a)
             row["gt_score"] = _f(infos.get(row["mint"], {}).get("gt_score"))

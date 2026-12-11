@@ -41,3 +41,11 @@ test('action errors use the plain wallet message only when a network is given', 
   expect(actionErrorText('Connect', notFound)).toBe('Connect failed: raw adapter text')
   expect(actionErrorText('Sell', new Error('Backend 500'), 'mainnet')).toBe('Sell failed: Backend 500')
 })
+
+test('a raw MWA Java timeout becomes plain text, also in the action status', () => {
+  const e = new Error('java.util.concurrent.TimeoutException: Timed out waiting for response with id=2')
+  const plain = 'The wallet did not answer in time. Nothing was sent unless it shows below; pull to refresh to check.'
+  expect(walletErrorMessage(e, 'mainnet')).toBe(plain)
+  expect(actionErrorText('Burn & close', e, 'mainnet')).toBe(`Burn & close failed: ${plain}`)
+  expect(actionErrorText('Burn & close', e, 'mainnet')).not.toContain('java.util')
+})

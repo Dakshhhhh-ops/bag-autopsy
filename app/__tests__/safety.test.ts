@@ -12,7 +12,7 @@ import {
 } from '@/lib/chain'
 import { NATIVE_MINT, USDC_MINT, USDT_MINT } from '@/lib/majors'
 import { JupQuote, assertPriceImpact, assertSwapTx } from '@/lib/jupiter'
-import { burnBatchText, rentBackText, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
+import { burnBatchText, formatSol, rentBackText, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import { deadRentLamports } from '@/lib/ui'
 import sample from '@/fixtures/sample.json'
@@ -229,7 +229,7 @@ test('Jupiter: swap tx must be paid by the owner, mainnet only', () => {
 
 test('batch confirm text lists symbols and shown value', () => {
   expect(burnBatchText([row(), row({ symbol: 'RUG', value_usd: 0.18 })])).toBe(
-    'ARSX, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
+    'ARSX, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts x about 0.00204 SOL each = about 0.00408 SOL.',
   )
 })
 
@@ -238,7 +238,7 @@ test('close-only confirm counts rent only for accounts that will close', () => {
     [row({ raw_amount: '0', rent_lamports: 2039280 }), row({ raw_amount: '5', rent_lamports: 2039280 })],
     true,
   )
-  expect(text).toContain('Rent back: 1 accounts x 0.00204 SOL = 0.0020 SOL.')
+  expect(text).toContain('Rent back: 1 account, 0.00204 SOL.')
   expect(text).toContain('1 with a balance will be skipped')
   expect(burnBatchText([row({ raw_amount: '5' })], true)).toContain('Rent back: none.')
   expect(burnBatchText([row({ raw_amount: '5' })])).not.toContain('skipped')
@@ -246,7 +246,7 @@ test('close-only confirm counts rent only for accounts that will close', () => {
 
 test('wrapped SOL is not counted as rent', () => {
   expect(rentBackText([row({ is_native: true, raw_amount: '2000000000', rent_lamports: 2_002_039_280 })])).toBe(
-    'Rent back: 1 accounts x about 0.0020 SOL each = about 0.0020 SOL.',
+    'Rent back: 1 account, about 0.00204 SOL.',
   )
 })
 
@@ -279,26 +279,27 @@ test('bundled fixture is a dated real snapshot, or a labelled example with no Co
 
 test('rent back per-account figure multiplies out to the shown total', () => {
   for (const [n, lamports, per, total] of [
-    [12, 761_760, '0.00076', '0.0091'],
-    [3, 2_039_280, '0.00204', '0.0061'],
+    [12, 761_760, '0.000762', '0.00914'],
+    [3, 2_039_280, '0.00204', '0.00612'],
+    [8, 2_039_280, '0.00204', '0.0163'],
   ] as const) {
     const rows = Array.from({ length: n }, () => row({ rent_lamports: lamports }))
     const text = rentBackText(rows)
     expect(text).toBe(`Rent back: ${n} accounts x ${per} SOL = ${total} SOL.`)
-    expect((Number(per) * n).toFixed(4)).toBe(total)
+    expect(formatSol(Number(per) * n)).toBe(total)
     // the same figure as the hero and the Dead header
-    expect((deadRentLamports(rows) / 1e9).toFixed(4)).toBe(total)
+    expect(formatSol(deadRentLamports(rows) / 1e9)).toBe(total)
   }
 })
 
 test('rent back uses exact lamports where known, else the per-account estimate', () => {
   expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2039280 })])).toBe(
-    'Rent back: 2 accounts x 0.00204 SOL = 0.0041 SOL.',
+    'Rent back: 2 accounts x 0.00204 SOL = 0.00408 SOL.',
   )
   expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2074080 })])).toBe(
-    'Rent back: 2 accounts at their exact rent = 0.0041 SOL.',
+    'Rent back: 2 accounts at their exact rent = 0.00411 SOL.',
   )
   expect(rentBackText([row({ rent_lamports: 2074080 }), row()])).toBe(
-    'Rent back: 1 accounts x 0.00207 SOL + 1 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
+    'Rent back: 1 account x 0.00207 SOL + 1 account x about 0.00204 SOL each = about 0.00411 SOL.',
   )
 })

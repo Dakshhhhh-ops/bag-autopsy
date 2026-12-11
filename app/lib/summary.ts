@@ -18,6 +18,33 @@ export function deadBagLoss(positions: Position[]): number | null {
   )
 }
 
+/**
+ * Losers, their loss, winners and the net over rows with a finite PnL.
+ * null when no row has a known PnL: "unknown" must never show as "$0.00".
+ */
+export function pnlBreakdown(
+  positions: Position[],
+): { losers: number; loss: number; winners: number; net: number } | null {
+  const pnl = positions.map((p) => p.unrealized_pnl_usd).filter((v): v is number => Number.isFinite(v))
+  if (!pnl.length) return null
+  const losses = pnl.filter((v) => v < 0)
+  return {
+    losers: losses.length,
+    loss: losses.reduce((s, v) => s + v, 0),
+    winners: pnl.filter((v) => v > 0).length,
+    net: pnl.reduce((s, v) => s + v, 0),
+  }
+}
+
+/** One line for the known-cost PnL that names the losses and the net, so it agrees with the airdrop line. */
+export function pnlText(b: ReturnType<typeof pnlBreakdown>): string | null {
+  if (!b || (Math.abs(b.net) < 1 && b.loss > -1)) return null
+  const bags = (n: number) => `${n} bag${n === 1 ? '' : 's'}`
+  if (!b.winners) return `Loss on ${bags(b.losers)} with known cost: ${formatUsd(b.loss)}`
+  if (!b.losers) return `Up ${formatUsd(b.net)} on ${bags(b.winners)} with known cost`
+  return `${bags(b.losers)} at a loss: ${formatUsd(b.loss)} · net ${formatUsd(b.net)} with ${b.winners} in profit`
+}
+
 /** Held tokens (non-zero balance, not majors) and how many of them have no known cost. */
 export function costCoverage(positions: Position[]): { held: number; unknown: number } {
   const held = positions.filter((p) => p.raw_amount !== '0' && !isMajorMint(p.mint))
@@ -65,9 +92,23 @@ export function burnBatchText(rows: Position[], closeOnly = false): string {
 const RENT_ESTIMATE_LAMPORTS = 2_039_280
 
 const isNative = (p: Position) => !!p.is_native || p.mint === NATIVE_MINT
-const sol = (lamports: number) => (lamports / LAMPORTS_PER_SOL).toFixed(4)
-// per-account rent at 5 decimals, so count x per rounds to the 4-decimal total shown next to it
-const perSol = (lamports: number) => String(Number((lamports / LAMPORTS_PER_SOL).toFixed(5)))
+
+/** SOL amount for display: 5 decimals under 0.01 SOL so small rent totals are not rounded away, else 4. */
+export function formatSol(sol: number): string {
+  return sol.toFixed(sol > 0 && sol < 0.01 ? 5 : 4)
+}
+
+export const accountsText = (n: number) => `${n} account${n === 1 ? '' : 's'}`
+
+const toSol = (lamports: number) => lamports / LAMPORTS_PER_SOL
+// per-account rent with just enough decimals that n x per rounds to the total shown next to it
+function perSol(lamports: number, n: number, total: string): string {
+  for (let d = 5; d < 9; d++) {
+    const per = Number(toSol(lamports).toFixed(d))
+    if (formatSol(per * n) === total) return String(per)
+  }
+  return String(toSol(lamports))
+}
 
 /**
  * Rent SOL the closes return: exact lamports where the row carries them, else the plain-account estimate.
@@ -76,17 +117,19 @@ const perSol = (lamports: number) => String(Number((lamports / LAMPORTS_PER_SOL)
 export function rentBackText(rows: Position[]): string {
   const known = rows.filter((p) => p.rent_lamports != null && !isNative(p)).map((p) => p.rent_lamports as number)
   const guessed = rows.length - known.length
-  const knownSum = known.reduce((s, l) => s + l, 0)
+  const about = guessed ? 'about ' : ''
+  const total = formatSol(toSol(known.reduce((s, l) => s + l, 0) + guessed * RENT_ESTIMATE_LAMPORTS))
+  if (!rows.length) return 'Rent back: none.'
+  if (rows.length === 1) return `Rent back: 1 account, ${about}${total} SOL.`
   const parts = []
   if (known.length)
     parts.push(
       known.every((l) => l === known[0])
-        ? `${known.length} accounts x ${perSol(known[0])} SOL`
-        : `${known.length} accounts at their exact rent`,
+        ? `${accountsText(known.length)} x ${perSol(known[0], known.length, formatSol(toSol(known[0] * known.length)))} SOL`
+        : `${accountsText(known.length)} at their exact rent`,
     )
-  if (guessed) parts.push(`${guessed} accounts x about 0.0020 SOL each`)
-  if (!parts.length) return 'Rent back: none.'
-  return `Rent back: ${parts.join(' + ')} = ${guessed ? 'about ' : ''}${sol(knownSum + guessed * RENT_ESTIMATE_LAMPORTS)} SOL.`
+  if (guessed) parts.push(`${accountsText(guessed)} x about ${toSol(RENT_ESTIMATE_LAMPORTS).toFixed(5)} SOL each`)
+  return `Rent back: ${parts.join(' + ')} = ${about}${total} SOL.`
 }
 
 /**
@@ -213,15 +256,15 @@ export function demoBanner(data: PositionsResponse, offline: boolean): string {
  * Only a shortened wallet address ever leaves the app.
  */
 export function shareText(data: PositionsResponse, rows: Position[], own: boolean): string {
-  const loss = deadBagLoss(rows)
+  const pnl = pnlText(pnlBreakdown(rows))
   const { held, unknown } = costCoverage(rows)
   const ledger = airdropLedger(rows)
   return [
     `${own ? 'My Solana bag autopsy' : 'Solana bag autopsy'} (${ellipsify(data.wallet, 4)})`,
-    `Estimated unrealised loss (bags with known cost): ${loss == null ? 'unknown' : formatUsd(loss)}`,
+    pnl ?? 'Profit/loss: unknown (no bag with known cost)',
     ...(ledger ? [airdropLedgerText(ledger)] : []),
     `Bags: ${held}${unknown ? `, ${unknown} of ${held} with unknown cost` : ''}`,
-    `Rent reclaimable: ${data.summary.rent_reclaimable_sol.toFixed(4)} SOL`,
+    `Rent reclaimable: ${formatSol(data.summary.rent_reclaimable_sol)} SOL`,
     'Estimate from CoinGecko data, not tax or financial advice.',
     SITE_URL,
   ].join('\n')

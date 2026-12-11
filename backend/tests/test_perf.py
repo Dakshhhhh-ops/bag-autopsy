@@ -152,7 +152,7 @@ def test_stale_on_rpc_failure(slow):
     assert r.status_code == 200
     d = r.json()
     assert d["stale"] is True and d["positions"] == first["positions"]
-    assert d["warnings"][0] == f"Live data unavailable; showing the report from {first['generated_at']} UTC"
+    assert d["warnings"][0] == f"Live data unavailable; showing the report from {first['generated_at']} UTC."
     assert "stale" not in coingecko.cached(f"report:{WALLET}:mainnet")  # never re-cached as fresh
 
 
@@ -207,7 +207,7 @@ def test_airdrop_timeout_keeps_background_work(slow, monkeypatch):
     with TestClient(main.app) as c:  # one event loop, so the background lookup outlives the first request
         d = c.get(f"/positions/{WALLET}").json()
         row = d["positions"][0]
-        assert "Some airdrop values timed out; their cost shows as unknown" in d["warnings"]
+        assert "Some airdrop values timed out; their cost shows as unknown." in d["warnings"]
         assert row["basis_note"] == "timed_out" and row["basis_source"] != "airdrop_value_at_receipt"
         assert row["verdict"] != "BURN"
         time.sleep(0.6)

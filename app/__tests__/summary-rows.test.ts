@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { basisTag, canAddToSelection, demoBanner, marketLine, reserveLine, shareText, SITE_URL } from '@/lib/summary'
+import { basisTag, canAddToSelection, demoBanner, formatSol, marketLine, pnlBreakdown, pnlText, reserveLine, shareText, SITE_URL } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -43,13 +43,14 @@ test('share text has the numbers and disclaimer, never the full wallet', () => {
   const t = shareText({ ...data, wallet }, data.positions, true)
   expect(t).not.toContain(wallet)
   expect(t).toContain('My Solana bag autopsy (7xKX..gAsU)')
-  expect(t).toContain('Estimated unrealised loss (bags with known cost): -$')
+  expect(t).toContain(pnlText(pnlBreakdown(data.positions)) as string)
+  expect(t).not.toContain('Estimated unrealised loss')
   expect(t).toMatch(/Bags: \d+/)
-  expect(t).toContain(`Rent reclaimable: ${data.summary.rent_reclaimable_sol.toFixed(4)} SOL`)
+  expect(t).toContain(`Rent reclaimable: ${formatSol(data.summary.rent_reclaimable_sol)} SOL`)
   expect(t).toContain('Estimate from CoinGecko data, not tax or financial advice.')
   expect(t).toContain(SITE_URL)
   const none = data.positions.map((p) => ({ ...p, unrealized_pnl_usd: null }))
-  expect(shareText({ ...data, wallet }, none, true)).toContain('(bags with known cost): unknown')
+  expect(shareText({ ...data, wallet }, none, true)).toContain('Profit/loss: unknown (no bag with known cost)')
   expect(shareText({ ...data, wallet }, data.positions, false)).toMatch(/^Solana bag autopsy/)
 })
 
@@ -62,7 +63,7 @@ test('share text uses the rows on screen and names unknown cost', () => {
   ]
   // a closed bag still in data.positions must not count
   const t = shareText({ ...data, positions: [...shown, held({ unrealized_pnl_usd: -999 })] }, shown, true)
-  expect(t).toContain('(bags with known cost): -$40.00')
+  expect(t).toContain('Loss on 1 bag with known cost: -$40.00')
   expect(t).toContain('Bags: 3, 2 of 3 with unknown cost')
 })
 

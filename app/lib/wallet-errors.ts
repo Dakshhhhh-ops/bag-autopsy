@@ -24,6 +24,9 @@ export function walletErrorMessage(e: unknown, network: Network): string | null 
   // Also seen on the right cluster when the blockhash expired (slow approval), so keep the original detail.
   if (/blockhash not found/i.test(formatError(e)))
     return `The transaction expired, or your wallet is on another network than the app (${network}). ${formatError(e)}`
+  // MWA surfaces a raw Java exception when the wallet never replies to a request
+  if (/TimeoutException|Timed out waiting for response/i.test(formatError(e)))
+    return 'The wallet did not answer in time. Nothing was sent unless it shows below; pull to refresh to check.'
   switch (field(e, 'code')) {
     case 'ERROR_WALLET_NOT_FOUND':
       return 'No Solana wallet app found on this phone. Install one that supports Mobile Wallet Adapter (Seed Vault Wallet on Seeker, Phantom, Solflare, or Fake Wallet for testing) and try again.'

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TARGETS = [ROOT / "backend" / "app" / "demo_fixture.json", ROOT / "app" / "fixtures" / "sample.json"]
 BASE58 = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
 TRIES, RETRY_WAIT = 3, 20
-CAP_NOTE = re.compile(r"Wallet holds \d+ different tokens with a balance; only the first \d+ were priced")
+CAP_NOTE = re.compile(r"Wallet holds \d+ different tokens with a balance; only the first \d+ were priced\.?")
 UNFINISHED = ("timed_out", "lookup_failed")  # airdrop lookups that did not settle: their cost is missing
 
 

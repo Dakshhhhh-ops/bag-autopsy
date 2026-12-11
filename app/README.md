@@ -11,7 +11,7 @@ The app talks only to the Bag Autopsy backend at `EXPO_PUBLIC_API_URL`. It holds
 ## What it does
 
 - **Home**: connect a wallet over MWA, X-ray any address read-only, or open the demo wallet. Mainnet / Devnet toggle.
-- **Autopsy**: one big number (unrealised loss on dead bags), rent you can reclaim, and every token with value now vs cost, a verdict (SELL / BURN / KEEP / REVIEW) and the reasons.
+- **Autopsy**: losses and net profit/loss on bags with known cost, rent you can reclaim, and every token with value now vs cost, a verdict (SELL / BURN / KEEP / REVIEW) and the reasons.
 - **Burn & close**: tick BURN / REVIEW rows, then burn + close in batches of 8 accounts per transaction, signed and sent through MWA `signAndSendTransactions` with `minContextSlot`. Amounts and token program are re-read from chain before signing. Rows still worth anything need a per-row confirm. No auto-retry: after sending, the app reads the accounts back from chain and reports what actually closed.
 - **Sell to USDC**: SELL rows on mainnet get a Jupiter quote (`lite-api.jup.ag/swap/v1`), confirm, then sign the returned versioned transaction over MWA.
 - **Devnet test kit**: "Request devnet airdrop" and "Mint me 10 test bags" (10 junk SPL tokens, the last one empty), so an empty Fake Wallet can test burn & close.

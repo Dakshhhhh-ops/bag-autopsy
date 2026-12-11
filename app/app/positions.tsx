@@ -44,16 +44,19 @@ import { walletErrorMessage } from '@/lib/wallet-errors'
 import { formatError } from '@/utils/format-error'
 import {
   airdropLedger,
+  accountsText,
   airdropLedgerText,
   burnBatchText,
   canAddToSelection,
   costCoverage,
-  deadBagLoss,
   demoBanner,
+  formatSol,
   formatUsd,
   isBurnable,
   marketLine,
   needsValueConfirm,
+  pnlBreakdown,
+  pnlText,
   reserveLine,
   shareText,
   sinceLanded,
@@ -74,7 +77,7 @@ import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
 
 const SAMPLE = sample as PositionsResponse
-const sol = (lamports: number) => (lamports / LAMPORTS_PER_SOL).toFixed(4)
+const sol = (lamports: number) => formatSol(lamports / LAMPORTS_PER_SOL)
 type BurnResult = { lamports: number; closed: number; txs: TxResult[]; network: Network }
 
 export default function PositionsScreen() {
@@ -142,7 +145,7 @@ export default function PositionsScreen() {
   const canAct = !!owner && source !== 'sample' && wallet === owner.toBase58() && data?.network === network
   // rows that turned KEEP or were hidden after selection do not count
   const selectedRows = rows.filter((p) => selected.has(p.token_account) && isBurnable(p))
-  const loss = deadBagLoss(rows)
+  const pnl = pnlText(pnlBreakdown(rows))
   const coverage = costCoverage(rows)
   const ledger = airdropLedger(rows)
 
@@ -211,7 +214,7 @@ export default function PositionsScreen() {
   function burnSelected() {
     const picked = selectedRows
     Alert.alert(
-      `Burn & close ${picked.length} accounts?`,
+      `Burn & close ${accountsText(picked.length)}?`,
       `${burnBatchText(picked, closeOnly)}\nMints: ${picked.map((p) => ellipsify(p.mint, 4, '…')).join(', ')}\n\nTokens are destroyed and the rent SOL comes back to you. This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
@@ -283,7 +286,7 @@ export default function PositionsScreen() {
     }
     // a plain decline with nothing landed: let useAction turn the wallet error into its plain message
     if (sendError && !closed.size && !results.length) throw sendError
-    const parts = [`Closed ${closed.size} account${closed.size === 1 ? '' : 's'} · +${sol(back)} SOL back.`]
+    const parts = [`Closed ${accountsText(closed.size)} · +${sol(back)} SOL back.`]
     if (closed.size < targets.length) parts.push(`${targets.length - closed.size} still open.`)
     if (skipped.length)
       parts.push(`Skipped ${skipped.length}: ${[...new Set(skipped.map((s) => s.reason))].join(', ')}.`)
@@ -429,6 +432,8 @@ export default function PositionsScreen() {
     selling: busy === 'Sell',
   })
   const burnSol = sol(rentLamports(selectedRows, closeOnly))
+  // devnet kit results show next to the kit buttons, where the user is looking when they come back
+  const kitStatus = status?.action === 'Airdrop' || status?.action === 'Mint test bags'
 
   return (
     <View style={appStyles.screen}>
@@ -479,7 +484,7 @@ export default function PositionsScreen() {
                 const tx = burnResult.txs.find((r) => !r.error)
                 void Share.share({
                   message:
-                    `Bag Autopsy reclaimed ${sol(burnResult.lamports)} SOL from ${burnResult.closed} dead bags on Solana. ${
+                    `Bag Autopsy reclaimed ${sol(burnResult.lamports)} SOL from ${burnResult.closed} dead bag${burnResult.closed === 1 ? '' : 's'} on Solana. ${
                       tx ? solscanTxUrl(tx.signature, burnResult.network) : ''
                     }`.trim(),
                 })
@@ -510,7 +515,9 @@ export default function PositionsScreen() {
         {data ? (
           <>
             <View style={[appStyles.card, { padding: 20 }]}>
-              <Text style={appStyles.muted}>You can get back</Text>
+              <Text style={appStyles.muted}>
+                {data.summary.rent_reclaimable_sol > 0 ? 'You can get back' : 'Nothing to reclaim'}
+              </Text>
               <Text
                 style={[appStyles.big, { color: colors.success }]}
                 accessibilityRole="header"
@@ -518,7 +525,7 @@ export default function PositionsScreen() {
                 adjustsFontSizeToFit
               >
                 {data.summary.rent_reclaimable_sol > 0
-                  ? `${data.summary.rent_reclaimable_sol.toFixed(4)} SOL`
+                  ? `${formatSol(data.summary.rent_reclaimable_sol)} SOL`
                   : 'Wallet is clean'}
               </Text>
               {data.summary.rent_reclaimable_sol > 0 ? (
@@ -537,8 +544,8 @@ export default function PositionsScreen() {
                 />
               ) : null}
               <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
-              {loss != null && loss <= -1 ? (
-                <Text style={appStyles.text}>Paper loss on bags with known cost: {formatUsd(loss)}</Text>
+              {pnl ? (
+                <Text style={appStyles.text}>{pnl}</Text>
               ) : coverage.unknown ? (
                 <Text style={appStyles.text}>
                   Cost unknown for {coverage.unknown} of {coverage.held} bags with a balance
@@ -564,7 +571,7 @@ export default function PositionsScreen() {
               ))}
             </View>
 
-            <StatusLine status={status} />
+            <StatusLine status={kitStatus ? null : status} />
 
             {rows.length ? (
               <>
@@ -621,6 +628,7 @@ export default function PositionsScreen() {
                   busy={busy === 'Mint test bags'}
                   onPress={() => void run('Mint test bags', mintTestBags)}
                 />
+                {kitStatus ? <StatusLine status={status} /> : null}
               </View>
             ) : null}
             {source !== 'sample' && mode !== 'demo' ? (
@@ -753,9 +761,11 @@ function PositionRow({
         )}
         <View style={{ flex: 1 }}>
           <Text style={appStyles.h2}>{p.symbol}</Text>
-          <Text style={appStyles.muted} numberOfLines={1}>
-            {p.name}
-          </Text>
+          {p.name && p.name !== p.symbol ? (
+            <Text style={appStyles.muted} numberOfLines={1}>
+              {p.name}
+            </Text>
+          ) : null}
         </View>
         <Chip verdict={p.verdict} />
         {selectable ? (

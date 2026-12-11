@@ -50,7 +50,7 @@ async def _program(client: httpx.AsyncClient, wallet: str, network: str, program
         values = body["result"]["value"]
     except (httpx.HTTPError, RuntimeError, ValueError, KeyError, TypeError) as e:
         log.warning("token accounts call failed", extra={"program": label, "error": net.redact(repr(e))})
-        return None, [f"Could not read {label} accounts from Solana RPC; they are missing from this report"]
+        return None, [f"Could not read {label} accounts from Solana RPC; they are missing from this report."]
     out, bad = [], 0
     for acc in values:
         try:
@@ -59,7 +59,7 @@ async def _program(client: httpx.AsyncClient, wallet: str, network: str, program
             bad += 1
     if bad:
         log.warning("unparsed token accounts skipped", extra={"program": label, "count": bad})
-        return out, [f"{bad} {label} accounts could not be read and are missing from this report"]
+        return out, [f"{bad} {label} accounts could not be read and are missing from this report."]
     return out, []
 
 
