@@ -69,7 +69,7 @@ Voice:
 Picture: hold on a SELL row, then a BURN row, then a REVIEW row, so their reasons are readable.
 
 Voice:
-> "Bag Autopsy reads every token account in the wallet. Our backend asks CoinGecko's onchain API for each token's price and pool reserve. Value is capped at the pool reserve, because you can't sell more than the pool holds. Cost comes from CoinGecko's wallet PnL, or for airdrops, the price when the tokens arrived."
+> "Bag Autopsy reads every token account in the wallet. Our backend asks CoinGecko's onchain API for each token's price and pool reserve. Value is what selling the whole bag into that pool would return, not price times amount. Cost comes from CoinGecko's wallet PnL, or for airdrops, the price when the tokens arrived."
 >
 > "Then each bag gets a verdict. SELL: you're at a loss and the pool has at least a thousand dollars in it. BURN: the pool has less than fifty dollars, or the account is empty. KEEP: in profit, or a major token. REVIEW: something is missing, so the app never calls it dead. You decide."
 

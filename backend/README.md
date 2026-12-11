@@ -6,11 +6,13 @@ Backend for the Bag Autopsy Android app. It reads a wallet's SPL and Token-2022 
 
 ```bash
 cd backend
-pip install -r requirements.txt
-cp .env.example .env          # then put your key in .env, or export the vars
+pip install -r requirements-dev.txt   # runtime deps (pinned) + pytest
+cp .env.example .env                  # then put your key in .env, or export the vars
 uvicorn app.main:app --reload --port 8000
-python -m pytest -q           # tests use recorded fixtures, no network
+python -m pytest -q                   # tests use recorded fixtures, no network (217 passed)
 ```
+
+`requirements.txt` holds only the runtime deps pinned to exact versions (fastapi, uvicorn[standard], httpx); pytest lives in `requirements-dev.txt`. Render's build still uses `requirements.txt`.
 
 The app does not load `.env` by itself. Export the variables in your shell or let your host set them.
 
@@ -24,7 +26,11 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 | `MAX_PRICED_MINTS` | `150` | Held mints priced per report (majors first, then tokens in the wallet's PnL). The rest are REVIEW with a "Not priced" reason |
 | `RPC_URL` | `https://api.mainnet-beta.solana.com` | Mainnet RPC |
 | `DEVNET_RPC_URL` | `https://api.devnet.solana.com` | Devnet RPC |
-| `DEMO_WALLET` | empty | Wallet for `GET /demo` |
+| `MAX_AIRDROP_LOOKUPS` | `25` | Airdrop basis lookups per report |
+| `AIRDROP_TIMEOUT_S` | `5` | Seconds a report waits for airdrop lookups. Unfinished ones keep running and fill the 24 h cache for the next request |
+| `REPORT_DEADLINE_S` | `20` | A report that takes longer returns 504 "Report took too long, try again in a moment", or the last complete report for that wallet if one exists |
+| `CG_MAX_CONCURRENCY` | `24` | CoinGecko calls in flight per process |
+| `DEMO_WALLET` | empty | Optional. `GET /demo` keeps a background-refreshed live copy (at most one refresh per 15 min) and serves it when newer than the stored report |
 | `RATE_LIMIT_PER_MIN` | `30` | Per IP, in memory. The IP is the last `X-Forwarded-For` hop (the one Render adds), else the socket address |
 | `RENDER_GIT_COMMIT` | set by Render | Shown by `GET /version` |
 
@@ -32,8 +38,8 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 
 - `GET /health` returns `{"ok": true, "coingecko_key": bool, "coingecko_plan": "pro"|"demo"|null}`.
 - `GET /version` returns `{"app": "bag-autopsy-api", "git_sha": "<RENDER_GIT_COMMIT or null>"}`.
-- `GET /positions/{wallet}?network=mainnet|devnet` returns the full report, cached for 60 s per wallet and network. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
-- `GET /demo` returns the report for `DEMO_WALLET`. If that is unset or nothing could be priced, it serves `app/demo_fixture.json`.
+- `GET /positions/{wallet}?network=mainnet|devnet&fresh=` returns the full report, cached for 60 s per wallet and network (`fresh=1` skips the cache, for after a sell or burn). Concurrent requests for the same wallet, including `fresh=1`, share one build; all upstream calls share one pooled HTTP client and the two token programs are read in parallel. When live data fails (Solana RPC down, or the deadline is hit) and a complete report for the wallet was built in the last 30 minutes, it returns that report with `"stale": true` and a first warning "Live data unavailable; showing the report from <generated_at> UTC". Fresh reports carry no `stale` key. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
+- `GET /demo` answers at once from the stored report in `app/demo_fixture.json`, or from the live `DEMO_WALLET` copy when that is newer. A captured snapshot carries `snapshot: true`, `captured_at` and `source_call`; until one is captured the file holds example rows.
 - `GET /token/{mint}` returns the CoinGecko facts behind a verdict for the detail view: `price_usd`, `reserve_usd`, `gt_score`, `gt_score_details`, `gt_verified`, `mint_authority`, `freeze_authority`, `is_honeypot`, `holders_count`, plus `field_sources` (the CoinGecko endpoint and field each value came from), `sources` links and `attribution`. 400 for a bad address, 404 if CoinGecko has not indexed it, 502 if CoinGecko is down, 503 with no key.
 
 ### Report fields added in v2 (all additive)
@@ -46,8 +52,9 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 ### Cost basis
 
 - `coingecko_wallet_pnl`: the wallet bought the token. Basis is `average_buy_price_usd * amount` (Analyst plan or above, all pages read).
-- `airdrop_value_at_receipt`: PnL is complete and shows no buy, so the tokens were received. The backend finds the newest inbound transfers that cover the current amount (searching back about 174 days in 29-day windows), prices each at its receipt time from the token's top pool OHLCV (minute candle, else hour; the candle must be within a day of the receipt), and sums them. Done for at most 10 visible positions per report.
-- `unknown` in every other case: no key, demo key, PnL incomplete, receipts not found, more than 3 receipts needed, no pool, or no price near the receipt time. Nothing is guessed.
+- `airdrop_value_at_receipt`: PnL is complete and shows no buy, so the tokens were received. The backend finds the newest inbound transfers that cover the current amount (searching back about 174 days in 29-day windows), prices each at its receipt time from the token's top pool OHLCV (minute candle, else one hourly call covering the day around the receipt), and sums them. Up to 25 tokens per report, 8 at a time; results are cached 24 h per token and held amount, a failed lookup 60 s.
+- `no_buy_on_record`: PnL is complete and shows no buy, but no receipt value was found. `cost_basis_usd` is 0, it is left out of the PnL totals, and the verdict is not changed by it (REVIEW, or BURN on a dead signal; never KEEP or SELL). `basis_note` says why: `no_pool`, `no_receipt`, `too_many_receipts`, `no_price_at_receipt`, `lookup_failed`, `timed_out` or `not_tried`.
+- `unknown` in every other case: no key, demo key, PnL incomplete, majors, frozen or empty accounts. Nothing is guessed. `summary.basis_counts` counts rows per basis.
 
 ### Failure handling
 
@@ -55,29 +62,21 @@ CoinGecko and RPC calls time out after 10 s and retry 429, 5xx and network error
 
 ### Logs
 
-One JSON object per line on stderr (`ts`, `level`, `logger`, `msg`, plus fields such as `path`, `status`, `ms`). Query strings are stripped from logged URLs and errors, so RPC keys in `?api-key=` never reach the logs.
+One JSON object per line on stderr (`ts`, `level`, `logger`, `msg`, plus fields such as `path`, `status`, `ms`). Query strings are stripped from logged URLs and errors, so RPC keys in `?api-key=` never reach the logs. Wallet addresses, including in the request path and errors, are shortened to their first and last four characters.
 
-The shipped `app/demo_fixture.json` uses real token accounts but schema-shaped sample prices. To refresh it with live data once a key is set:
+### Demo snapshot
 
 ```bash
-curl http://localhost:8000/positions/$DEMO_WALLET > app/demo_fixture.json
+python scripts/snapshot_demo.py <wallet>          # or set DEMO_WALLET; --api http://127.0.0.1:8000 for a local server
 ```
+
+It calls `GET /positions/<wallet>?network=mainnet&fresh=1` on the public API and writes the result, marked as a snapshot, to `app/demo_fixture.json` and `../app/fixtures/sample.json`. It writes nothing if the report is stale, carries a warning, or has no priced rows. No keys are read.
 
 ## Verdict rules
 
-They live in `app/verdict.py` and run in this order:
+They live in `app/verdict.py`; the full table, market health rules and exit value maths are in the root [README](../README.md) and [API_NOTES.md](API_NOTES.md). The safety rule: a held token is BURN only on a positive dead signal (indexed, pool reserve under $50, bag under $1 at spot, no CoinGecko coin listing, not stable-like). Missing data gives REVIEW. Majors are checked before any market data.
 
-1. A frozen account gets REVIEW ("Frozen by issuer").
-2. A zero balance gets BURN, meaning close the account to get its rent back.
-3. A major token (USDC, USDT, wrapped or staked SOL, JUP, BONK, WIF, JTO, PYTH, RAY) gets KEEP. This runs before any market check, so missing or odd market data can never burn a major.
-4. If CoinGecko did not answer, the token gets REVIEW.
-5. A token CoinGecko has not indexed gets REVIEW. Unknown tokens are never burned.
-6. A pool reserve under $50 gets BURN.
-7. An unknown cost basis gets REVIEW.
-8. Profit, or a loss under one cent, gets KEEP.
-9. A loss with a pool reserve of at least $1,000 gets SELL. A loss in a thinner pool gets REVIEW.
-
-`value_usd` is `min(price * amount, reserve_usd)`, because you cannot sell more than the pool holds. `value_uncapped_usd` keeps the raw number.
+`value_usd` is the exit value from a 50/50 constant-product pool model, not spot times amount; `value_uncapped_usd` keeps the spot number.
 
 ## Deploy (Render)
 

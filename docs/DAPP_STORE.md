@@ -29,7 +29,7 @@ Sources (checked 9 Dec 2026):
 | Support email + contact email | | [ ] | see TODO below |
 | Package name | must exactly match the APK application ID, case-sensitive, unique, can't be changed later | [x] | `com.dakshwadhwa.bagautopsy` (`app/app.json` `android.package`) |
 
-Release screenshots folder: `docs/img/release/` (TODO: 4 to 8 portrait PNGs taken from the release APK, all the same size, named `01-...png` in listing order).
+Screenshots: `docs/img/` (`01-home.png` to `08-receipts.png`; 06 and 08 were taken on an earlier build). For the listing, retake 4 to 8 portrait PNGs from the release APK, all the same size, into `docs/img/release/` named `01-...png` in listing order.
 TODO: support and contact email.
 
 The three pages are in `site/` and deploy to GitHub Pages through `.github/workflows/pages.yml` on a push to `main`. Open each one in a private window before submitting. Broken or unreachable links are the two named common rejection reasons.
@@ -37,7 +37,7 @@ The three pages are in `site/` and deploy to GitHub Pages through `.github/workf
 ### Privacy policy must cover
 
 - The app sends only the public wallet address (and the network) to our backend, which reads the token accounts from Solana RPC and prices them with CoinGecko.
-- Backend logs (`backend/app/main.py`, `backend/app/net.py`): one JSON line per request with method, path (the path holds the wallet address), status and time taken; warnings on failed upstream calls, which can include the wallet address. Query strings are stripped from logged URLs and errors, so RPC keys never reach the logs. Uvicorn's own access log, on by default, also prints the client IP. Logs go to stderr and are kept by the host (Render) for its retention period. `site/privacy.html` already says this.
+- Backend logs (`backend/app/main.py`, `backend/app/net.py`): one JSON line per request with method, path (the path holds the wallet address), status and time taken; warnings on failed upstream calls. Wallet addresses in the path and in errors are shortened to their first and last four characters. Query strings are stripped from logged URLs and errors, so RPC keys never reach the logs. Uvicorn's own access log, on by default, also prints the client IP. Logs go to stderr and are kept by the host (Render) for its retention period. `site/privacy.html` already says this.
 - No private keys or seed phrases are ever seen. Signing happens in the wallet over MWA.
 - Receipts are stored only on the device (AsyncStorage). The CSV is built on the device and shared through the Android share sheet.
 - Third parties called: CoinGecko API (via our backend), Jupiter `lite-api.jup.ag` (swap quotes and transactions, called from the app), Solana RPC (default public endpoints `api.mainnet-beta.solana.com` and `api.devnet.solana.com`, from both the backend and the app; the backend's can be changed with `RPC_URL` and `DEVNET_RPC_URL`), Solscan (links only).

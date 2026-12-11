@@ -1,132 +1,143 @@
 # Bag Autopsy
 
-See what your Solana memecoins and airdrops cost you and what they are worth now, then sell the losers to USDC or burn and close the dead ones to get the rent back.
+Bag Autopsy shows what each Solana memecoin and airdrop cost you against what it is worth now. For tokens you bought, cost is CoinGecko's wallet PnL average buy price. For airdrops, it is the token's pool price at the minute it reached your wallet. Then sell the losers to USDC or SKR, or burn and close the dead ones to get the rent back.
 
-Native Android app (Expo) for Solana Seeker, with a FastAPI backend that reads CoinGecko onchain data. Built for the Long Tail hackathon, Seeker Mobile Apps track.
+Native Android app (Expo + Mobile Wallet Adapter) for Solana Seeker, with a small FastAPI backend that holds the CoinGecko key. Built from scratch for the Long Tail hackathon, starting 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
 
-## For judges
+**[Download APK](<!-- TODO APK_URL -->)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-APK: (release link added on release day)
+<img src="docs/img/01-home.png" width="200" alt="Home screen"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm"> <img src="docs/img/03-xray.png" width="200" alt="Autopsy report for a pasted address"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts with Solscan links">
+<!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->
 
-Demo video: (link added on release day)
+## Try it in 3 steps
 
-Test path, no real funds needed:
+1. Tap **Open demo autopsy** on the home screen. No wallet, read-only. A banner says whether it is a dated snapshot of a real mainnet wallet or example rows.
+2. Devnet (the app always opens on it): install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, your address is copied to the clipboard and faucet.solana.com opens: paste it there, request SOL, come back and pull to refresh.
+3. Tick the BURN rows, tap **Burn & close**, approve. A result card shows the SOL that came back; **Receipts** has the Solscan links.
 
-1. Install the APK, and an MWA wallet on the same device or emulator. Solana Mobile's Fake Wallet works ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)).
-2. Open Bag Autopsy. Devnet is selected by default. Tap **Connect wallet** and approve. On the Autopsy screen, tap **Request devnet airdrop (1 SOL)** if the wallet is empty (minting needs about 0.05 devnet SOL), then tap **Mint me 10 test bags** and approve.
-3. Tick the test rows, tap **Burn & close N accounts**, confirm, and approve in the wallet. The rows disappear and the rent comes back. Open **Receipts** from the home screen for the Solscan links and **Export CSV**.
+Read-only alternative: switch to **Mainnet** and paste any address into **X-ray any address**.
 
-Read-only instead: on the home screen tap **Try the demo wallet**, or switch to **Mainnet** and paste any address into **X-ray any address**. No wallet connection is needed and all actions are off.
+## Why it matters
 
-## What it shows
+Every token account holds about 0.002 SOL of rent. A wallet full of dead memecoins has that SOL locked in accounts nobody will buy from. Airdrops look free, so nobody knows what they lost on them. Under the big number the Autopsy screen says "{n} airdrops were worth $x the day they landed. Now $y.", and each airdrop row ends with "-X% since it landed".
 
-For each token account in the wallet (SPL Token and Token-2022), the Autopsy screen shows value now, cost, profit or loss, a verdict and the reasons behind it.
+## Why not a wallet cleaner?
 
-**Cost** has two bases (`backend/app/positions.py`, `backend/app/coingecko.py`):
-
-- `coingecko_wallet_pnl`: the wallet bought the token. Cost is CoinGecko's wallet PnL `average_buy_price_usd` times the amount held now.
-- `airdrop_value_at_receipt`: CoinGecko's wallet PnL is complete and shows no buy, so the tokens were received. The backend finds the newest inbound transfers that cover the amount held (at most 3 receipts, searched back in 29-day windows, up to 6 windows), prices each one at its receipt time from the token's top pool OHLCV (minute candle, else hour; the candle must be within 24 hours of the receipt), and sums them.
-- Otherwise cost is unknown. Nothing is guessed.
-
-**Value now** is `min(price x amount, pool reserve)`, using the token's `total_reserve_in_usd` across all its pools. The reason, as the code puts it: "You cannot sell more than the pool holds, so value is capped by the reserve." The uncapped number is kept as `value_uncapped_usd`.
-
-**The big number** at the top is labelled "Estimated unrealised loss (bags with known cost)". It adds up the losses of the rows whose cost is known. If no row has a known cost it shows "Unknown", never $0.00. Under it: "Estimate from CoinGecko data. Not tax or financial advice.", how many held tokens have unknown cost, and the rent you can reclaim in SOL.
-
-## Verdicts
-
-Rules live in `backend/app/verdict.py`. They run top to bottom and the first match wins:
-
-| # | Condition | Verdict |
-|---|---|---|
-| 1 | Account is frozen | REVIEW ("Frozen by issuer") |
-| 2 | Balance is 0 | BURN (close the empty account for its rent) |
-| 3 | Token is a major (USDC, USDT, wrapped SOL, mSOL, JitoSOL, bSOL, JUP, BONK, WIF, JTO, PYTH, RAY, PYUSD, WETH, cbBTC, SKR) | KEEP |
-| 4 | CoinGecko did not answer for this token | REVIEW |
-| 5 | CoinGecko has not indexed the token | REVIEW |
-| 6 | Pool reserve under $50 | BURN |
-| 7 | Cost unknown | REVIEW |
-| 8 | Profit, or a loss under one cent (break-even) | KEEP |
-| 9 | Loss and pool reserve of $1,000 or more | SELL (with a "check the price impact" note when the uncapped value is over half the reserve) |
-| 10 | Loss and pool reserve under $1,000 | REVIEW |
-
-Safety rule: a held token only becomes BURN on a positive dead signal (indexed by CoinGecko with a reserve under $50). Missing data, an error, or a token CoinGecko does not know always gives REVIEW, never BURN. Majors are checked before any market data, so odd data can never mark USDC as dead.
-
-Two more cases in `positions.py`: on devnet every token with a balance is BURN ("Devnet test token, no market data") so the burn flow can be tested, and tokens beyond the pricing cap are REVIEW ("Not priced").
-
-## Actions
-
-Actions are on only when the connected wallet is looking at its own report on the same network. The demo wallet, X-ray and sample data are read-only.
-
-**SELL** (`app/lib/jupiter.ts`, `app/app/positions.tsx`). Rows with a SELL verdict get **Sell (Jupiter)**, which asks whether to sell into USDC or SKR. Mainnet only; on devnet the button is disabled. The app re-reads the balance from chain, gets a Jupiter quote for the whole balance (1% max slippage), shows the expected output and price impact in a confirm dialog, then asks the wallet to sign and send the swap over Mobile Wallet Adapter. One wallet approval per sale. Guards before signing:
-
-- the token must not be a major (`assertSellable`), whatever verdict the backend sent;
-- the quote must match the sell: same input mint, the chosen output (USDC or SKR), same raw amount;
-- price impact over 5%, or not reported, stops the sale;
-- the swap transaction's fee payer must be the connected wallet;
-- the network must be mainnet.
-
-**BURN & close** (`app/lib/burn.ts`, `app/lib/chain.ts`). Tick rows with a BURN or REVIEW verdict (at most 32 at a time), then tap **Burn & close N accounts**. The confirm shows the rent coming back. Rows that are not BURN, or that still show any value, need a separate confirm when ticked. Before signing, the app:
-
-- re-reads each account from chain and skips it if the balance changed, it is frozen, not owned by the wallet, another address holds the close authority, it has withheld Token-2022 transfer fees, or it is a confidential transfer account;
-- builds `burnChecked` + `closeAccount` per account (just `closeAccount` for empty accounts and wrapped SOL), 8 accounts per transaction, with rent going back to the wallet (about 0.002 SOL per account);
-- simulates each transaction and drops any account whose instruction would fail, so one bad account cannot sink its batch.
-
-All the transactions are then sent to the wallet in one `signAndSendTransactions` request. There is no auto-retry: afterwards the app reads the accounts back from chain and reports how many actually closed.
-
-Never burned or sold:
-
-- majors with a balance (`app/lib/majors.ts`; a backend test checks its list covers every app major). An empty major account can still be closed;
-- SKR, which is a major and is also shown as KEEP with its own reason;
-- Seeker Genesis Tokens: each Token-2022 target's mint is checked on chain and skipped if it is an SGT (`app/lib/seeker.ts`). On mainnet the report also marks SGT rows KEEP and shows a **Seeker verified** badge when the wallet holds one.
-
-**Share.** **Share my autopsy** sends a short text summary (shortened address, estimated loss, rent back, the not-advice line) through the Android share sheet.
-
-**Receipts** (`app/app/receipts.tsx`). Every transaction that confirms without error is saved on the device with a Solscan link (devnet aware). **Export CSV** shares them through the Android share sheet.
+Good Seeker apps already sort a wallet's tokens into sell, keep and burn and give you the rent back: [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox), [Haul](https://github.com/sieralabs/haul) and [TailSweep](https://github.com/31nokalos/tailsweep) all do it well, and Exit Plan shows what a full exit would really pay. They all judge a token by its value today. Bag Autopsy also asks what the bag cost you. For buys it uses CoinGecko's wallet PnL average price; for airdrops it uses the pool's price at the minute the transfer landed, so the verdict shows what holding has cost you, not only what is left. Tokens with no known cost are marked unknown, never guessed.
 
 ## How CoinGecko API is used
 
-All CoinGecko calls go through the backend. The key never ships in the app. Calls retry 429, 5xx and timeouts with backoff. Endpoints called in `backend/app/coingecko.py`:
+| Endpoint | Used for |
+|---|---|
+| `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Price, pool reserve, 24 h volume and top pool per token; exit value and market health |
+| `GET /onchain/wallets/{wallet}/pnl?networks=solana` | Average buy price: cost basis for tokens the wallet bought |
+| `GET /onchain/networks/solana/wallets/{wallet}/transfers` | When tokens the wallet never bought arrived (airdrops) |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price at the minute an airdrop landed |
 
-| Endpoint | What it gives | Where used | Plan |
-|---|---|---|---|
-| `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools&include_inactive_source=true` | Price, total pool reserve in USD, name, symbol, image, top pool, for up to 30 tokens per call (50 on a pro key) | Every mainnet report: value now, reserve cap, verdict. Also `GET /token/{mint}` | Demo or pro |
-| `GET /onchain/wallets/{wallet}/pnl?networks=solana` | `average_buy_price_usd` and `total_buy_count` per token | Cost basis for bought tokens; proves "never bought" for the airdrop basis | Pro key only (Analyst plan or above) |
-| `GET /onchain/networks/solana/wallets/{wallet}/transfers?token=...&direction=in` | Inbound transfers with amount and time | Finding airdrop receipts | Pro key only |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{minute\|hour}` | Candle close at the receipt time | Airdrop value at receipt | Pro key only |
-| `GET /onchain/networks/solana/tokens/{address}/info` | GT score, mint and freeze authority, honeypot flag, holder count | Backend `GET /token/{mint}` detail endpoint only; the app does not call it yet | Demo or pro |
-
-If a pro key gets 401 or 403, the backend switches to `CG_DEMO_API_KEY` for 10 minutes. Pro-only calls are never sent to the demo key, so cost becomes unknown. More detail in [`backend/API_NOTES.md`](backend/API_NOTES.md).
+Token info (`tokens/{address}/info`: GT score, honeypot flag, mint authority) feeds market health for up to 25 rows. All calls go through the backend; the key never ships in the APK.
+Cost basis is shown where CoinGecko has the data; otherwise it says unknown. One measured example on the deployed backend: a mainnet wallet holding 1,052 tokens built its report in 8.2 s fresh and 0.5 s cached; 55 of the 57 rows shown got a cost basis (2 unknown), and every non-BURN row got a market health reading.
+Safety rule: a token becomes BURN only on a positive dead signal (indexed by CoinGecko, pool reserve under $50, bag under $1). Missing data or an error gives REVIEW, never BURN.
+The free Analyst key ends 31 Dec 2026; after that prices still work and cost shows unknown.
 
 ## How Solana Mobile is used
 
-- **Expo + Mobile Wallet Adapter.** Scaffolded from the Solana Mobile `expo-web3js-minimal` template. Connect and every signature go through MWA via `@wallet-ui/react-native-web3js`, using `signAndSendTransactions` with `minContextSlot`. Works with Seed Vault on Seeker and with Fake Wallet on any Android device or emulator.
-- **Wallet identity.** The app tells the wallet its name "Bag Autopsy", uri `https://dakshhhhh-ops.github.io/bag-autopsy` and icon `icon.png` on that site (`app/constants/app-config.ts`, `app/components/app-providers.tsx`).
-- **Devnet test kit.** Devnet is the default network. On devnet the app offers **Request devnet airdrop (1 SOL)** (opens faucet.solana.com if the faucet refuses) and **Mint me 10 test bags**: 10 SPL tokens in 4 transactions, the last one minted empty so the close-only path can be tested. Mint accounts are derived with `createAccountWithSeed`, so the wallet is the only signer.
-- **Token and Token-2022.** The backend reads both programs with `getTokenAccountsByOwner`, and the app builds burn and close instructions against the program each account belongs to, read from chain.
-- **SKR and SGT.** SKR is treated as a major: always KEEP, never burned. Seeker Genesis Tokens are detected with the same test as Solana Mobile's `@solana-mobile/skr-genesis-token` (Token-2022 group member and metadata pointer both point at the SGT group) and are dropped from any burn or sell.
-- **Haptics.** The phone buzzes when a sell, burn or mint lands.
-- **Fallbacks.** If the backend is unreachable, the app reads the wallet straight from chain with no prices (devnet rows stay BURN; mainnet rows are REVIEW and only empty accounts can be closed). If that fails too, it shows bundled sample data, labelled as such, with actions off.
+- Built on the Solana Mobile `expo-web3js-minimal` template. Every signature goes through MWA `signAndSendTransactions` (Seed Vault on Seeker, Fake Wallet elsewhere).
+- Burn: `burnChecked` + `closeAccount` for SPL Token and Token-2022, 8 accounts per transaction, each transaction simulated, all sent in one MWA request.
+- Sell: Jupiter swap to USDC or SKR, stopped if price impact is over 5%, checked instruction by instruction and simulated before the wallet sees it.
+- SKR is never burned or sold. Seeker Genesis Tokens are detected and skipped; a wallet holding one gets a **Seeker verified** badge.
+- Devnet test kit: airdrop button (with a clipboard + faucet fallback) and **Mint me 10 test bags**.
 
-## Accuracy and limits
+## Setup
 
-- The report shows 25 positions, bags with a known cost first and then by value, plus up to 32 dead accounts past that cut so the cleanup is never hidden. The screen says how many others are hidden.
-- A report prices at most 150 held mints by default (`MAX_PRICED_MINTS`, 500 on the hosted backend): majors first, then tokens the wallet bought, then the rest. Anything past the cap is REVIEW with a "Not priced" reason.
-- On the CoinGecko demo plan, cost is unknown for every token, because wallet PnL, transfers and OHLCV need a pro key. Those tokens are REVIEW, and the big number shows "Unknown".
-- Airdrop cost lookups run for at most 10 visible positions per report, share a 10-second time limit, and give up when a holding needs more than 3 receipts or the receipts are older than about 174 days. A transfer from your own other wallet is valued the same way as an airdrop.
-- Value now is an estimate capped by pool reserve, not a quote. The real sell price comes from Jupiter at signing time.
-- Reports are cached for 60 seconds. Prices move.
+Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (set `CG_API_KEY`, see `backend/.env.example`).
+App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go).
+Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 217 passed; `cd app && npx jest` gives 179 passed in 19 suites.
+
+<details><summary>Cost and value maths</summary>
+
+For each token account in the wallet (SPL Token and Token-2022) the report shows value now, cost, profit or loss, market health, a verdict, the reasons behind it and a "Next:" step.
+
+**Cost** has three bases (`basis_source`, from `backend/app/positions.py` and `backend/app/coingecko.py`):
+
+- `coingecko_wallet_pnl`: the wallet bought the token. Cost is CoinGecko's wallet PnL `average_buy_price_usd` times the amount held now.
+- `airdrop_value_at_receipt`: PnL is complete and shows no buy, so the tokens were received. The backend finds the newest inbound transfers that cover the amount held (at most 3 receipts, searched back in 29-day windows, up to 6 windows), prices each one at its receipt time from the token's top pool OHLCV (minute candle, else one hourly call covering the day around the receipt: the candle containing the receipt, else the newest one up to 24 hours before it, else the first candle up to 24 hours after it, since a pool opened after the airdrop first trades there), and sums them. Up to 25 tokens get this lookup, 8 at a time. The report waits at most `AIRDROP_TIMEOUT_S` (5 s); unfinished lookups keep running and the next refresh shows their cost. Results, including "nothing found", are cached for 24 hours per token and held amount; a failed lookup is retried after 60 s.
+- `no_buy_on_record`: PnL is complete and shows no buy, but no receipt value was found. Cost is shown as $0 because nothing was paid on record. It does not count toward the PnL totals and does not change the verdict, so such a token stays REVIEW (or BURN on a dead signal), never KEEP or SELL. Each row also carries `basis_note` saying why the receipt value is missing: `no_pool`, `no_receipt`, `too_many_receipts`, `no_price_at_receipt`, `lookup_failed`, `timed_out` or `not_tried` (past the 25-lookup cap).
+- Otherwise (majors, frozen or empty accounts, or PnL incomplete) cost is unknown. Nothing is guessed. `summary.basis_counts` counts rows per basis.
+
+**Value now** (`value_usd`) is what selling the whole bag would return: with v = price x amount and quote = reserve/2, exit value = quote x v / (v + quote) and price impact = v / (v + quote). This assumes a 50/50 constant-product pool; concentrated-liquidity pools differ. The spot number is kept as `value_uncapped_usd`. Profit or loss uses the exit value.
+
+**The big number** is "Estimated unrealised loss (bags with known cost)". It adds up the losses of rows with a known cost, and shows "Unknown", never $0.00, if there are none. Under it: the airdrop line ("{n} airdrops were worth $x the day they landed. Now $y."), "Estimate from CoinGecko data. Not tax or financial advice.", how many tokens have unknown cost, and the rent you can reclaim in SOL. **Share my autopsy** sends the same summary through the Android share sheet.
+
+</details>
+
+<details><summary>Verdict rules and market health</summary>
+
+Market health per token: **Likely rug** (CoinGecko honeypot flag; or no trade for 7+ days, or $0 traded in 24 h, with under $1,000 in the pool; or the issuer can still mint and GT score is under 20), **Thin exit** (impact over 10%, or less traded in 24 h than the bag is worth), **Exit possible** (impact 10% or less and enough 24 h volume), else **unknown**. Missing data is always "unknown", never worse.
+
+Rules live in `backend/app/verdict.py`, run top to bottom, and the first match wins.
+
+| # | When | Verdict |
+|---|------|---------|
+| 1 | Account frozen by the issuer | REVIEW (nothing can be done from this wallet) |
+| 2 | Balance is 0 | BURN (close the account, rent comes back) |
+| 3 | Major token (USDC, USDT, wrapped SOL, mSOL, JitoSOL, bSOL, JUP, BONK, WIF, JTO, PYTH, RAY, PYUSD, WETH, cbBTC, SKR) | KEEP, never SELL or BURN |
+| 4 | Market data unavailable | REVIEW |
+| 5 | Not indexed by CoinGecko | REVIEW (decimals 0 and amount 1: "looks like an NFT or LP position") |
+| 6 | Pool reserve under $50, bag under $1, no CoinGecko coin listing, not stable-like | BURN. Reserve under $50 failing any of these: REVIEW, check the issuer's redeem or bridge page |
+| 7 | Likely rug, exit costs 10% or less, bag worth $1+ | SELL |
+| 8 | Likely rug otherwise | REVIEW, never BURN |
+| 9 | Cost unknown | REVIEW, labelled "Exit possible" / "Thin exit" / "Market depth unknown" with the numbers |
+| 10 | In profit or about break-even | KEEP |
+| 11 | At a loss, exit possible | SELL |
+| 12 | At a loss, thin or unknown exit | REVIEW with the impact % |
+
+Tokens with `basis_source: "no_buy_on_record"` never get KEEP or SELL from rules 10 to 12. Up to 25 tokens per report get a CoinGecko token info lookup, 3 at a time, 10 s in all. On devnet every token with a balance is BURN ("Devnet test token, no market data") so the burn flow can be tested; tokens past the pricing cap are REVIEW ("Not priced").
+
+</details>
+
+<details><summary>Sell and burn safety checks</summary>
+
+Actions are on only when the connected wallet is looking at its own report on the same network. The demo, X-ray and sample data are read-only.
+
+**Sell** (`app/lib/jupiter.ts`, mainnet only). Rows with a SELL verdict get **Sell (Jupiter)** into USDC or SKR. The app re-reads the balance from chain, gets a Jupiter quote for the whole balance (1% max slippage) and shows the output and price impact. Before signing:
+
+- the token must not be a major, whatever verdict the backend sent; the quote must match the sell (input mint, chosen output, raw amount); impact over 5%, or not reported, stops the sale; the fee payer must be the connected wallet;
+- if you wait over 30 s on the dialog, the quote is fetched again and its impact re-checked;
+- the transaction may only call Compute Budget, System, Token, Token-2022, Associated Token Account and the Jupiter v6 program (address lookup tables resolved first). Top-level token instructions are limited to InitializeAccount3, SyncNative, CloseAccount (rent back to you), Transfer and TransferChecked (only from your own accounts for the two mints in the trade). System instructions are limited to CreateAccount, Transfer and CreateAccountWithSeed from your wallet, at most 0.01 SOL each;
+- the swap is simulated and refused if more input tokens leave than quoted, or your SOL drops by more than 0.02.
+
+The swap carries a capped priority fee (high, max 0.0002 SOL) and is confirmed against Jupiter's blockhash expiry. Jupiter calls time out after 10 s and fall back from lite-api.jup.ag to api.jup.ag on network error, 404 or 429. After a sell that empties the account, the app offers to close it for about 0.002 SOL back, through the burn checks below.
+
+**Burn & close** (`app/lib/burn.ts`, `app/lib/chain.ts`). Tick BURN or REVIEW rows (at most 32 at a time). Rows that are not BURN, or still show value, need a separate confirm. Before signing the app:
+
+- re-reads each account from chain and skips it if the balance changed, it is frozen, not owned by the wallet, another address holds the close authority, it has withheld Token-2022 transfer fees, or it is a confidential transfer account;
+- builds `burnChecked` + `closeAccount` per account (just `closeAccount` for empty accounts and wrapped SOL), 8 per transaction, rent back to the wallet;
+- simulates each transaction and drops any account whose instruction would fail, so one bad account cannot sink its batch.
+
+All transactions go to the wallet in one `signAndSendTransactions` request, with no auto-retry. The result card shows "+X.XXXX SOL" back (rent of the closed accounts read from chain, minus the 5000-lamport base fee per transaction), how many dead bags closed, a Solscan link per transaction and a Share button.
+
+Never burned or sold: majors with a balance (`app/lib/majors.ts`; a backend test checks its list covers every app major; an empty major account can still be closed), SKR, and Seeker Genesis Tokens (each Token-2022 mint checked on chain with the same test as `@solana-mobile/skr-genesis-token`, `app/lib/seeker.ts`). Confirmations show each mint as first4…last4.
+
+**Receipts** (`app/app/receipts.tsx`). Every confirmed transaction is saved on the device with a Solscan link and counted in a "SOL recovered" total. **Export CSV** adds `wallet`, `sol_change` (SOL, 9 decimals) and `to` (USDC or SKR for sells); older receipts leave them blank.
+
+</details>
+
+<details><summary>Demo, fallbacks and limits</summary>
+
+- **Demo.** `GET /demo` answers at once from a stored report. `backend/scripts/snapshot_demo.py <wallet>` captures a real mainnet report from the live API (it refuses partial, unpriced or warning reports) and stores it with `captured_at` and `source_call`. The app opens the bundled copy first, then swaps in `GET /demo`. Its banner reads "Real mainnet wallet · captured <date> · read-only" for a snapshot, "Real mainnet wallet · live · read-only" for a live copy (`DEMO_WALLET`, refreshed at most every 15 min), adds "· offline copy" for the bundled one, and "Example only: made-up rows, not a real wallet · read-only" until a snapshot exists. No date is shown without a valid `captured_at`.
+- **Slow or failing upstream.** A report that takes longer than `REPORT_DEADLINE_S` (20 s), or hits a Solana RPC failure, returns the last complete report for that wallet from the past 30 minutes with `"stale": true` and the warning "Live data unavailable; showing the report from <time> UTC"; with none, 504 or 502. Concurrent requests for the same wallet share one build.
+- **Backend unreachable.** The app reads the wallet straight from chain with no prices (devnet rows stay BURN; mainnet rows are REVIEW and only empty accounts can be closed). If that fails too, it shows bundled sample data, labelled, with actions off.
+- **Pro key rejected** (401/403): the backend uses `CG_DEMO_API_KEY` for 10 minutes. Pro-only calls are never sent to the demo key, so cost becomes unknown.
+- The report shows 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. It prices at most `MAX_PRICED_MINTS` held mints (150 by default, 500 on the hosted backend); the rest are REVIEW ("Not priced").
+- An airdrop basis cannot tell an airdrop from a transfer from your own other wallet. Holdings built from more than 3 receipts, or older than about 174 days, stay unknown.
+- Value now is an estimate, not a quote. The real sell price comes from Jupiter at signing time. Reports are cached for 60 s.
 - Not tax or financial advice.
 
-## Run it yourself
+</details>
 
-Backend (Python 3.12, the version in `render.yaml`):
+<details><summary>Environment variables</summary>
 
-```bash
-cd backend
-pip install -r requirements.txt
-cp .env.example .env   # fill in your key; the backend does not load .env itself, so export the vars or let your host set them
-uvicorn app.main:app --reload --port 8000
-```
+Backend (`backend/.env.example`; the backend does not load `.env` itself, so export the vars or let your host set them):
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -134,30 +145,31 @@ uvicorn app.main:app --reload --port 8000
 | `CG_PLAN` | `demo` | `demo` uses api.coingecko.com, `pro` uses pro-api.coingecko.com |
 | `CG_DEMO_API_KEY` | empty | Fallback key when the pro key is rejected |
 | `MAX_PRICED_MINTS` | `150` | Held mints priced per report |
+| `MAX_AIRDROP_LOOKUPS` | `25` | Airdrop basis lookups per report |
+| `AIRDROP_TIMEOUT_S` | `5` | How long a report waits for airdrop lookups |
+| `REPORT_DEADLINE_S` | `20` | After this a report returns the last complete one (stale) or 504 |
+| `CG_MAX_CONCURRENCY` | `24` | CoinGecko calls in flight per process |
 | `RPC_URL` | `https://api.mainnet-beta.solana.com` | Mainnet RPC |
 | `DEVNET_RPC_URL` | `https://api.devnet.solana.com` | Devnet RPC |
-| `DEMO_WALLET` | empty | Wallet served by `GET /demo`; falls back to bundled sample data |
+| `DEMO_WALLET` | empty | Optional live copy for `GET /demo` |
 | `RATE_LIMIT_PER_MIN` | `30` | Requests per IP per minute |
 | `RENDER_GIT_COMMIT` | set by Render | Shown by `GET /version` |
 
-App (tests were run with Node 24.14.0):
+App: `EXPO_PUBLIC_API_URL` (for example `http://10.0.2.2:8000` from the Android emulator) is baked in at build time. It is a public URL, not a secret. APK: `eas build -p android --profile preview`. More in [`app/README.md`](app/README.md), [`backend/README.md`](backend/README.md) and [`backend/API_NOTES.md`](backend/API_NOTES.md).
 
-```bash
-cd app
-npm install
-cp .env.example .env   # set EXPO_PUBLIC_API_URL to your backend, e.g. http://10.0.2.2:8000 from the Android emulator
-npx expo start --dev-client   # MWA needs a dev build, not Expo Go
-eas build -p android --profile preview   # APK, built on EAS
-```
+</details>
 
-`EXPO_PUBLIC_API_URL` is baked in at build time. It is a public URL, not a secret. More in [`app/README.md`](app/README.md) and [`backend/README.md`](backend/README.md).
+<details><summary>Security and privacy</summary>
 
-Tests:
+- The CoinGecko key lives only on the backend. The app holds no secrets.
+- You sign every transaction in your own wallet over MWA. The app never sees a seed phrase or private key.
+- Wallet addresses in server logs, including the request path and errors, are shortened to their first and last four characters. Query strings are stripped from logged URLs.
+- Token images load only from CoinGecko/GeckoTerminal image servers (coin-images.coingecko.com, assets.geckoterminal.com).
+- Token symbols and names from the backend are cleaned of control, zero-width and right-to-left override characters and capped at 12 / 40 characters.
+- `backend/requirements.txt` pins runtime deps to exact versions; pytest is in `requirements-dev.txt`.
+- Full policy: [privacy](https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html), [terms](https://dakshhhhh-ops.github.io/bag-autopsy/terms.html).
 
-```bash
-cd backend && python -m pytest   # 123 passed
-cd app && npx jest               # 116 passed, 12 suites
-```
+</details>
 
 ## License
 

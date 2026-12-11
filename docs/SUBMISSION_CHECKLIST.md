@@ -31,29 +31,29 @@ Answers live in the root `README.md` (pitch line, "How CoinGecko API is used", "
 
 ## Build requirements
 
-- [ ] App was scaffolded with `npx solana-mobile@latest create` from a template at https://templates.solanamobile.com/. Keep proof in git history (first commit = template).
-- [ ] Native Android app (Expo, React Native or Kotlin). Not a PWA, not Bubblewrap, not the Solana Mobile webshell, not a WebView wrapper.
+- [ ] App was scaffolded with `npx solana-mobile@latest create` from a template at https://templates.solanamobile.com/. Proof in git history: the template scaffold is commit 91fb6ba, right after the initial licence commit.
+- [x] Native Android app (Expo, React Native or Kotlin). Not a PWA, not Bubblewrap, not the Solana Mobile webshell, not a WebView wrapper.
 - [ ] Clearly more than a reskinned template: verdict engine, sell, burn, X-ray, receipts, CSV.
-- [ ] Wallet connect and sign work through Mobile Wallet Adapter (or Seeker Connect).
+- [x] Wallet connect and sign work through Mobile Wallet Adapter (or Seeker Connect).
 - [ ] Connect + sign tested with Fake Wallet (https://github.com/solana-mobile/mobile-wallet-adapter/releases) on a clean emulator, from the release APK, not a dev build.
 - [ ] CoinGecko data is the core of the product (cost vs now, liquidity cap, verdict).
-- [ ] App works against devnet or mainnet (either is allowed).
-- [ ] Every CoinGecko call goes through the FastAPI backend. No API key in the APK.
-- [ ] No key ever committed. Check all history: `git log -p | grep -i -E "x-cg-|CG-[A-Za-z0-9]{10,}|api_key"` returns nothing real.
+- [x] App works against devnet or mainnet (either is allowed).
+- [x] Every CoinGecko call goes through the FastAPI backend. No API key in the APK.
+- [x] No key ever committed. Check all history: `git log -p | grep -i -E "x-cg-|CG-[A-Za-z0-9]{10,}|api_key"` returns nothing real.
 - [ ] Unzip the release APK and grep it for the key prefix. Must find nothing.
-- [ ] Backend URL baked into the APK is live and will stay live until at least 22 Dec (judging). {TODO host}
+- [ ] Backend URL baked into the APK is live and will stay live until at least 22 Dec (judging). https://bag-autopsy-api.onrender.com (Render free plan, kept awake by keepalive + external pinger)
 - [ ] Backend survives being hit by several judges at once (rate limits, caching, cold starts).
 - [ ] Backend keeps working after 31 Dec only if a paid/demo key is swapped in. Note it in the README.
 
 ## README must contain
 
-- [ ] Setup steps
-- [ ] `.env.example` in the repo, no real keys
-- [ ] "How CoinGecko API is used" section (short)
-- [ ] "How Solana Mobile is used" section
-- [ ] 2 to 4 screenshots or GIFs
+- [x] Setup steps
+- [x] `.env.example` in the repo, no real keys
+- [x] "How CoinGecko API is used" section (short)
+- [x] "How Solana Mobile is used" section
+- [x] 2 to 4 screenshots or GIFs
 - [ ] APK link (GitHub release)
-- [ ] Statement that everything was built from 1 Dec 2026 (this is a new project, so say so plainly)
+- [x] Statement that everything was built from 1 Dec 2026 (this is a new project, so say so plainly)
 - [ ] Every claim in the README is backed by code that runs. No "uses X" without a working flow.
 
 ## Demo video
@@ -74,7 +74,7 @@ Answers live in the root `README.md` (pitch line, "How CoinGecko API is used", "
 - [ ] Optional UTM: `?utm_source=bagautopsy&utm_medium=referral`
 - [ ] One attribution per screen section, not repeated on every row
 - [ ] CSV export: add a header line or column note "On-chain data powered by GeckoTerminal / CoinGecko API"
-- [ ] No partnership or endorsement wording anywhere ("partner", "in collaboration with", "official data partner", "endorsed by", "recommended by")
+- [x] No partnership or endorsement wording anywhere ("partner", "in collaboration with", "official data partner", "endorsed by", "recommended by")
 
 ## Eligibility
 

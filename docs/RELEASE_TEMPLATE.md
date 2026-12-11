@@ -17,10 +17,10 @@ Android APK for Solana Seeker. Also runs on other Android phones and the emulato
 ### Try it on devnet (no real funds)
 
 1. Open Bag Autopsy. Devnet is selected by default. Tap **Connect wallet** and approve.
-2. Tap **Request devnet airdrop (1 SOL)** if the wallet is empty, then **Mint me 10 test bags** and approve.
-3. Tick the BURN rows, tap **Burn & close N accounts**, confirm and approve. **Receipts** on the home screen has the Solscan links.
+2. Tap **Request devnet airdrop (1 SOL)** if the wallet is empty, then **Mint me 10 test bags** and approve. If the faucet refuses, your address is copied to the clipboard and faucet.solana.com opens: paste it, request SOL, come back and pull to refresh.
+3. Tick the BURN rows, tap **Burn & close**, confirm and approve. A result card shows the SOL that came back. **Receipts** on the home screen has the Solscan links.
 
-Read-only: tap **Try the demo wallet** on the home screen. No wallet needed.
+Read-only: tap **Open demo autopsy** on the home screen, or switch to Mainnet and paste any address into **X-ray any address**. No wallet needed.
 
 ### Backend
 
@@ -34,7 +34,7 @@ The app talks to `https://bag-autopsy-api.onrender.com`. It runs on Render's fre
 
 - The CoinGecko Analyst key ends 31 December 2026. After that prices still work and cost shows unknown.
 - Selling (Jupiter) is mainnet only. Burn and close work on devnet and mainnet.
-- Values are estimates from CoinGecko data, capped by pool reserve. Not tax or financial advice.
+- Values are estimates from CoinGecko data (what selling the whole bag into the pool would return), not a quote. Not tax or financial advice.
 
 ### Verify
 
