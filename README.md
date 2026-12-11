@@ -2,7 +2,7 @@
 
 Bag Autopsy is a native Android app for Solana Seeker that shows what each memecoin and airdrop in your wallet cost you against what it is worth now, using CoinGecko onchain data. From the same report you sell the losers to USDC or SKR, or burn the dead ones and close their accounts to get the rent back.
 
-**[Download APK](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.1/bag-autopsy-v1.0.1.apk)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
+**[Download APK](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.3/bag-autopsy-v1.0.3.apk)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
 <img src="docs/img/02-demo-report.png" width="260" alt="Autopsy report for a real mainnet wallet captured 11 Dec 2026: 0.0651 SOL to get back from 32 dead accounts; 4 airdrops were worth $2,383 the day they landed, now $1,907">
 
