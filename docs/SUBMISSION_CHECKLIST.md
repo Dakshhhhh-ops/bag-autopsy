@@ -27,7 +27,7 @@ Plan to submit on 15 Dec IST evening, not at 05:00 on 16 Dec. The listing is mar
 - [ ] Team members' X handles: {TODO Daksh's handle}
 - [ ] (Optional) Feedback on building with CoinGecko API
 
-Answers live in the root `README.md` (pitch line, "How CoinGecko API is used", "How Solana Mobile is used"). Reuse them so the form and the README say the same thing.
+Answers live in the root `README.md` (pitch line, "How Bag Autopsy uses CoinGecko", "How Solana Mobile is used"). Reuse them so the form and the README say the same thing.
 
 ## Build requirements
 
@@ -49,7 +49,7 @@ Answers live in the root `README.md` (pitch line, "How CoinGecko API is used", "
 
 - [x] Setup steps
 - [x] `.env.example` in the repo, no real keys
-- [x] "How CoinGecko API is used" section (short)
+- [x] "How Bag Autopsy uses CoinGecko" section (short)
 - [x] "How Solana Mobile is used" section
 - [x] 2 to 4 screenshots or GIFs
 - [ ] APK link (GitHub release)

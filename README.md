@@ -1,59 +1,67 @@
 # Bag Autopsy
 
-Bag Autopsy shows what each Solana memecoin and airdrop cost you against what it is worth now. For tokens you bought, cost is CoinGecko's wallet PnL average buy price. For airdrops, it is the token's pool price at the minute it reached your wallet. Then sell the losers to USDC or SKR, or burn and close the dead ones to get the rent back.
-
-Native Android app (Expo + Mobile Wallet Adapter) for Solana Seeker, with a small FastAPI backend that holds the CoinGecko key. Built from scratch for the Long Tail hackathon, starting 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
+Bag Autopsy is a native Android app for Solana Seeker that shows what each memecoin and airdrop in your wallet cost you against what it is worth now, using CoinGecko onchain data. From the same report you sell the losers to USDC or SKR, or burn the dead ones and close their accounts to get the rent back.
 
 **[Download APK](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.0/bag-autopsy-v1.0.0.apk)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-<img src="docs/img/01-home.png" width="200" alt="Home screen"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm"> <img src="docs/img/03-xray.png" width="200" alt="Autopsy report for a pasted address"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts with Solscan links">
-<!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->
+<img src="docs/img/02-demo-report.png" width="260" alt="Autopsy report for a real mainnet wallet captured 11 Dec 2026: 0.0651 SOL to get back from 32 dead accounts; 4 airdrops were worth $2,383 the day they landed, now $1,907">
 
-## For judges: try it in 3 steps
+## Try it in 3 steps
 
-APK: GitHub release v1.0.0 → bag-autopsy-v1.0.0.apk (the **Download APK** link above). Allow installs from unknown sources when Android asks.
+Install the APK above (allow installs from unknown sources when Android asks).
 
-1. Tap **Open demo autopsy** on the home screen. No wallet, read-only. A banner says whether it is a dated snapshot of a real mainnet wallet or example rows.
-2. Devnet (the app always opens on it): install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, your address is copied to the clipboard and faucet.solana.com opens: paste it there, request SOL, come back and pull to refresh.
-3. Tick the BURN rows, tap **Burn & close**, approve. A result card shows the SOL that came back; **Receipts** has the Solscan links.
+1. **Read a real report.** Tap **Open demo autopsy**. No wallet, read-only. The banner says it is a dated snapshot of a real mainnet wallet.
+2. **Make bags to clean.** The app opens on devnet. Install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, the app copies your address and opens faucet.solana.com; request SOL there, come back and pull to refresh.
+3. **Burn and close.** Tick the BURN rows, tap **Burn & close**, approve in the wallet. A card shows the SOL that came back; **Receipts** links each transaction on Solscan.
 
-Read-only alternative: switch to **Mainnet** and paste any address into **X-ray any address**.
+Read-only on live data: switch to **Mainnet** and paste any address into **X-ray any address**.
 
-## Why it matters
+## How Bag Autopsy uses CoinGecko
 
-Every token account holds about 0.002 SOL of rent. A wallet full of dead memecoins has that SOL locked in accounts nobody will buy from. Airdrops look free, so nobody knows what they lost on them. Under the big number the Autopsy screen says "{n} airdrops were worth $x the day they landed. Now $y.", and each airdrop row ends with "-X% since it landed".
+Each number and verdict in a report comes from these CoinGecko onchain endpoints (`backend/app/coingecko.py`). The app calls a small FastAPI backend, so the key never ships in the APK.
 
-## Why not a wallet cleaner?
+| Endpoint | What it feeds | Why it matters |
+|---|---|---|
+| `GET /onchain/wallets/{wallet}/pnl?networks=solana` | Average buy price per token | Cost basis for tokens the wallet bought, so a loss is measured against what was paid |
+| `GET /onchain/networks/solana/wallets/{wallet}/transfers?direction=in` | When each inbound transfer of a token landed, and how much | Dates the airdrops: tokens that PnL shows were never bought |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute` (`/hour` if no minute candle) | The pool's price at the minute a transfer landed | Airdrop value at receipt, so "free" tokens get a real starting value |
+| `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Price, pool reserve, 24 h volume, last trade, top pool | Exit value (what selling the whole bag into that reserve returns), market health, the pool for the OHLCV call, and the dead signal behind BURN |
+| `GET /onchain/networks/solana/tokens/{address}/info` | GT score, honeypot flag, mint authority | Rug signals in the market health label, up to 25 rows per report |
 
-Good Seeker apps already sort a wallet's tokens into sell, keep and burn and give you the rent back: [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox), [Haul](https://github.com/sieralabs/haul) and [TailSweep](https://github.com/31nokalos/tailsweep) all do it well, and Exit Plan shows what a full exit would really pay. They all judge a token by its value today. Bag Autopsy also asks what the bag cost you. For buys it uses CoinGecko's wallet PnL average price; for airdrops it uses the pool's price at the minute the transfer landed, so the verdict shows what holding has cost you, not only what is left. Tokens with no known cost are marked unknown, never guessed.
+What that produced on the demo report, a snapshot of public wallet 86xCn…2MMY captured 11 Dec 2026 18:25 UTC:
 
-## How CoinGecko API is used
+- 57 rows shown. 54 have a cost answer from CoinGecko: 4 airdrops priced at receipt and 50 where PnL shows no buy. 3 are marked unknown, not guessed.
+- The 4 airdrops were worth $2,383 the day they landed and $1,907 at capture.
+- 32 rows are BURN, with about 0.065 SOL of rent to reclaim.
 
-| Endpoint | Used for |
-|---|---|
-| `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Price, pool reserve, 24 h volume and top pool per token; exit value and market health |
-| `GET /onchain/wallets/{wallet}/pnl?networks=solana` | Average buy price: cost basis for tokens the wallet bought |
-| `GET /onchain/networks/solana/wallets/{wallet}/transfers` | When tokens the wallet never bought arrived (airdrops) |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price at the minute an airdrop landed |
+Speed, measured 11 Dec 2026 on the deployed backend: a mainnet wallet holding 1,052 tokens built its report in 8.2 s fresh and 0.5 s cached.
 
-Token info (`tokens/{address}/info`: GT score, honeypot flag, mint authority) feeds market health for up to 25 rows. All calls go through the backend; the key never ships in the APK.
-Cost basis is shown where CoinGecko has the data; otherwise it says unknown. One measured example on the deployed backend: a mainnet wallet holding 1,052 tokens built its report in 8.2 s fresh and 0.5 s cached; 55 of the 57 rows shown got a cost basis (2 unknown), and every non-BURN row got a market health reading.
-Safety rule: a token becomes BURN only on a positive dead signal (indexed by CoinGecko, pool reserve under $50, bag under $1). Missing data or an error gives REVIEW, never BURN.
-The free Analyst key ends 31 Dec 2026; after that prices still work and cost shows unknown.
+A token becomes BURN only on a positive dead signal (indexed by CoinGecko, pool reserve under $50, bag under $1). Missing data or an error gives REVIEW, never BURN. The free Analyst key ends 31 Dec 2026; after that prices still work and cost shows unknown.
 
 ## How Solana Mobile is used
 
-- Built on the Solana Mobile `expo-web3js-minimal` template. Every signature goes through MWA `signAndSendTransactions` (Seed Vault on Seeker, Fake Wallet elsewhere).
-- Burn: `burnChecked` + `closeAccount` for SPL Token and Token-2022, 8 accounts per transaction, each transaction simulated, all sent in one MWA request.
+- Built on the Solana Mobile `expo-web3js-minimal` template. Every signature goes through Mobile Wallet Adapter `signAndSendTransactions` (Seed Vault on Seeker, Fake Wallet elsewhere).
+- Burn: `burnChecked` + `closeAccount` for SPL Token and Token-2022, 8 accounts per transaction, each simulated, all sent in one MWA request.
 - Sell: Jupiter swap to USDC or SKR, stopped if price impact is over 5%, checked instruction by instruction and simulated before the wallet sees it.
-- SKR is never burned or sold. Seeker Genesis Tokens are detected and skipped; a wallet holding one gets a **Seeker verified** badge.
-- Devnet test kit: airdrop button (with a clipboard + faucet fallback) and **Mint me 10 test bags**.
+- SKR is never burned or sold. Seeker Genesis Tokens are detected on chain and skipped; a wallet holding one gets a **Seeker verified** badge.
+
+## Why not a wallet cleaner?
+
+Good Seeker apps already sort tokens into sell, keep and burn and return the rent: [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox), [Haul](https://github.com/sieralabs/haul) and [TailSweep](https://github.com/31nokalos/tailsweep), and Exit Plan shows what a full exit would pay. They judge a token by its value today. Bag Autopsy also asks what the bag cost you, from wallet PnL for buys and the receipt-minute pool price for airdrops. Tokens with no known cost are marked unknown.
 
 ## Setup
 
 Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (set `CG_API_KEY`, see `backend/.env.example`).
 App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go).
 Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 184 passed in 20 suites.
+Built for the Long Tail hackathon, which opened 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
+
+<details><summary>More screenshots</summary>
+
+<img src="docs/img/01-home.png" width="200" alt="Home screen"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm"> <img src="docs/img/03-xray.png" width="200" alt="Autopsy report for a pasted address"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts with Solscan links">
+<!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->
+
+</details>
 
 <details><summary>Cost and value maths</summary>
 

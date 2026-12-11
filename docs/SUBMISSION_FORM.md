@@ -1,6 +1,18 @@
 # Submission form answers
 
-Each answer is under 120 words and uses the same facts as the README.
+Each answer is under 120 words and uses the same facts as the README. Fields follow the list in `docs/SUBMISSION_CHECKLIST.md`.
+
+## Public GitHub repository
+
+https://github.com/Dakshhhhh-ops/bag-autopsy
+
+## Link to installable APK
+
+Use the download link at the top of `README.md` (the current GitHub release APK).
+
+## Demo video
+
+{TODO video link}
 
 ## Project name
 
@@ -8,15 +20,15 @@ Bag Autopsy
 
 ## One-line pitch
 
-See what each Solana bag cost you and what it is worth now, then sell the losers to USDC or SKR, or burn dead tokens and close their accounts to get the rent back. Native Android app for Seeker.
+A Seeker app that shows what each Solana memecoin and airdrop cost you against what it is worth now, then sells the losers to USDC or SKR or burns the dead ones for their rent.
 
 ## What role does CoinGecko API play?
 
-CoinGecko onchain data drives every number and verdict. `tokens/multi` with `include=top_pools` gives price, pool reserve, 24 h volume and the top pool; value now is what selling the whole bag into that reserve would return. Wallet PnL gives the average buy price, so cost basis is shown where CoinGecko has the data. For tokens the wallet never bought, wallet transfers find when they arrived and pool OHLCV prices them at that minute, so airdrops show what they were worth the day they landed. Token info adds a market health label. A token becomes BURN only on a positive dead signal; missing data gives REVIEW. All calls go through a FastAPI backend, so the key never ships in the APK.
+Every number and verdict comes from CoinGecko onchain data. Wallet PnL gives the average buy price, the cost basis for tokens the wallet bought. For tokens it never bought, wallet transfers find when they landed and pool OHLCV prices them at that minute, so each airdrop gets a value at receipt. `tokens/multi` with `top_pools` gives price, pool reserve and 24 h volume: the exit value and market health. Token info adds honeypot, mint authority and GT score as rug signals. On a real wallet snapshot (11 Dec 2026): 57 rows, 54 with a cost answer, 4 airdrops priced at receipt, 32 BURN, about 0.065 SOL rent to reclaim. The key stays on our backend.
 
 ## How does your app use Solana (MWA or Seeker Connect)?
 
-Built on the Solana Mobile Expo template with Mobile Wallet Adapter. Every signature goes through MWA `signAndSendTransactions`, which uses Seed Vault on Seeker. Burns use `burnChecked` + `closeAccount` for SPL Token and Token-2022, 8 accounts per transaction, each transaction simulated first, all sent in one wallet request. Sells go through Jupiter to USDC or SKR; the app checks every instruction, simulates the swap and stops if price impact is over 5%. SKR is never burned or sold. Seeker Genesis Tokens are detected and skipped, and a wallet holding one gets a Seeker verified badge. Devnet is the default, with an airdrop button and a "Mint me 10 test bags" kit so judges can test burns without real funds.
+Scaffolded from the Solana Mobile Expo template. Every signature goes through Mobile Wallet Adapter `signAndSendTransactions`: Seed Vault on Seeker, Fake Wallet elsewhere. Burn & close sends `burnChecked` + `closeAccount` (SPL Token and Token-2022), 8 accounts per transaction, each simulated, all in one MWA request. Sell routes through Jupiter to USDC or SKR, checked instruction by instruction, simulated, and stopped above 5% price impact. SKR is never burned or sold. Seeker Genesis Tokens are detected on chain with the same test as `@solana-mobile/skr-genesis-token`, kept, and earn a "Seeker verified" badge. dApp Store: package id, icon, banner, store text, privacy and terms pages are prepared; not yet submitted.
 
 ## Team X handles
 
