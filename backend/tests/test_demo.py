@@ -1,0 +1,92 @@
+"""/demo: stored report served instantly, live copy refreshed in the background, bad refreshes rejected."""
+import json
+import re
+import time
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app import main
+from scripts.snapshot_demo import problems, stamp
+from tests.test_edges import WALLET, acct, attrs, up  # noqa: F401  (up is a fixture)
+
+FIXTURES = [main.DEMO_FIXTURE, main.DEMO_FIXTURE.parents[2] / "app" / "fixtures" / "sample.json"]
+
+
+@pytest.fixture(autouse=True)
+def _fresh_demo(monkeypatch):
+    monkeypatch.setattr(main, "_demo", {"live": None, "live_at": 0.0, "tried": 0.0, "task": None})
+
+
+def settle(c):
+    """Let the background refresh finish on the client's loop."""
+    c.portal.call(_wait)
+
+
+async def _wait():
+    if main._demo["task"]:
+        await main._demo["task"]
+
+
+def snap():
+    return json.loads(main.DEMO_FIXTURE.read_text(encoding="utf-8"))
+
+
+def test_demo_without_wallet_is_the_stored_report_and_starts_nothing(up, monkeypatch):
+    with TestClient(main.app) as c:
+        t = time.perf_counter()
+        d = c.get("/demo").json()
+        assert time.perf_counter() - t < 0.5
+    assert d == snap() and main._demo["task"] is None and not up.requests
+
+
+def test_refresh_replaces_stored_report_with_live_copy(up, monkeypatch):
+    monkeypatch.setenv("DEMO_WALLET", WALLET)
+    up.spl = [acct("A1", "M1")]
+    up.markets = {"M1": attrs("M1")}
+    with TestClient(main.app) as c:  # startup warm-up starts the refresh
+        settle(c)
+        d = c.get("/demo").json()
+        assert d["snapshot"] is False and d["wallet"] == WALLET and d["generated_at"] > snap()["generated_at"]
+        n = len(up.requests)
+        c.get("/demo")
+        settle(c)
+        assert len(up.requests) == n  # live copy is fresh: no second refresh
+
+
+@pytest.mark.parametrize("case", ["partial", "unpriced", "rpc_down"])
+def test_bad_refresh_never_replaces_stored_report(up, monkeypatch, case):
+    monkeypatch.setenv("DEMO_WALLET", WALLET)
+    up.spl = [acct("A1", "M1")]
+    if case == "partial":
+        up.markets = {"M1": attrs("M1")}
+        up.cg = lambda req: httpx.Response(503) if "/pnl" in str(req.url) else None
+    elif case == "rpc_down":
+        up.rpc = lambda req: httpx.Response(503)
+    with TestClient(main.app) as c:
+        settle(c)
+        d = c.get("/demo").json()
+    assert d == snap() and main._demo["live"] is None
+
+
+def test_fixtures_are_honest():
+    for f in FIXTURES:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        assert all(p.get("image") is None or p["image"].startswith("https://") for p in d["positions"])
+        if d.get("snapshot"):  # a real capture: dated, traceable, never labelled as sample
+            assert "sample_data" not in d and "sample_note" not in d
+            assert re.match(r"\d{4}-\d\d-\d\dT", d["captured_at"])
+            assert d["source_call"] == f"GET /positions/{d['wallet']}?network=mainnet&fresh=1"
+        else:
+            assert d.get("sample_data") is True and "captured_at" not in d
+
+
+def test_snapshot_script_gates_and_stamps():
+    good = {"wallet": WALLET, "generated_at": "2026-12-11T00:00:00+00:00", "warnings": [],
+            "summary": {"priced": 2}, "positions": []}
+    assert problems(good) == []
+    assert problems({**good, "warnings": ["Cost basis data incomplete right now"]})
+    assert problems({**good, "summary": {"priced": 0}}) and problems({**good, "stale": True})
+    s = stamp({**good, "sample_data": True, "sample_note": "x"}, WALLET)
+    assert s["snapshot"] is True and s["captured_at"] == good["generated_at"] and "sample_data" not in s

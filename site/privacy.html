@@ -58,7 +58,7 @@
 
   <h3>Logs and retention</h3>
   <ul>
-    <li>The server writes standard request logs: IP address, time, the request path (which contains the wallet address), and the response status. Errors may also be logged with the wallet address.</li>
+    <li>The server writes standard request logs: IP address, time, the request path (which contains the wallet address), and the response status. Wallet addresses in logs, including in the request path and in errors, are shortened to their first and last four characters.</li>
     <li>Our hosting provider (Render) keeps these logs for a short period and then deletes them automatically. We don't copy them anywhere else and don't use them to build profiles.</li>
     <li>For rate limiting, the server keeps your IP address in memory for about one minute. It is not written to disk.</li>
   </ul>
@@ -76,6 +76,7 @@
     <li><strong>Your wallet app</strong> (for example Seed Vault on Seeker, Phantom or Solflare), over Mobile Wallet Adapter. It shows you each transaction to approve or reject.</li>
     <li><strong>Solana RPC</strong> (the public Solana endpoints, <code>api.mainnet-beta.solana.com</code> and <code>api.devnet.solana.com</code>): your wallet address and the transactions you sign, to read balances and send transactions. Transactions sent to the blockchain are public and permanent.</li>
     <li><strong>Jupiter</strong> (<code>lite-api.jup.ag</code>), only when you sell: your wallet address, the token, and the amount, to get a quote and build the swap.</li>
+    <li><strong>CoinGecko and GeckoTerminal image servers</strong> (<code>coin-images.coingecko.com</code> and <code>assets.geckoterminal.com</code>): token images load from them, so they see your IP address and which token images you view.</li>
     <li><strong>Solscan</strong>, only when you tap a receipt link: it opens in your browser.</li>
     <li><strong>faucet.solana.com</strong>, only on devnet if the in-app airdrop fails and you choose to open it.</li>
   </ul>

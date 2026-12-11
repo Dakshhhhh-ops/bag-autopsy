@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 
@@ -23,35 +24,43 @@ async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -
     """(All SPL and Token-2022 accounts owned by wallet, flattened; warnings for anything skipped).
 
     One failed program call or unparseable account keeps the rest; only every call failing raises."""
-    out, failed, warnings = [], [], []
-    for program_id, label in TOKEN_PROGRAMS.items():
-        try:
-            r = await net.request(client, "POST", rpc_url(network), json={
-                "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
-                "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
-            })
-            r.raise_for_status()
-            body = r.json()
-            if "error" in body:
-                raise RuntimeError(f"RPC error: {body['error']}")
-            values = body["result"]["value"]
-        except (httpx.HTTPError, RuntimeError, ValueError, KeyError, TypeError) as e:
-            log.warning("token accounts call failed", extra={"program": label, "error": net.redact(repr(e))})
-            failed.append(label)
-            warnings.append(f"Could not read {label} accounts from Solana RPC; they are missing from this report")
-            continue
-        bad = 0
-        for acc in values:
-            try:
-                out.append(_account(acc, label, wallet))
-            except (KeyError, TypeError, ValueError):  # e.g. base64 data instead of jsonParsed
-                bad += 1
-        if bad:
-            log.warning("unparsed token accounts skipped", extra={"program": label, "count": bad})
-            warnings.append(f"{bad} {label} accounts could not be read and are missing from this report")
-    if len(failed) == len(TOKEN_PROGRAMS):
+    results = await asyncio.gather(*(_program(client, wallet, network, pid, label)
+                                     for pid, label in TOKEN_PROGRAMS.items()))  # both programs at once, order kept
+    out, warnings = [], []
+    for accounts, warns in results:
+        out += accounts or []
+        warnings += warns
+    if all(accounts is None for accounts, _ in results):
         raise RuntimeError("RPC failed for every token program")
     return out, warnings
+
+
+async def _program(client: httpx.AsyncClient, wallet: str, network: str, program_id: str,
+                   label: str) -> tuple[list[dict] | None, list[str]]:
+    """(accounts, warnings) for one token program; accounts is None if the call failed."""
+    try:
+        r = await net.request(client, "POST", rpc_url(network), json={
+            "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
+            "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
+        })
+        r.raise_for_status()
+        body = r.json()
+        if "error" in body:
+            raise RuntimeError(f"RPC error: {body['error']}")
+        values = body["result"]["value"]
+    except (httpx.HTTPError, RuntimeError, ValueError, KeyError, TypeError) as e:
+        log.warning("token accounts call failed", extra={"program": label, "error": net.redact(repr(e))})
+        return None, [f"Could not read {label} accounts from Solana RPC; they are missing from this report"]
+    out, bad = [], 0
+    for acc in values:
+        try:
+            out.append(_account(acc, label, wallet))
+        except (KeyError, TypeError, ValueError):  # e.g. base64 data instead of jsonParsed
+            bad += 1
+    if bad:
+        log.warning("unparsed token accounts skipped", extra={"program": label, "count": bad})
+        return out, [f"{bad} {label} accounts could not be read and are missing from this report"]
+    return out, []
 
 
 def _account(acc: dict, label: str, wallet: str) -> dict:

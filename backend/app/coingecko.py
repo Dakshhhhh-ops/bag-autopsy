@@ -22,9 +22,15 @@ TRANSFER_WINDOW_DAYS = 29  # docs: a from/to window "cannot exceed 30 days"
 TRANSFER_WINDOWS = 6       # so receipts are searched back ~174 days
 MAX_RECEIPTS = 3           # shortcut: a holding built from more receipts stays basis unknown; raise if common
 MAX_PRICE_STALENESS = 86400
+TRANSFER_GROUP = 3         # transfer windows fetched at once, checking coverage between groups
+AIRDROP_TTL = 86400
+LOOKUP_FAILED_TTL = 60
+MAX_CACHE = 20000
 
 _cache: dict[str, tuple[float, object]] = {}
 _pro_rejected_until = 0.0
+# One cap for every CoinGecko call in the process, so concurrent reports queue instead of tripping 429s.
+_sem = asyncio.Semaphore(int(os.getenv("CG_MAX_CONCURRENCY", "24")))
 
 
 class Unavailable(Exception):
@@ -40,6 +46,13 @@ def cached(key: str):
 
 def store(key: str, value, ttl: int):
     _cache[key] = (time.time() + ttl, value)
+    if len(_cache) > MAX_CACHE:  # shortcut: in-process cache, move to Redis if multi-instance
+        now = time.time()
+        for k in [k for k, (exp, _) in _cache.items() if exp <= now]:
+            del _cache[k]
+        if len(_cache) > MAX_CACHE:  # still full of live entries: drop the half that expires soonest
+            for k in sorted(_cache, key=lambda k: _cache[k][0])[:len(_cache) // 2]:
+                del _cache[k]
 
 
 def _keys() -> list[tuple[str, str, dict]]:
@@ -73,7 +86,8 @@ async def get(client: httpx.AsyncClient, path: str, params: dict | None = None, 
     for name, base, headers in _keys():
         if pro_only and name != "pro":
             break
-        r = await net.request(client, "GET", base + path, params=params, headers=headers)
+        async with _sem:
+            r = await net.request(client, "GET", base + path, params=params, headers=headers)
         if name == "pro" and r.status_code in (401, 403):
             if pro_only:
                 # A pro-only endpoint can be outside this plan; that says nothing about the key itself.
@@ -179,8 +193,10 @@ async def token_info(client: httpx.AsyncClient, mint: str) -> dict | None:
 async def _receipts(client: httpx.AsyncClient, wallet: str, mint: str, need_raw: int) -> list | None:
     """Newest inbound transfers of mint that cover need_raw (LIFO), as [(datetime, raw_amount)], or None."""
     seen: dict[str, tuple[datetime, int]] = {}
-    end = datetime.now(timezone.utc)
-    for _ in range(TRANSFER_WINDOWS):
+    now = datetime.now(timezone.utc)
+
+    async def window(i: int):
+        end = now - timedelta(days=TRANSFER_WINDOW_DAYS * i)
         start = end - timedelta(days=TRANSFER_WINDOW_DAYS)
         cursor = None
         for _page in range(10):
@@ -197,55 +213,67 @@ async def _receipts(client: httpx.AsyncClient, wallet: str, mint: str, need_raw:
             cursor = (body.get("meta") or {}).get("next_cursor")
             if not cursor:
                 break
+
+    for g in range(0, TRANSFER_WINDOWS, TRANSFER_GROUP):
+        await asyncio.gather(*(window(i) for i in range(g, min(g + TRANSFER_GROUP, TRANSFER_WINDOWS))))
         if sum(raw for _, raw in seen.values()) >= need_raw:
             break  # the holding is covered; older receipts don't matter under LIFO
-        end = start
     out, left = [], need_raw
     for ts, raw in sorted(seen.values(), reverse=True):
         if left <= 0:
             break
         out.append((ts, min(raw, left)))
         left -= raw
-    return out if left <= 0 and len(out) <= MAX_RECEIPTS else None
+    return out if left <= 0 else None
 
 
 async def _price_at(client: httpx.AsyncClient, pool: str, mint: str, ts: datetime) -> float | None:
-    """USD close of mint in pool for the candle containing ts (minute, else hour). None if no trade within a day."""
-    for timeframe in ("minute", "hour"):
-        body = await get(client, f"/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}", {
-            "before_timestamp": int(ts.timestamp()), "limit": 1, "currency": "usd", "token": mint,
-        }, pro_only=True)
-        candles = body["data"]["attributes"]["ohlcv_list"]
-        if candles:
-            c = max(candles, key=lambda c: c[0])  # [timestamp, open, high, low, close, volume]
-            if c[0] >= ts.timestamp() - MAX_PRICE_STALENESS:
-                return float(c[4])
-    return None
+    """USD close of mint in pool at ts (minute candle, else hour candles). None if no trade within a day."""
+    body = await get(client, f"/onchain/networks/solana/pools/{pool}/ohlcv/minute", {
+        "before_timestamp": int(ts.timestamp()), "limit": 1, "currency": "usd", "token": mint,
+    }, pro_only=True)
+    candles = body["data"]["attributes"]["ohlcv_list"]
+    if candles:
+        c = max(candles, key=lambda c: c[0])  # [timestamp, open, high, low, close, volume]
+        if c[0] >= ts.timestamp() - MAX_PRICE_STALENESS:
+            return float(c[4])
+    t = ts.timestamp()
+    body = await get(client, f"/onchain/networks/solana/pools/{pool}/ohlcv/hour", {
+        "before_timestamp": int(t) + 86400, "limit": 48, "currency": "usd", "token": mint,
+    }, pro_only=True)
+    candles = body["data"]["attributes"]["ohlcv_list"]
+    # Newest candle at or before ts (this includes the one containing ts); else the first candle after it,
+    # since a pool opened after the airdrop gives its first tradable price there.
+    before = [c for c in candles if t - MAX_PRICE_STALENESS <= c[0] <= t]
+    after = [c for c in candles if t < c[0] <= t + 86400]
+    c = max(before, key=lambda c: c[0]) if before else min(after, key=lambda c: c[0]) if after else None
+    return float(c[4]) if c else None
 
 
 async def airdrop_basis(client: httpx.AsyncClient, wallet: str, mint: str, raw_amount: int, decimals: int,
-                        pool: str | None) -> tuple[float, str] | None:
-    """(basis_usd, earliest receipt ISO time) valuing the held amount at receipt-time pool price, or None."""
+                        pool: str | None) -> tuple[tuple[float, str] | None, str]:
+    """((basis_usd, earliest receipt ISO time) or None, note). The held amount is valued at receipt-time pool
+    price. note: found, no_pool, no_receipt, too_many_receipts, no_price_at_receipt or lookup_failed."""
     if not pool:
-        return None
-    key = f"airdrop:{wallet}:{mint}:{raw_amount}"
+        return None, "no_pool"
+    key = f"airdrop:{wallet}:{mint}:{raw_amount}"  # raw_amount in the key: a changed holding is looked up again
     hit = cached(key)
     if hit is not None:
-        return hit or None
+        return hit
     try:
         receipts = await _receipts(client, wallet, mint, raw_amount)
-        result = None
-        if receipts:
-            total = 0.0
-            for ts, raw in receipts:
-                price = await _price_at(client, pool, mint, ts)
-                if price is None:
-                    break
-                total += raw / 10 ** decimals * price
+        result, note = None, "no_receipt" if not receipts else "too_many_receipts"
+        if receipts and len(receipts) <= MAX_RECEIPTS:
+            prices = await asyncio.gather(*(_price_at(client, pool, mint, ts) for ts, _ in receipts))
+            if any(p is None for p in prices):
+                note = "no_price_at_receipt"
             else:
-                result = (total, min(ts for ts, _ in receipts).isoformat())
+                note = "found"
+                result = (sum(raw / 10 ** decimals * p for (_, raw), p in zip(receipts, prices)),
+                          min(ts for ts, _ in receipts).isoformat())
     except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError, Unavailable) as e:
         log.warning("airdrop basis failed", extra={"mint": mint, "error": net.redact(repr(e))})
-        return None  # not cached, so a transient failure is retried next time
-    store(key, result or False, BASIS_TTL)
-    return result
+        store(key, (None, "lookup_failed"), LOOKUP_FAILED_TTL)  # short: a transient failure is retried soon
+        return None, "lookup_failed"
+    store(key, (result, note), AIRDROP_TTL)  # a receipt-time value never changes, and nor does "none found"
+    return result, note

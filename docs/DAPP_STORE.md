@@ -29,7 +29,7 @@ Sources (checked 9 Dec 2026):
 | Support email + contact email | | [ ] | see TODO below |
 | Package name | must exactly match the APK application ID, case-sensitive, unique, can't be changed later | [x] | `com.dakshwadhwa.bagautopsy` (`app/app.json` `android.package`) |
 
-TODO: take 4 to 8 portrait screenshots from the release APK and note their folder here.
+Release screenshots folder: `docs/img/release/` (TODO: 4 to 8 portrait PNGs taken from the release APK, all the same size, named `01-...png` in listing order).
 TODO: support and contact email.
 
 The three pages are in `site/` and deploy to GitHub Pages through `.github/workflows/pages.yml` on a push to `main`. Open each one in a private window before submitting. Broken or unreachable links are the two named common rejection reasons.
@@ -59,20 +59,12 @@ Final copy is in `docs/STORE_LISTING.md`.
 - [ ] Release build signed with a release key. Debug builds are rejected.
 - [ ] Supports `arm64-v8a`.
 - [ ] At most 2 GB.
-- [ ] Is an APK, not an AAB. Expo/EAS builds AAB by default. The `preview` profile in `app/eas.json` already sets `buildType: apk`; a separate profile like this one is optional:
-
-```json
-{
-  "build": {
-    "dapp-store": {
-      "android": { "buildType": "apk" }
-    }
-  }
-}
-```
+- [ ] Is an APK, not an AAB. Expo/EAS builds AAB by default. `app/eas.json` has a `dapp-store` profile, identical to `preview` (`buildType: apk`, live backend URL).
+- [ ] `android.versionCode` is set in `app/app.json` (1 for the first release). Bump it for every new upload; the store rejects a repeated versionCode.
 
 - [ ] Build: `eas build --platform android --profile dapp-store` (EAS Cloud; local EAS builds need macOS or Linux, so not on this Windows machine).
 - [ ] Verify: `apksigner verify --print-certs app-release.apk`
+- [ ] Release signing cert SHA-256 (from `apksigner verify --print-certs`, line `Signer #1 certificate SHA-256 digest`): `TODO_CERT_SHA256`. It must not say "Android Debug". Every future release must be signed with this same cert.
 - [ ] Keystore and passwords backed up outside the repo. Losing them means no updates. Never commit the keystore.
 - [ ] If the app ever goes on Google Play, use a different signing key there.
 - [ ] Same APK as the hackathon GitHub release is fine, as long as it is a signed release build.

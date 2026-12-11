@@ -10,3 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: curl -fsS --max-time 90 --retry 2 https://bag-autopsy-api.onrender.com/health
+      - run: curl -fsS --max-time 90 https://bag-autopsy-api.onrender.com/demo -o /dev/null || true  # keeps DEMO_WALLET caches warm

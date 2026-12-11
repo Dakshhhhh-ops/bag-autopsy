@@ -100,6 +100,32 @@ Answers live in the root `README.md` (pitch line, "How CoinGecko API is used", "
 
 - [ ] Progress posts on X tagging @solanamobile @coingecko_api @superteam (see `X_POSTS.md`)
 
+## RELEASE GO/NO-GO
+
+Run this on the release APK before publishing the GitHub release. Any failed step is a NO-GO: fix, rebuild, start again from step 1.
+
+Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Wallet installed, then `adb install bag-autopsy-v1.0.0.apk`.
+
+1. Opens to Home, no dev-launcher, Network = Devnet.
+2. Connect → Fake Wallet → Authorize → Autopsy.
+3. Devnet airdrop works (or the fallback copies the address and opens faucet.solana.com).
+4. Mint 10 test bags → all confirm → 10 rows, last one empty.
+5. Select all → Burn & close → confirm sheet shows the rent → approve → rows vanish, rent back in SOL.
+6. Receipts list the airdrop, mint and burn with links; CSV share works.
+7. Sell is disabled with "Selling is mainnet only".
+8. Force-stop, reopen: no crash, still connected, receipts persist. Disconnect and reconnect works.
+9. Clear app storage, repeat steps 2 to 5.
+10. Mainnet X-ray of a public wallet loads, with the CoinGecko/GeckoTerminal attribution.
+
+APK checks (all must pass):
+
+11. `apksigner verify --print-certs bag-autopsy-v1.0.0.apk`: signer is the release cert, not "Android Debug". Copy the SHA-256 into `DAPP_STORE.md`.
+12. `aapt dump badging bag-autopsy-v1.0.0.apk`: `versionCode='1'`, no `application-debuggable`, native-code lists `arm64-v8a` and `x86_64`.
+13. `unzip -o bag-autopsy-v1.0.0.apk -d apk-out && grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key" apk-out`: no output.
+14. `grep -c "bag-autopsy-api.onrender.com" apk-out/assets/index.android.bundle`: 1 or more.
+
+GO only when 1 to 14 all pass.
+
 ## Final 30 minutes
 
 - [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the "For judges" path in the root `README.md` end to end

@@ -63,9 +63,11 @@ def by_mint(data):
 POSITION_KEYS = {"rent_lamports", "mint", "token_program", "token_account", "symbol", "name", "image", "amount", "decimals",
                  "raw_amount", "price_usd", "reserve_usd", "value_usd", "value_uncapped_usd", "cost_basis_usd",
                  "basis_source", "unrealized_pnl_usd", "gt_score", "verdict", "reasons", "frozen", "sources",
-                 "basis_received_at", "is_native", "close_blocked_reason"}
+                 "basis_received_at", "basis_note", "is_native", "close_blocked_reason",
+                 "exit_impact_pct", "volume_24h_usd", "last_trade_at", "health", "next_step"}
 SUMMARY_KEYS = {"positions", "indexed", "priced", "value_now_usd", "cost_basis_usd", "unrealized_pnl_usd",
-                "dead_count", "sell_count", "rent_reclaimable_sol", "hidden_positions", "unpriced_mints"}
+                "dead_count", "sell_count", "rent_reclaimable_sol", "hidden_positions", "unpriced_mints",
+                "basis_counts"}
 
 
 def test_response_shape(client):
@@ -78,11 +80,15 @@ def test_response_shape(client):
     for p in d["positions"]:
         assert set(p) == POSITION_KEYS
         assert p["verdict"] in {"SELL", "BURN", "KEEP", "REVIEW"} and p["reasons"]
-        assert p["basis_source"] in {"coingecko_wallet_pnl", "airdrop_value_at_receipt", "unknown"}
+        assert p["health"] in {"exit_ok", "thin_exit", "likely_rug", "unknown"}
+        assert p["basis_source"] in {"coingecko_wallet_pnl", "airdrop_value_at_receipt",
+                                  "no_buy_on_record", "unknown"}
     assert d["summary"]["positions"] == 9 and d["summary"]["indexed"] == 6
     demo = client.get("/demo").json()  # saved fixture must keep the same contract
-    assert demo.get("sample_data") is True  # fixture prices are samples, must stay labelled
-    assert set(demo) - {"sample_data", "sample_note"} == set(d) and set(demo["summary"]) == SUMMARY_KEYS
+    # Either a dated real snapshot or the bundled example, and the example must stay labelled.
+    extra = {"snapshot", "captured_at", "source_call"} if demo.get("snapshot") else {"sample_data", "sample_note"}
+    assert demo.get("snapshot") is True or demo.get("sample_data") is True
+    assert set(demo) - extra == set(d) and extra <= set(demo) and set(demo["summary"]) == SUMMARY_KEYS
     assert all(set(p) == POSITION_KEYS for p in demo["positions"])
 
 
@@ -91,21 +97,29 @@ def test_verdicts_end_to_end(client):
     assert p["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"]["verdict"] == "KEEP"   # BONK major
     assert p["2PGzsg8yeAXRA6i9WYztBs3YWdbr4jRbixM1oTZEArX7"]["reasons"] == ["Frozen by issuer"]
     assert p["ARsXQpTRdmQu2pQ8HeBxSXnEoWKh7TKvQsLohT4Pke5e"]["verdict"] == "BURN"   # zero balance
-    assert p["4UAKiJ5pqdaSzUXbGETtjJ8s1HisznLZN2boCfBbNbUT"]["verdict"] == "BURN"   # reserve $12.5
+    assert p["4UAKiJ5pqdaSzUXbGETtjJ8s1HisznLZN2boCfBbNbUT"]["verdict"] == "BURN"   # reserve $12.5, bag $0.20
     assert p["CT4BJTcwKDa5P19Cq4uqDK8hcBwWooB2rnDyTAXvXT5K"]["verdict"] == "REVIEW"  # not indexed
-    assert p["B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"]["verdict"] == "SELL"
+    rug = p["B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"]
+    # a $6,900 bag in a $1,500 pool: at a loss, but selling would cost ~90% more, so REVIEW not SELL
+    assert rug["verdict"] == "REVIEW" and rug["health"] == "thin_exit" and rug["reasons"][0].endswith("~90% more")
+    assert rug["next_step"] == "sell in parts"
     moon = p["mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump"]
     assert moon["verdict"] == "KEEP" and moon["token_program"] == "token-2022"
-    # GT score is fetched per token on the detail screen (/token), not for every row of the report
-    assert moon["gt_score"] is None and moon["basis_source"] == "coingecko_wallet_pnl"
+    # token info is fetched for indexed, non-major, non-BURN rows worth $1+; majors and dead rows skip it
+    assert moon["gt_score"] == 42.5 and moon["basis_source"] == "coingecko_wallet_pnl"
+    assert p["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"]["gt_score"] is None
+    info = [str(c.url) for c in calls("/info")]
+    assert sorted(u.split("/tokens/")[1].split("/")[0] for u in info) == sorted([RUG, MOON])
 
 
 def test_reserve_cap(client):
     rug = by_mint(client.get(f"/positions/{WALLET}").json())["B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"]
     assert rug["value_uncapped_usd"] == pytest.approx(6900.0)  # 69M * $0.0001
-    assert rug["value_usd"] == 1500.0                           # capped at pool reserve
+    exit_value = 750 * 6900 / (6900 + 750)                      # sold into the $750 quote side of a $1,500 pool
+    assert rug["value_usd"] == pytest.approx(exit_value) and rug["exit_impact_pct"] == pytest.approx(6900 / 7650 * 100)
     assert rug["cost_basis_usd"] == pytest.approx(34500.0)
-    assert rug["unrealized_pnl_usd"] == pytest.approx(1500.0 - 34500.0)
+    assert rug["unrealized_pnl_usd"] == pytest.approx(exit_value - 34500.0)
+    assert rug["volume_24h_usd"] == 0.0 and rug["last_trade_at"] == "2025-12-06T05:46:40+00:00"
 
 
 def test_devnet_path(client):
@@ -148,8 +162,9 @@ def test_top_25_cap(client, monkeypatch):
 
 
 def common(**kw):
-    base = dict(mint="m", raw_amount="5", frozen=False, market_checked=True, indexed=True,
-                reserve_usd=5000.0, unrealized_pnl_usd=-10.0)
+    base = dict(mint="m", raw_amount="5", frozen=False, market_checked=True, indexed=True, reserve_usd=5000.0,
+                unrealized_pnl_usd=-10.0, value_uncapped_usd=100.0, impact_pct=3.8, volume_24h_usd=1e5,
+                health="exit_ok")
     return decide(**{**base, **kw})
 
 
@@ -157,13 +172,14 @@ def test_verdict_rules():
     assert common()[0] == "SELL"
     assert common(unrealized_pnl_usd=0.0)[0] == "KEEP"
     assert common(unrealized_pnl_usd=None)[0] == "REVIEW"
-    assert common(reserve_usd=500.0)[0] == "REVIEW"                 # loss, thin pool
-    assert common(reserve_usd=49.0)[0] == "BURN"
+    assert common(health="thin_exit", impact_pct=40.0)[0] == "REVIEW"  # loss, thin pool
+    assert common(reserve_usd=49.0, value_uncapped_usd=0.5)[0] == "BURN"
+    assert common(reserve_usd=49.0)[0] == "REVIEW"                  # a $100 bag is not dust
     assert common(reserve_usd=None, unrealized_pnl_usd=None)[0] == "REVIEW"
     assert common(indexed=False, reserve_usd=None)[0] == "REVIEW"   # never burn unknowns
     assert common(market_checked=False)[0] == "REVIEW"
     assert common(raw_amount="0", indexed=False)[0] == "BURN"       # close-only
-    assert common(frozen=True, raw_amount="0") == ("REVIEW", ["Frozen by issuer"])
+    assert common(frozen=True, raw_amount="0")[:2] == ("REVIEW", ["Frozen by issuer"])
     assert common(mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v")[0] == "KEEP"
     usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
     assert common(mint=usdc, market_checked=False)[0] == "KEEP"   # majors survive missing data
@@ -318,7 +334,7 @@ def test_dust_skips_the_airdrop_lookup(client, monkeypatch):
     monkeypatch.setattr("tests.test_api.OVERRIDE", airdrop_routes())
     monkeypatch.setattr("app.positions.MIN_AIRDROP_VALUE_USD", 1e12)  # every row counts as dust
     rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]
-    assert rug["basis_source"] == "unknown" and not calls("/transfers")
+    assert rug["basis_source"] == "no_buy_on_record" and rug["basis_note"] is None and not calls("/transfers")
 
 
 def test_airdrop_valued_at_receipt(client, monkeypatch):
@@ -327,7 +343,8 @@ def test_airdrop_valued_at_receipt(client, monkeypatch):
     assert rug["basis_source"] == "airdrop_value_at_receipt"
     assert rug["cost_basis_usd"] == pytest.approx(69_000_000 * 0.00002)
     assert rug["basis_received_at"] == "2026-11-26T07:20:30+00:00"
-    assert rug["unrealized_pnl_usd"] == pytest.approx(1500.0 - 1380.0) and rug["verdict"] == "KEEP"
+    # the exit value of the bag is under what it was worth at receipt: a loss, but too thin to SELL
+    assert rug["unrealized_pnl_usd"] == pytest.approx(750 * 6900 / 7650 - 1380.0) and rug["verdict"] == "REVIEW"
     t = calls("/transfers")[0].url
     assert t.path.endswith(f"/onchain/networks/solana/wallets/{WALLET}/transfers")
     assert t.params["token"] == RUG and t.params["direction"] == "in" and t.params["from"] and t.params["to"]
@@ -346,8 +363,74 @@ def test_airdrop_valued_at_receipt(client, monkeypatch):
 def test_airdrop_stays_unknown_without_data(client, monkeypatch, routes):
     monkeypatch.setattr("tests.test_api.OVERRIDE", routes)
     rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]
-    assert rug["basis_source"] == "unknown" and rug["cost_basis_usd"] is None and rug["verdict"] == "REVIEW"
-    assert rug["basis_received_at"] is None
+    assert rug["basis_source"] == "no_buy_on_record" and rug["cost_basis_usd"] == 0.0 and rug["verdict"] == "REVIEW"
+    assert rug["basis_received_at"] is None and rug["unrealized_pnl_usd"] is None
+
+
+def test_pool_opened_after_receipt_uses_first_candle(client, monkeypatch):
+    receipt = 1795677630
+    base = airdrop_routes(candles=((receipt + 7200, 1, 1, 1, 0.00003, 10),))
+    # minute candles before the receipt: none (the pool did not exist yet)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", lambda req: httpx.Response(200, json={"data": {"attributes": {
+        "ohlcv_list": []}}}) if "/ohlcv/minute" in str(req.url) else base(req))
+    rug = by_mint(client.get(f"/positions/{WALLET}").json())[RUG]
+    assert rug["basis_source"] == "airdrop_value_at_receipt" and rug["basis_note"] == "found"
+    assert rug["cost_basis_usd"] == pytest.approx(69_000_000 * 0.00003)
+    h = calls("/ohlcv/hour")[0].url
+    assert h.params["before_timestamp"] == str(receipt + 86400) and h.params["limit"] == "48"
+
+
+def no_transfers(req):
+    if "/transfers" in str(req.url):
+        return httpx.Response(200, json={"data": [], "meta": {"next_cursor": None}})
+    return airdrop_routes()(req)
+
+
+def test_no_receipt_is_zero_cost_on_record(client, monkeypatch):
+    monkeypatch.setattr("tests.test_api.OVERRIDE", no_transfers)
+    d = client.get(f"/positions/{WALLET}").json()
+    rug = by_mint(d)[RUG]
+    assert rug["basis_source"] == "no_buy_on_record" and rug["cost_basis_usd"] == 0.0
+    assert rug["unrealized_pnl_usd"] is None and rug["verdict"] == "REVIEW" and rug["basis_note"] == "no_receipt"
+    assert rug["reasons"][-1] == "CoinGecko wallet PnL shows no buy of this token: cost $0 on record"
+    # $0 rows stay out of the hero totals: only MOON (bought) has a PnL here
+    moon = by_mint(d)[MOON]
+    assert moon["basis_source"] == "coingecko_wallet_pnl" and moon["basis_note"] is None
+    assert d["summary"]["cost_basis_usd"] == pytest.approx(moon["cost_basis_usd"])
+    assert sum(d["summary"]["basis_counts"].values()) == len(d["positions"])
+    assert all(p["basis_source"] != "no_buy_on_record" or p["verdict"] in ("REVIEW", "BURN") for p in d["positions"])
+    # the negative result is cached: a fresh report makes no transfer calls
+    CALLS.clear()
+    client.get(f"/positions/{WALLET}?fresh=1")
+    assert not calls("/transfers")
+
+
+def test_no_zero_cost_without_complete_pnl(client, monkeypatch):
+    monkeypatch.setattr(coingecko, "PNL_PER_PAGE", 1)
+
+    def fail_page_2(req):
+        if "/pnl" in str(req.url) and req.url.params["page"] != "1":
+            return httpx.Response(500)
+        return airdrop_routes()(req)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", fail_page_2)
+    d = client.get(f"/positions/{WALLET}").json()
+    assert all(p["basis_source"] != "no_buy_on_record" for p in d["positions"])
+    assert by_mint(d)[RUG]["basis_source"] == "unknown"
+
+
+def test_airdrop_timeout_marks_rows_not_burn(client, monkeypatch):
+    import time as _t
+    monkeypatch.setattr(positions, "AIRDROP_TIMEOUT", 0.01)
+
+    def slow(req):
+        if "/transfers" in str(req.url):
+            _t.sleep(0.05)
+        return airdrop_routes()(req)
+    monkeypatch.setattr("tests.test_api.OVERRIDE", slow)
+    d = client.get(f"/positions/{WALLET}").json()
+    rug = by_mint(d)[RUG]
+    assert rug["basis_note"] == "timed_out" and rug["verdict"] != "BURN"
+    assert "Some airdrop values timed out; their cost shows as unknown" in d["warnings"]
 
 
 def test_airdrop_lookback_is_bounded(client, monkeypatch):
