@@ -1,6 +1,14 @@
 import { Connection, ParsedAccountData, PublicKey, VersionedTransaction } from '@solana/web3.js'
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
-import { CloseTarget, PAIRS_PER_TX, batchTransactions, burnBlocker, chunk, targetAtInstruction } from './burn'
+import {
+  CloseTarget,
+  PAIRS_PER_TX,
+  batchTransactions,
+  burnBlocker,
+  chunk,
+  recoveredLamports,
+  targetAtInstruction,
+} from './burn'
 import { SGT_REASON, isSgtMintInfo } from './seeker'
 import { summarize } from './summary'
 import { Network, Position, PositionsResponse } from './types'
@@ -111,6 +119,7 @@ export async function loadCloseTargets(
         programId: acc!.owner,
         rawAmount: shown, // exactly what was shown; burn+close is atomic, so any extra makes the close revert
         decimals: info.tokenAmount.decimals,
+        lamports: acc!.lamports,
         native: !!info.isNative,
       })
     })
@@ -247,13 +256,14 @@ export async function landedBurnSignatures(
   connection: Connection,
   batches: CloseTarget[][],
   closed: Set<string>,
-): Promise<{ signature: string; accounts: number }[]> {
-  const out: { signature: string; accounts: number }[] = []
+): Promise<{ signature: string; accounts: number; lamports: number }[]> {
+  const out: { signature: string; accounts: number; lamports: number }[] = []
   for (const batch of batches) {
     const first = batch[0].tokenAccount
     if (!closed.has(first.toBase58())) continue
     const [last] = await connection.getSignaturesForAddress(first, { limit: 1 }, 'confirmed').catch(() => [])
-    if (last && !last.err) out.push({ signature: last.signature, accounts: batch.length })
+    if (last && !last.err)
+      out.push({ signature: last.signature, accounts: batch.length, lamports: recoveredLamports(batch, closed, 1) })
   }
   return out
 }

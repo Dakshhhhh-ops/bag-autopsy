@@ -21,7 +21,8 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "com.dakshwadhwa.bagautopsy"
+      "package": "com.dakshwadhwa.bagautopsy",
+      "versionCode": 1
     },
     "web": {
       "output": "static",

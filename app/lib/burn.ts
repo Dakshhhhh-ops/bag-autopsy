@@ -20,6 +20,8 @@ export type CloseTarget = {
   programId: PublicKey
   rawAmount: bigint
   decimals: number
+  /** Lamports held by the account as read from chain (rent, plus the SOL itself for wrapped SOL): returned on close. */
+  lamports: number
   /** Wrapped SOL account: burnChecked rejects it, closeAccount alone returns the SOL + rent to the owner. */
   native?: boolean
 }
@@ -47,6 +49,14 @@ export function burnAndCloseInstructions(t: CloseTarget, owner: PublicKey): Tran
   }
   ixs.push(createCloseAccountInstruction(t.tokenAccount, owner, owner, [], t.programId))
   return ixs
+}
+
+export const BASE_FEE_LAMPORTS = 5000
+
+/** SOL that came back: lamports of the targets that closed, minus the base fee of each transaction. 0 when none closed. */
+export function recoveredLamports(targets: CloseTarget[], closed: Set<string>, txCount: number): number {
+  const back = targets.filter((t) => closed.has(t.tokenAccount.toBase58())).reduce((sum, t) => sum + t.lamports, 0)
+  return back ? back - BASE_FEE_LAMPORTS * txCount : 0
 }
 
 export function chunk<T>(items: T[], size: number): T[][] {

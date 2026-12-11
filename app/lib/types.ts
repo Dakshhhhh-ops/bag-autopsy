@@ -31,6 +31,14 @@ export type Position = {
   close_blocked_reason?: string | null
   // account balance in lamports (rent back on close), when read from chain
   rent_lamports?: number
+  // market health (backend P03): exit math assumes a 50/50 constant-product pool
+  health?: 'exit_ok' | 'thin_exit' | 'likely_rug' | 'unknown'
+  exit_impact_pct?: number | null
+  volume_24h_usd?: number | null
+  last_trade_at?: string | null
+  next_step?: string | null
+  // why an airdrop cost lookup did not settle (backend): found, no_receipt, timed_out, lookup_failed, not_tried
+  basis_note?: string | null
 }
 
 export type Summary = {
@@ -46,6 +54,8 @@ export type Summary = {
   // rows past the top-25 cap, and mints past the pricing cap (not on screen, not priced)
   hidden_positions?: number
   unpriced_mints?: number
+  // rows per basis_source
+  basis_counts?: Record<string, number>
 }
 
 export type PositionsResponse = {
@@ -57,9 +67,13 @@ export type PositionsResponse = {
   attribution: { text: string; url: string }
   // why some numbers may be missing (demo key, upstream failure, timeouts)
   warnings?: string[]
-  // set by /demo when it serves its saved fixture
+  // set by /demo when it serves the made-up example fixture (kept for old backends and bundles)
   sample_data?: boolean
   sample_note?: string
+  // set by /demo: true = a saved real report, captured_at is when it was read; false = live
+  snapshot?: boolean
+  captured_at?: string
+  source_call?: string
 }
 
 // Where the rows on screen came from; anything but 'api'/'chain' must not be acted on.

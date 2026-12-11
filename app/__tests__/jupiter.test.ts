@@ -1,6 +1,16 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { Keypair, SystemProgram, TransactionMessage, VersionedTransaction } from '@solana/web3.js'
-import { USDC_MINT, assertSellable, base64ToBytes, outUi, quoteSwap, quoteToUsdc, swapTransaction, usdcOut, JupQuote } from '@/lib/jupiter'
+import {
+  USDC_MINT,
+  assertSellable,
+  base64ToBytes,
+  outUi,
+  quoteSwap,
+  quoteToUsdc,
+  swapTransaction,
+  usdcOut,
+  JupQuote,
+} from '@/lib/jupiter'
 import { SKR_MINT } from '@/lib/seeker'
 
 const realFetch = global.fetch
@@ -95,8 +105,11 @@ function signedSwapTx() {
 
 test('swap posts the quote unchanged (slippage threshold carried) and deserializes the tx', async () => {
   const { payer, tx } = signedSwapTx()
-  fetchMock.mockResolvedValue(reply(200, { swapTransaction: Buffer.from(tx.serialize()).toString('base64') }))
-  const out = await swapTransaction(quote, payer.publicKey.toBase58())
+  fetchMock.mockResolvedValue(
+    reply(200, { swapTransaction: Buffer.from(tx.serialize()).toString('base64'), lastValidBlockHeight: 321 }),
+  )
+  const { tx: out, lastValidBlockHeight } = await swapTransaction(quote, payer.publicKey.toBase58())
+  expect(lastValidBlockHeight).toBe(321)
   const [url, init] = fetchMock.mock.calls[0]
   expect(url).toBe('https://lite-api.jup.ag/swap/v1/swap')
   expect(init!.method).toBe('POST')
@@ -105,6 +118,7 @@ test('swap posts the quote unchanged (slippage threshold carried) and deserializ
     userPublicKey: payer.publicKey.toBase58(),
     dynamicComputeUnitLimit: true,
     wrapAndUnwrapSol: true,
+    prioritizationFeeLamports: { priorityLevelWithMaxLamports: { priorityLevel: 'high', maxLamports: 200000 } },
   })
   expect(out.message.staticAccountKeys[0].equals(payer.publicKey)).toBe(true)
   expect(Buffer.from(out.serialize())).toEqual(Buffer.from(tx.serialize()))

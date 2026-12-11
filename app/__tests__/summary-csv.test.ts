@@ -53,8 +53,8 @@ test('csv escapes and links per cluster', () => {
     { signature: 'si,g"x', network: 'devnet', kind: 'burn-close', accounts: 8, at: '2026-12-09T00:00:00Z' },
   ])
   const lines = csv.trim().split('\n')
-  expect(lines[0]).toBe('time,network,action,accounts,signature,solscan')
+  expect(lines[0]).toBe('time,network,action,accounts,signature,solscan,wallet,sol_change,to')
   expect(lines[1]).toBe(
-    '2026-12-09T00:00:00Z,devnet,burn-close,8,"si,g""x","https://solscan.io/tx/si,g""x?cluster=devnet"',
+    '2026-12-09T00:00:00Z,devnet,burn-close,8,"si,g""x","https://solscan.io/tx/si,g""x?cluster=devnet",,,',
   )
 })

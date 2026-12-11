@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { basisTag, canAddToSelection, reserveLine, shareText, SITE_URL } from '@/lib/summary'
+import { basisTag, canAddToSelection, demoBanner, marketLine, reserveLine, shareText, SITE_URL } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -18,6 +18,7 @@ test('basis tag names where the cost came from', () => {
   expect(basisTag(row({ basis_source: 'airdrop_value_at_receipt', basis_received_at: 'junk' }))).toBe(
     'value when received',
   )
+  expect(basisTag(row({ basis_source: 'no_buy_on_record', cost_basis_usd: 0 }))).toBe('no buy found by CoinGecko')
   expect(basisTag(row({ basis_source: 'unknown' }))).toBe('cost unknown')
   expect(basisTag(row({ basis_source: null }))).toBe('cost unknown')
 })
@@ -77,4 +78,35 @@ test('selection cap counts only rows still on screen and burnable', () => {
   expect(canAddToSelection(ids(32), rows.slice(1))).toBe(true)
   const kept = rows.map((p, i) => (i === 0 ? { ...p, verdict: 'KEEP' as const } : p))
   expect(canAddToSelection(ids(32), kept)).toBe(true)
+})
+
+test('market line is text and names the impact', () => {
+  expect(marketLine(row({ health: 'exit_ok', exit_impact_pct: 1.57 }))).toBe('Market: Exit possible · selling costs ~1.6%')
+  expect(marketLine(row({ health: 'thin_exit', exit_impact_pct: 61 }))).toBe('Market: Thin exit · selling costs ~61.0%')
+  expect(marketLine(row({ health: 'likely_rug', exit_impact_pct: null }))).toBe('Market: Likely rug')
+  expect(marketLine(row({ health: 'unknown' }))).toBeNull()
+  expect(marketLine(row({ health: undefined }))).toBeNull()
+})
+
+test('reserve line skips the tiny gap from exit math', () => {
+  expect(reserveLine(row({ value_usd: 9.99, value_uncapped_usd: 10 }))).toBeNull()
+})
+
+test('demo banner is one dated line for a snapshot, and never invents a date', () => {
+  const base = { ...data, network: 'mainnet' as const, sample_data: undefined, sample_note: undefined }
+  const snap = { ...base, snapshot: true, captured_at: '2026-12-10T09:30:00Z' }
+  const t = demoBanner(snap, false)
+  expect(t).toMatch(/^Real mainnet wallet · captured .*2026.* · read-only$/)
+  expect(t.split('Real mainnet wallet').length).toBe(2)
+  expect(t.split('read-only').length).toBe(2)
+  expect(demoBanner(snap, true)).toBe(`${t} · offline copy`)
+  expect(demoBanner({ ...snap, captured_at: undefined }, false)).toBe(
+    'Real mainnet wallet · saved copy, capture time unknown · read-only',
+  )
+  expect(demoBanner({ ...snap, captured_at: 'junk' }, false)).not.toMatch(/captured/)
+  expect(demoBanner({ ...base, snapshot: false }, false)).toBe('Real mainnet wallet · live · read-only')
+  // the made-up example, live or bundled, is never called real
+  const example = { ...base, sample_data: true }
+  expect(demoBanner(example, false)).toBe('Example only: made-up rows, not a real wallet · read-only')
+  expect(demoBanner(base, true)).toBe('Example only: made-up rows, not a real wallet · read-only')
 })

@@ -10,6 +10,11 @@ import { SeekerBadge } from '@/components/seeker-badge'
 import { useNetwork } from '@/features/network/use-network'
 import { Btn, StatusLine, useAction } from '@/components/ui'
 import { ellipsify } from '@/utils/ellipsify'
+import { PositionsResponse } from '@/lib/types'
+import sample from '@/fixtures/sample.json'
+
+// "real" only when the bundled demo is a dated snapshot; the made-up example says so
+const REAL_DEMO = !!(sample as PositionsResponse).snapshot
 
 export default function HomeScreen() {
   const router = useRouter()
@@ -43,25 +48,16 @@ export default function HomeScreen() {
         </Text>
 
         <View style={appStyles.card}>
-          <Text style={appStyles.h2}>Network</Text>
-          <View style={appStyles.row}>
-            {networks.map((n) => (
-              <View key={n.id} style={{ flex: 1 }}>
-                <Btn
-                  title={n.label}
-                  label={`Use ${n.label} network`}
-                  kind={n.id === selectedNetwork.id ? 'primary' : 'ghost'}
-                  selected={n.id === selectedNetwork.id}
-                  onPress={() => setSelectedNetwork(n)}
-                />
-              </View>
-            ))}
-          </View>
+          <Text style={appStyles.h2}>{REAL_DEMO ? 'See a real autopsy' : 'See an example autopsy'}</Text>
           <Text style={appStyles.muted}>
-            {network === 'mainnet'
-              ? 'Mainnet: live prices; cost basis where CoinGecko has it.'
-              : 'Devnet: test the connect, burn and close flow with test tokens.'}
+            {REAL_DEMO
+              ? 'A real mainnet wallet, read-only. No wallet needed.'
+              : 'Example rows, read-only. No wallet needed.'}
           </Text>
+          <Btn
+            title="Open demo autopsy"
+            onPress={() => router.push({ pathname: '/positions', params: { mode: 'demo' } })}
+          />
         </View>
 
         <View style={appStyles.card}>
@@ -97,6 +93,9 @@ export default function HomeScreen() {
           <Text style={appStyles.muted}>
             You approve every transaction in your wallet. Bag Autopsy never holds your keys.
           </Text>
+          <Text style={appStyles.muted}>
+            On Devnet, your report has a test kit: a free airdrop and 10 test bags to burn and close.
+          </Text>
         </View>
 
         <View style={appStyles.card}>
@@ -130,11 +129,28 @@ export default function HomeScreen() {
           <Btn title="X-ray" kind="ghost" label="X-ray this address" disabled={!address.trim()} onPress={xray} />
         </View>
 
-        <Btn
-          title="Try the demo wallet"
-          kind="ghost"
-          onPress={() => router.push({ pathname: '/positions', params: { mode: 'demo' } })}
-        />
+        <View style={appStyles.card}>
+          <Text style={appStyles.h2}>Network</Text>
+          <View style={appStyles.row}>
+            {networks.map((n) => (
+              <View key={n.id} style={{ flex: 1 }}>
+                <Btn
+                  title={n.label}
+                  label={`Use ${n.label} network`}
+                  kind={n.id === selectedNetwork.id ? 'primary' : 'ghost'}
+                  selected={n.id === selectedNetwork.id}
+                  onPress={() => setSelectedNetwork(n)}
+                />
+              </View>
+            ))}
+          </View>
+          <Text style={appStyles.muted}>
+            {network === 'mainnet'
+              ? 'Mainnet: live prices; cost basis where CoinGecko has it.'
+              : 'Devnet: test the connect, burn and close flow with test tokens.'}
+          </Text>
+        </View>
+
         <Btn title="Receipts" kind="ghost" onPress={() => router.push('/receipts')} />
 
         <StatusLine status={status} />

@@ -1,6 +1,12 @@
 import { expect, test } from '@jest/globals'
 import { Keypair, PublicKey } from '@solana/web3.js'
-import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
+import {
+  TOKEN_2022_PROGRAM_ID,
+  TOKEN_PROGRAM_ID,
+  TokenInstruction,
+  decodeBurnCheckedInstruction,
+  decodeCloseAccountInstruction,
+} from '@solana/spl-token'
 import {
   MAX_TX_BYTES,
   PAIRS_PER_TX,
@@ -10,6 +16,7 @@ import {
   programIdFor,
   txSize,
   CloseTarget,
+  batchTransactions,
 } from '@/lib/burn'
 
 const owner = Keypair.generate().publicKey
@@ -20,6 +27,7 @@ const target = (programId: PublicKey, rawAmount: bigint): CloseTarget => ({
   programId,
   rawAmount,
   decimals: 6,
+  lamports: 2039280,
 })
 
 test('program id per row', () => {
@@ -58,5 +66,36 @@ test('batches 8 pairs per tx and every tx fits the 1232-byte limit, mixed progra
   for (const tx of txs) {
     expect(tx.feePayer!.equals(owner)).toBe(true)
     expect(txSize(tx)).toBeLessThanOrEqual(MAX_TX_BYTES)
+  }
+})
+
+test('invariant: random batches only burnChecked/closeAccount, owner is authority, rent destination and fee payer', () => {
+  for (let round = 0; round < 20; round++) {
+    const targets = Array.from({ length: 1 + Math.floor(Math.random() * 32) }, () => ({
+      ...target(
+        Math.random() < 0.5 ? TOKEN_PROGRAM_ID : TOKEN_2022_PROGRAM_ID,
+        Math.random() < 0.3 ? 0n : BigInt(Math.floor(Math.random() * 1e12)),
+      ),
+      native: Math.random() < 0.1,
+    }))
+    const txs = batchTransactions(chunk(targets, PAIRS_PER_TX), owner, blockhash)
+    let closes = 0
+    for (const tx of txs) {
+      expect(tx.feePayer!.equals(owner)).toBe(true)
+      for (const ix of tx.instructions) {
+        expect([TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].some((p) => p.equals(ix.programId))).toBe(true)
+        // decode* throws for any other instruction or program
+        if (ix.data[0] === TokenInstruction.BurnChecked) {
+          const d = decodeBurnCheckedInstruction(ix, ix.programId)
+          expect(d.keys.owner.pubkey.equals(owner)).toBe(true)
+        } else {
+          const d = decodeCloseAccountInstruction(ix, ix.programId)
+          expect(d.keys.destination.pubkey.equals(owner)).toBe(true)
+          expect(d.keys.authority.pubkey.equals(owner)).toBe(true)
+          closes++
+        }
+      }
+    }
+    expect(closes).toBe(targets.length)
   }
 })

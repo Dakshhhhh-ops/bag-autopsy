@@ -31,6 +31,7 @@ const target = (over: Partial<CloseTarget> = {}): CloseTarget => ({
   programId: TOKEN_PROGRAM_ID,
   rawAmount: 5n,
   decimals: 6,
+  lamports: 2039280,
   ...over,
 })
 const parsed = (info: object, program = TOKEN_PROGRAM_ID) => ({
@@ -186,7 +187,10 @@ test('landedBurnSignatures recovers signatures of batches that closed after the 
       a.equals(b1[0].tokenAccount) ? [{ signature: 'S1', err: null }] : [{ signature: 'S2', err: { x: 1 } }],
   })
   const closed = new Set([b1[0].tokenAccount.toBase58(), b2[0].tokenAccount.toBase58()])
-  expect(await landedBurnSignatures(conn, [b1, b2], closed)).toEqual([{ signature: 'S1', accounts: 2 }])
+  // lamports count only accounts in the closed set (here just b1[0]), minus one tx fee
+  expect(await landedBurnSignatures(conn, [b1, b2], closed)).toEqual([
+    { signature: 'S1', accounts: 2, lamports: 2039280 - 5000 },
+  ])
 })
 
 test('Jupiter: price impact over 5% or missing is refused', () => {
@@ -251,10 +255,16 @@ test('chain fallback rent counts only accounts that can actually be closed', asy
   expect((await positionsFromChain(conn, owner, 'devnet')).summary.rent_reclaimable_sol).toBeCloseTo(0.00407856, 9)
 })
 
-test('bundled fixture is flagged as sample and carries no CoinGecko attribution', () => {
+test('bundled fixture is a dated real snapshot, or a labelled example with no CoinGecko attribution', () => {
   const s = sample as PositionsResponse
-  expect(s.sample_data).toBe(true)
-  expect(s.attribution.text).toBe('Sample data, not real results')
+  if (s.snapshot) {
+    expect(Number.isNaN(new Date(s.captured_at ?? '').getTime())).toBe(false)
+    expect(s.source_call).toMatch(/^GET \/positions\//)
+    expect(s.sample_data).toBeUndefined()
+  } else {
+    expect(s.sample_data).toBe(true)
+    expect(s.attribution.text).toBe('Sample data, not real results')
+  }
 })
 
 test('rent back uses exact lamports where known, else the per-account estimate', () => {

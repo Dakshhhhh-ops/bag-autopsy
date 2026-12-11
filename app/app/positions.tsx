@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
 import { Image } from 'expo-image'
+import Clipboard from '@react-native-clipboard/clipboard'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -9,7 +10,7 @@ import { MINT_SIZE } from '@solana/spl-token'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { appStyles, colors } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
-import { Attribution, Btn, Chip, StatusLine, useAction } from '@/components/ui'
+import { Attribution, Btn, Chip, Link, StatusLine, useAction } from '@/components/ui'
 import { fetchDemo, fetchPositions } from '@/lib/api'
 import {
   closedAccounts,
@@ -18,15 +19,18 @@ import {
   loadCloseTargets,
   planBurn,
   positionsFromChain,
+  TxResult,
 } from '@/lib/chain'
-import { MAX_BURN_SELECTION, batchTransactions, packTransactions } from '@/lib/burn'
+import { MAX_BURN_SELECTION, batchTransactions, packTransactions, recoveredLamports } from '@/lib/burn'
 import { testBagGroups } from '@/lib/test-bags'
 import {
   SELL_TARGETS,
   SellTarget,
   assertPriceImpact,
   assertSellable,
+  assertSwapSafe,
   assertSwapTx,
+  quoteClock,
   outUi,
   quoteSwap,
   swapTransaction,
@@ -34,15 +38,19 @@ import {
 import { markSeekerAssets } from '@/lib/seeker'
 import { SeekerBadge, useSgtMints } from '@/components/seeker-badge'
 import { addReceipts } from '@/lib/receipts'
-import { Receipt } from '@/lib/csv'
+import { Receipt, solscanTxUrl } from '@/lib/csv'
+import { walletErrorMessage } from '@/lib/wallet-errors'
+import { formatError } from '@/utils/format-error'
 import {
   basisTag,
   burnBatchText,
   canAddToSelection,
   costCoverage,
   deadBagLoss,
+  demoBanner,
   formatUsd,
   isBurnable,
+  marketLine,
   needsValueConfirm,
   reserveLine,
   shareText,
@@ -53,12 +61,15 @@ import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
 
 const SAMPLE = sample as PositionsResponse
+const sol = (lamports: number) => (lamports / LAMPORTS_PER_SOL).toFixed(4)
+type BurnResult = { lamports: number; closed: number; txs: TxResult[]; network: Network }
 
 export default function PositionsScreen() {
   const { mode, address } = useLocalSearchParams<{ mode: 'wallet' | 'xray' | 'demo'; address?: string }>()
   const { account, connection, signAndSendTransactions } = useMobileWallet()
   const { network } = useNetwork()
-  const wallet = mode === 'demo' ? null : mode === 'wallet' ? (account?.publicKey.toBase58() ?? null) : (address ?? null)
+  const wallet =
+    mode === 'demo' ? null : mode === 'wallet' ? (account?.publicKey.toBase58() ?? null) : (address ?? null)
 
   const qc = useQueryClient()
   const queryKey = ['positions', mode, wallet, network]
@@ -66,10 +77,13 @@ export default function PositionsScreen() {
     queryKey,
     // Any reload of a report already on screen (pull, or after a sell or burn) must not get the cached copy.
     queryFn: () => load(wallet, network, connection, qc.getQueryData(queryKey) !== undefined),
+    // the demo shows its bundled copy at once, then swaps in /demo when it answers
+    placeholderData: mode === 'demo' ? { data: SAMPLE, source: 'sample' as const } : undefined,
   })
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const { busy, status, run } = useAction(network)
+  const { busy, status, setStatus, run } = useAction(network)
+  const [burnResult, setBurnResult] = useState<BurnResult | null>(null)
 
   const data = q.data?.data
   const source = q.data?.source
@@ -107,21 +121,30 @@ export default function PositionsScreen() {
     ])
   }
 
+  async function saveReceipts(
+    kind: Receipt['kind'],
+    results: TxResult[],
+    sizes: number[],
+    extra: Partial<Receipt>[] = [],
+  ) {
+    const at = new Date().toISOString()
+    // only transactions that confirmed without error become receipts
+    await addReceipts(
+      results.flatMap((r, i) =>
+        r.error ? [] : [{ signature: r.signature, network, kind, accounts: sizes[i] ?? 0, at, ...extra[i] }],
+      ),
+    )
+    return results.filter((r) => r.error)
+  }
+
   async function afterSend(
     kind: Receipt['kind'],
     sigs: string[],
     sizes: number[],
     blockhash: { blockhash: string; lastValidBlockHeight: number },
+    extra: Partial<Receipt>[] = [],
   ) {
-    const results = await confirmSignatures(connection, sigs, blockhash)
-    const at = new Date().toISOString()
-    // only transactions that confirmed without error become receipts
-    await addReceipts(
-      results.flatMap((r, i) =>
-        r.error ? [] : [{ signature: r.signature, network, kind, accounts: sizes[i] ?? 0, at }],
-      ),
-    )
-    return results.filter((r) => r.error)
+    return saveReceipts(kind, await confirmSignatures(connection, sigs, blockhash), sizes, extra)
   }
 
   // no market data on mainnet: close empty accounts only, never burn a balance
@@ -131,7 +154,7 @@ export default function PositionsScreen() {
     const picked = selectedRows
     Alert.alert(
       `Burn & close ${picked.length} accounts?`,
-      `${burnBatchText(picked, closeOnly)}\n\nTokens are destroyed and the rent SOL comes back to you. This cannot be undone.`,
+      `${burnBatchText(picked, closeOnly)}\nMints: ${picked.map((p) => ellipsify(p.mint, 4, '…')).join(', ')}\n\nTokens are destroyed and the rent SOL comes back to you. This cannot be undone.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Burn & close', style: 'destructive', onPress: () => void run('Burn & close', () => doBurn(picked)) },
@@ -141,40 +164,75 @@ export default function PositionsScreen() {
 
   async function doBurn(picked: Position[]) {
     if (!owner) throw new Error('Connect a wallet first')
-    const { context, value: bh } = await connection.getLatestBlockhashAndContext()
     const allowBurn = !closeOnly
-    const { batches, skipped } = await planBurn(connection, owner, picked, allowBurn, bh.blockhash)
+    // planBurn simulates with replaceRecentBlockhash, so any well-formed hash does; the real one is fetched just before signing
+    const { batches, skipped } = await planBurn(connection, owner, picked, allowBurn, PublicKey.default.toBase58())
     const targets = batches.flat()
     if (!targets.length) throw new Error(`Nothing closable (${[...new Set(skipped.map((s) => s.reason))].join(', ')})`)
+    const accounts = targets.map((t) => t.tokenAccount)
+    const { context, value: bh } = await connection.getLatestBlockhashAndContext()
     let sigs: string[] = []
-    let sizes = batches.map((b) => b.length)
     let sendError: unknown = null
+    setStatus({ ok: true, text: `Approve ${batches.length} transaction(s) in your wallet` })
     try {
       sigs = await signAndSendTransactions(batchTransactions(batches, owner, bh.blockhash), context.slot)
     } catch (e) {
       sendError = e // never auto-retry; whatever landed is read back from chain below
     }
-    const closed = await closedAccounts(
-      connection,
-      targets.map((t) => t.tokenAccount),
-    )
-    if (sendError) {
+    setStatus({ ok: true, text: 'Confirming…' })
+    let results: TxResult[]
+    let closed: Set<string>
+    let sizes: number[]
+    let lamports: number[]
+    if (!sendError) {
+      // confirm first, so the read-back sees the closes
+      results = await confirmSignatures(connection, sigs, bh)
+      closed = await closedAccounts(connection, accounts)
+      sizes = batches.map((b) => b.length)
+      lamports = batches.map((b) => recoveredLamports(b, closed, 1))
+    } else {
+      // anything approved may still be landing: re-read every 2s (up to ~20s) until the closed set stops changing
+      closed = await closedAccounts(connection, accounts)
+      for (let i = 0; i < 10 && closed.size < accounts.length; i++) {
+        await new Promise((r) => setTimeout(r, 2000))
+        const next = await closedAccounts(connection, accounts)
+        if (next.size === closed.size) break
+        closed = next
+      }
       const landed = await landedBurnSignatures(connection, batches, closed)
-      sigs = landed.map((l) => l.signature)
+      results = await confirmSignatures(
+        connection,
+        landed.map((l) => l.signature),
+        bh,
+      )
       sizes = landed.map((l) => l.accounts)
+      lamports = landed.map((l) => l.lamports)
     }
-    const failed = await afterSend('burn-close', sigs, sizes, bh)
-    setHidden(new Set([...hidden, ...closed]))
+    const wallet = owner.toBase58()
+    const failed = await saveReceipts(
+      'burn-close',
+      results,
+      sizes,
+      lamports.map((l) => ({ lamports: l, wallet })),
+    )
+    setHidden((h) => new Set([...h, ...closed]))
     setSelected(new Set())
     void q.refetch()
-    if (closed.size) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    const parts = [`Closed ${closed.size} of ${targets.length} accounts on chain.`]
+    const back = recoveredLamports(targets, closed, results.length)
+    if (closed.size) {
+      setBurnResult({ lamports: back, closed: closed.size, txs: results, network })
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    }
+    // a plain decline with nothing landed: let useAction turn the wallet error into its plain message
+    if (sendError && !closed.size && !results.length) throw sendError
+    const parts = [`Closed ${closed.size} account${closed.size === 1 ? '' : 's'} · +${sol(back)} SOL back.`]
+    if (closed.size < targets.length) parts.push(`${targets.length - closed.size} still open.`)
     if (skipped.length)
       parts.push(`Skipped ${skipped.length}: ${[...new Set(skipped.map((s) => s.reason))].join(', ')}.`)
     if (failed.length) parts.push(`${failed.length} transaction(s) failed: ${failed.map((f) => f.error).join('; ')}.`)
     if (sendError)
       parts.push(
-        `Wallet reported: ${sendError instanceof Error ? sendError.message : String(sendError)}. Review before trying again.`,
+        `Wallet reported: ${walletErrorMessage(sendError, network) ?? formatError(sendError)} Review before trying again.`,
       )
     if (!closed.size && (sendError || failed.length)) throw new Error(parts.join(' '))
     return parts.join(' ')
@@ -202,7 +260,8 @@ export default function PositionsScreen() {
     const t = targets[0]
     if (t.rawAmount === 0n) throw new Error('Nothing to sell, balance is 0')
     assertSellable(t.mint.toBase58())
-    const quote = await quoteSwap(t.mint.toBase58(), SELL_TARGETS[to].mint, t.rawAmount)
+    let quote = await quoteSwap(t.mint.toBase58(), SELL_TARGETS[to].mint, t.rawAmount)
+    const isStale = quoteClock()
     assertPriceImpact(quote)
     const out = outUi(quote, to)
     const shown =
@@ -212,7 +271,7 @@ export default function PositionsScreen() {
     const ok = await new Promise<boolean>((resolve) =>
       Alert.alert(
         `Sell ${p.symbol} for ~${shown} ${to}?`,
-        `Route by Jupiter, price impact ${(Number(quote.priceImpactPct) * 100).toFixed(2)}%, max slippage 1%.`,
+        `Mint ${ellipsify(t.mint.toBase58(), 4, '…')}. Route by Jupiter, price impact ${(Number(quote.priceImpactPct) * 100).toFixed(2)}%, max slippage 1%.`,
         [
           { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
           { text: 'Sell', onPress: () => resolve(true) },
@@ -220,14 +279,37 @@ export default function PositionsScreen() {
       ),
     )
     if (!ok) return
-    const tx = await swapTransaction(quote, owner.toBase58())
+    // the user sat on the dialog: price may have moved, so quote and check impact again
+    if (isStale()) {
+      quote = await quoteSwap(t.mint.toBase58(), SELL_TARGETS[to].mint, t.rawAmount)
+      assertPriceImpact(quote)
+    }
+    const { tx, lastValidBlockHeight } = await swapTransaction(quote, owner.toBase58())
     assertSwapTx(tx, owner, network)
-    const { context, value: bh } = await connection.getLatestBlockhashAndContext()
+    await assertSwapSafe(connection, tx, owner, quote)
+    const { context } = await connection.getLatestBlockhashAndContext()
     const [sig] = await signAndSendTransactions([tx], context.slot)
-    const [failed] = await afterSend('swap', [sig], [1], bh)
+    // Jupiter set the blockhash, so confirm against its expiry, not a fresh one
+    const [failed] = await afterSend(
+      'swap',
+      [sig],
+      [1],
+      { blockhash: tx.message.recentBlockhash, lastValidBlockHeight },
+      [{ to, wallet: owner.toBase58() }],
+    )
     void q.refetch()
     if (failed) throw new Error(`Swap did not go through (${failed.error}). Signature ${ellipsify(sig, 6)}`)
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    const left = await connection
+      .getTokenAccountBalance(t.tokenAccount)
+      .then((r) => r.value.amount)
+      .catch(() => null)
+    if (left === '0')
+      // the close goes through doBurn, so every burn guard (re-read, planBurn simulation) still applies
+      Alert.alert('Close the empty account and get ~0.002 SOL back?', `${p.symbol} is now empty.`, [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Close it', onPress: () => void run('Burn & close', () => doBurn([{ ...p, raw_amount: '0' }])) },
+      ])
     return `Sold ${p.symbol} for ${to}. Signature ${ellipsify(sig, 6)}`
   }
 
@@ -263,10 +345,14 @@ export default function PositionsScreen() {
         { signature: sig, network: 'devnet', kind: 'airdrop', accounts: 0, at: new Date().toISOString() },
       ])
       return 'Airdropped 1 devnet SOL.'
-    } catch (e) {
+    } catch {
+      // Copy first so the address is on the clipboard when the browser opens.
+      Clipboard.setString(owner.toBase58())
       void Linking.openURL('https://faucet.solana.com')
       // The RPC faucet's raw JSON error means nothing to a user; the web faucet is the fix either way.
-      throw new Error('The devnet faucet is closed or busy. Opening faucet.solana.com: paste your address there, then come back.')
+      throw new Error(
+        'Devnet faucet is busy. Your address is copied: paste it on faucet.solana.com, then come back and pull to refresh.',
+      )
     }
   }
 
@@ -278,11 +364,11 @@ export default function PositionsScreen() {
           <RefreshControl refreshing={q.isFetching} onRefresh={() => void q.refetch()} tintColor={colors.text} />
         }
       >
-        {source === 'sample' ? (
+        {data && (mode === 'demo' || source === 'sample') ? (
           <View style={appStyles.banner}>
             <Text style={[appStyles.text, { color: colors.warn }]}>
-              Sample data, not real results.{' '}
-              {data?.sample_note ?? 'The backend could not be reached, so these rows are not a real wallet.'}
+              {mode === 'demo' ? '' : 'Could not read this wallet. Showing the demo report instead: '}
+              {demoBanner(data, source === 'sample')}
             </Text>
           </View>
         ) : null}
@@ -295,6 +381,34 @@ export default function PositionsScreen() {
         ) : null}
         {mode === 'wallet' && !account ? (
           <Text style={appStyles.textDanger}>Wallet not connected. Go back and connect.</Text>
+        ) : null}
+        {burnResult ? (
+          <View style={appStyles.card}>
+            <Text style={[appStyles.big, { color: colors.success }]} accessibilityRole="header">
+              +{sol(burnResult.lamports)} SOL
+            </Text>
+            <Text style={appStyles.text}>
+              {burnResult.closed} dead bag{burnResult.closed === 1 ? '' : 's'} closed
+            </Text>
+            {burnResult.txs.map((r) => (
+              <Link key={r.signature} url={solscanTxUrl(r.signature, burnResult.network)}>
+                {ellipsify(r.signature, 6)} · {r.error ? 'failed' : 'confirmed'}
+              </Link>
+            ))}
+            <Btn
+              title="Share"
+              kind="ghost"
+              onPress={() => {
+                const tx = burnResult.txs.find((r) => !r.error)
+                void Share.share({
+                  message:
+                    `Bag Autopsy reclaimed ${sol(burnResult.lamports)} SOL from ${burnResult.closed} dead bags on Solana. ${
+                      tx ? solscanTxUrl(tx.signature, burnResult.network) : ''
+                    }`.trim(),
+                })
+              }}
+            />
+          </View>
         ) : null}
         {q.isLoading ? <Text style={appStyles.muted}>Reading wallet...</Text> : null}
         {q.error ? <Text style={appStyles.textDanger}>{String(q.error)}</Text> : null}
@@ -359,12 +473,9 @@ export default function PositionsScreen() {
                 />
               </View>
             ) : null}
-            {!canAct && data ? (
-              <Text style={appStyles.muted}>
-                {source === 'sample' || mode === 'demo'
-                  ? 'Demo view: actions are off.'
-                  : 'Read-only view. Connect this wallet to act on it.'}
-              </Text>
+            {/* the demo banner already says read-only */}
+            {!canAct && source !== 'sample' && mode !== 'demo' ? (
+              <Text style={appStyles.muted}>Read-only view. Connect this wallet to act on it.</Text>
             ) : null}
             <StatusLine status={status} />
 
@@ -372,7 +483,7 @@ export default function PositionsScreen() {
               <PositionRow
                 key={p.token_account}
                 p={p}
-                network={network}
+                network={mode === 'demo' ? data.network : network}
                 canAct={canAct}
                 selected={selected.has(p.token_account)}
                 onToggle={() => toggle(p)}
@@ -381,8 +492,7 @@ export default function PositionsScreen() {
               />
             ))}
             {!rows.length ? <Text style={appStyles.muted}>No token accounts left. Clean wallet.</Text> : null}
-            {source === 'api' ? <Attribution /> : null}
-            {source === 'sample' ? <Text style={appStyles.muted}>Sample data, not real results</Text> : null}
+            {source === 'api' || data.snapshot ? <Attribution /> : null}
           </>
         ) : null}
       </ScrollView>
@@ -419,6 +529,8 @@ function PositionRow({
   selling: boolean
 }) {
   const selectable = canAct && isBurnable(p)
+  // a dead logo URL falls back to the initials circle underneath
+  const [logoFailed, setLogoFailed] = useState(false)
   return (
     <Pressable
       accessibilityRole={selectable ? 'checkbox' : undefined}
@@ -428,11 +540,12 @@ function PositionRow({
       style={[appStyles.card, selected && { borderColor: colors.danger }]}
     >
       <View style={appStyles.row}>
-        {p.image ? (
+        {p.image && !logoFailed ? (
           <Image
             source={p.image}
             style={{ width: 36, height: 36, borderRadius: 18 }}
             accessibilityIgnoresInvertColors
+            onError={() => setLogoFailed(true)}
           />
         ) : (
           <View
@@ -475,6 +588,8 @@ function PositionRow({
           · {r}
         </Text>
       ))}
+      {marketLine(p) ? <Text style={appStyles.muted}>{marketLine(p)}</Text> : null}
+      {p.next_step ? <Text style={appStyles.muted}>Next: {p.next_step}</Text> : null}
       {p.frozen ? <Text style={appStyles.muted}>Frozen by issuer: cannot be burned or closed.</Text> : null}
       {p.close_blocked_reason ? <Text style={appStyles.muted}>Cannot close yet: {p.close_blocked_reason}.</Text> : null}
       {p.verdict === 'SELL' && canAct ? (
@@ -500,7 +615,7 @@ async function load(
 ): Promise<{ data: PositionsResponse; source: DataSource }> {
   if (!wallet) {
     try {
-      const data = await fetchDemo()
+      const data = await fetchDemo(60_000)
       return { data, source: data.sample_data ? 'sample' : 'api' }
     } catch {
       return { data: SAMPLE, source: 'sample' }

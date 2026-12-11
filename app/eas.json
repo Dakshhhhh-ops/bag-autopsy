@@ -24,6 +24,16 @@
         "EXPO_PUBLIC_API_URL": "https://bag-autopsy-api.onrender.com"
       },
       "node": "24.14.0"
+    },
+    "dapp-store": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://bag-autopsy-api.onrender.com"
+      },
+      "node": "24.14.0"
     }
   }
 }

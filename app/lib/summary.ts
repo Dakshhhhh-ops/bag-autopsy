@@ -129,6 +129,7 @@ export function summarize(positions: Position[], rentLamports: number): import('
 /** Where a row's cost figure comes from, in words. */
 export function basisTag(p: Position): string {
   if (p.basis_source === 'coingecko_wallet_pnl') return 'avg buy cost (est.)'
+  if (p.basis_source === 'no_buy_on_record') return 'no buy found by CoinGecko'
   if (p.basis_source === 'airdrop_value_at_receipt') {
     const d = p.basis_received_at ? new Date(p.basis_received_at) : null
     return d && !isNaN(d.getTime())
@@ -140,8 +141,37 @@ export function basisTag(p: Position): string {
 
 /** Shown when the value was capped to what the pool could pay out. */
 export function reserveLine(p: Position): string | null {
-  if (p.value_uncapped_usd == null || p.value_usd == null || p.value_uncapped_usd <= p.value_usd) return null
+  // value_usd is the exit value, always a little under uncapped; only a real gap is worth a line
+  if (p.value_uncapped_usd == null || p.value_usd == null || p.value_uncapped_usd <= p.value_usd * 1.01) return null
   return `Pool reserve ${formatUsd(p.reserve_usd)} · uncapped ${formatUsd(p.value_uncapped_usd)}`
+}
+
+const HEALTH_TEXT = { exit_ok: 'Exit possible', thin_exit: 'Thin exit', likely_rug: 'Likely rug' } as const
+
+/** "Market: ..." line; text, not colour, carries the meaning. null when health is unknown or missing. */
+export function marketLine(p: Position): string | null {
+  const label = p.health && p.health !== 'unknown' ? HEALTH_TEXT[p.health] : null
+  if (!label) return null
+  return p.exit_impact_pct != null
+    ? `Market: ${label} · selling costs ~${p.exit_impact_pct.toFixed(1)}%`
+    : `Market: ${label}`
+}
+
+/**
+ * The one line saying what a demo (or fallback) report is. Never invents a date: no valid captured_at,
+ * no date shown. offline = the copy bundled in the app, not a backend response.
+ */
+export function demoBanner(data: PositionsResponse, offline: boolean): string {
+  const at = data.captured_at ? new Date(data.captured_at) : null
+  if (data.snapshot) {
+    const when =
+      at && !isNaN(at.getTime())
+        ? `captured ${at.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+        : 'saved copy, capture time unknown'
+    return `Real ${data.network} wallet · ${when} · read-only${offline ? ' · offline copy' : ''}`
+  }
+  if (!offline && !data.sample_data) return `Real ${data.network} wallet · live · read-only`
+  return 'Example only: made-up rows, not a real wallet · read-only'
 }
 
 /**

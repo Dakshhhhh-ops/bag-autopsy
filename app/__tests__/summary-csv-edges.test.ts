@@ -118,7 +118,7 @@ test('solscan URLs per cluster', () => {
 })
 
 test('csv: empty list is just the header line', () => {
-  expect(receiptsToCsv([])).toBe('time,network,action,accounts,signature,solscan\n')
+  expect(receiptsToCsv([])).toBe('time,network,action,accounts,signature,solscan,wallet,sol_change,to\n')
 })
 
 test.each([
@@ -143,8 +143,8 @@ test('csv rows keep order, one per receipt, cluster link per row', () => {
     receipt({ signature: 'B', kind: 'swap', accounts: 1 }),
   ])
   expect(csv).toBe(
-    'time,network,action,accounts,signature,solscan\n' +
-      '2026-12-09T00:00:00Z,devnet,airdrop,0,A,https://solscan.io/tx/A?cluster=devnet\n' +
-      '2026-12-09T00:00:00Z,mainnet,swap,1,B,https://solscan.io/tx/B\n',
+    'time,network,action,accounts,signature,solscan,wallet,sol_change,to\n' +
+      '2026-12-09T00:00:00Z,devnet,airdrop,0,A,https://solscan.io/tx/A?cluster=devnet,,,\n' +
+      '2026-12-09T00:00:00Z,mainnet,swap,1,B,https://solscan.io/tx/B,,,USDC\n',
   )
 })

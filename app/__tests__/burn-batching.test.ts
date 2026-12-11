@@ -23,6 +23,7 @@ const target = (i: number, over: Partial<CloseTarget> = {}): CloseTarget => ({
   programId: i % 2 ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID,
   rawAmount: BigInt(i + 1) * 1000n,
   decimals: 6,
+  lamports: 2039280,
   ...over,
 })
 const targets = (n: number, over: Partial<CloseTarget> = {}) => Array.from({ length: n }, (_, i) => target(i, over))
