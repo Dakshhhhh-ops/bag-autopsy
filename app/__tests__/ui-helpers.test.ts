@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { deadBagsToSelect, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
+import { burnResultLine, deadBagsToSelect, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
 import { NATIVE_MINT } from '@/lib/majors'
 import { Position } from '@/lib/types'
 
@@ -63,4 +63,10 @@ test('rowReasons drops P&L reasons; frozen line only when no reason says it', ()
   expect(showFrozenLine(p)).toBe(true)
   expect(showFrozenLine(row({ frozen: true, reasons: ['Frozen by issuer'] }))).toBe(false)
   expect(showFrozenLine(row())).toBe(false)
+})
+
+test('burnResultLine only claims a receipt when a confirmed transaction was saved', () => {
+  expect(burnResultLine(1, [{ error: null }])).toBe('1 account closed. Receipt saved.')
+  expect(burnResultLine(3, [])).toBe('3 accounts closed. No confirmed signature found, so no receipt was saved.')
+  expect(burnResultLine(2, [{ error: 'not confirmed' }])).toContain('no receipt was saved')
 })

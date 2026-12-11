@@ -227,19 +227,34 @@ export async function assertSwapSafe(
   }
 
   const inList = inAccts.value
+  // the output token (USDC/SKR) may already sit in the wallet: the swap may only add to it
+  const outList = outAccts.value
   if (!inList.length) throw new Error('Could not find your account for the token being sold, not selling')
   const [solBefore, post] = await Promise.all([
     connection.getBalance(owner),
-    assertSwapSimulates(connection, tx, [owner.toBase58(), ...inList.map((a) => a.pubkey.toBase58())]),
+    assertSwapSimulates(connection, tx, [owner.toBase58(), ...[...inList, ...outList].map((a) => a.pubkey.toBase58())]),
   ])
-  if (!post || post.length !== inList.length + 1)
+  if (!post || post.length !== inList.length + outList.length + 1)
     throw new Error('Swap simulation did not report balances, not selling')
+  const sum = (list: typeof post) => list.reduce((s, a) => s + (a ? readU64(base64ToBytes(a.data[0])) : 0n), 0n)
   const inBefore = inList.reduce((s, a) => s + readU64(a.account.data), 0n)
-  const inAfter = post.slice(1).reduce((s, a) => s + (a ? readU64(base64ToBytes(a.data[0])) : 0n), 0n)
+  const inAfter = sum(post.slice(1, 1 + inList.length))
   if (inBefore - inAfter > BigInt(quote.inAmount))
     throw new Error('Swap would take more tokens than the quote says, not selling')
+  const outBefore = outList.reduce((s, a) => s + readU64(a.account.data), 0n)
+  if (sum(post.slice(1 + inList.length)) < outBefore)
+    throw new Error('Swap would take tokens out of the account it pays into, not selling')
   if (solBefore - (post[0]?.lamports ?? 0) > MAX_SWAP_SOL_DROP)
     throw new Error('Swap would cost more than 0.02 SOL in fees and rent, not selling')
+}
+
+/**
+ * The user confirmed `shown`; a re-quote after a stale dialog may not pay out less than that minus the 1% max
+ * slippage, or the swap would go through at a price the user never saw.
+ */
+export function assertRequoteNotWorse(shown: JupQuote, fresh: JupQuote, slippageBps = 100): void {
+  if (BigInt(fresh.outAmount) * 10_000n < BigInt(shown.outAmount) * BigInt(10_000 - slippageBps))
+    throw new Error('The price moved since you confirmed, not selling. Try again to see the new price.')
 }
 
 /** A quote older than this is fetched again before the swap is built. */

@@ -57,7 +57,8 @@ export default function HomeScreen() {
           Find the dead bags in your wallet. Get your SOL back.
         </Text>
         <Text style={appStyles.muted}>
-          We price every token, show what you paid, and close the dead ones for rent. You approve every transaction.
+          We price every token, show what you paid, and close the dead ones for rent. Airdrops are priced the day they
+          landed. You approve every transaction.
         </Text>
 
         <View style={appStyles.card}>

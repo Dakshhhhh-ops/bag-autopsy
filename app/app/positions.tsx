@@ -27,6 +27,7 @@ import {
   SELL_TARGETS,
   SellTarget,
   assertPriceImpact,
+  assertRequoteNotWorse,
   assertSellable,
   assertSwapSafe,
   assertSwapTx,
@@ -42,6 +43,8 @@ import { Receipt, solscanTxUrl } from '@/lib/csv'
 import { walletErrorMessage } from '@/lib/wallet-errors'
 import { formatError } from '@/utils/format-error'
 import {
+  airdropLedger,
+  airdropLedgerText,
   burnBatchText,
   canAddToSelection,
   costCoverage,
@@ -53,9 +56,18 @@ import {
   needsValueConfirm,
   reserveLine,
   shareText,
+  sinceLanded,
   valueConfirmTitle,
 } from '@/lib/summary'
-import { LOADING_LINES, deadBagsToSelect, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
+import {
+  LOADING_LINES,
+  burnResultLine,
+  deadBagsToSelect,
+  paidLine,
+  rentLamports,
+  rowReasons,
+  showFrozenLine,
+} from '@/lib/ui'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
@@ -115,6 +127,7 @@ export default function PositionsScreen() {
   const selectedRows = rows.filter((p) => selected.has(p.token_account) && isBurnable(p))
   const loss = deadBagLoss(rows)
   const coverage = costCoverage(rows)
+  const ledger = airdropLedger(rows)
 
   // base lets selectDead chain several toggles in one render; returns the set it committed (or the unchanged one)
   function toggle(p: Position, base: Set<string> = selected): Set<string> {
@@ -309,8 +322,10 @@ export default function PositionsScreen() {
     if (!ok) return
     // the user sat on the dialog: price may have moved, so quote and check impact again
     if (isStale()) {
-      quote = await quoteSwap(t.mint.toBase58(), SELL_TARGETS[to].mint, t.rawAmount)
-      assertPriceImpact(quote)
+      const fresh = await quoteSwap(t.mint.toBase58(), SELL_TARGETS[to].mint, t.rawAmount)
+      assertPriceImpact(fresh)
+      assertRequoteNotWorse(quote, fresh)
+      quote = fresh
     }
     const { tx, lastValidBlockHeight } = await swapTransaction(quote, owner.toBase58())
     assertSwapTx(tx, owner, network)
@@ -434,9 +449,7 @@ export default function PositionsScreen() {
             >
               +{sol(burnResult.lamports)} SOL back
             </Text>
-            <Text style={appStyles.text}>
-              {burnResult.closed} account{burnResult.closed === 1 ? '' : 's'} closed. Receipt saved.
-            </Text>
+            <Text style={appStyles.text}>{burnResultLine(burnResult.closed, burnResult.txs)}</Text>
             {burnResult.txs.map((r) => (
               <Link key={r.signature} url={solscanTxUrl(r.signature, burnResult.network)}>
                 {ellipsify(r.signature, 6)} · {r.error ? 'failed' : 'confirmed'}
@@ -514,6 +527,7 @@ export default function PositionsScreen() {
                   Cost unknown for {coverage.unknown} of {coverage.held} bags
                 </Text>
               ) : null}
+              {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
               <Text style={appStyles.muted}>Estimate from CoinGecko data. Not tax or financial advice.</Text>
               <SeekerBadge address={wallet} network={network} />
               <Text style={appStyles.muted}>
@@ -691,7 +705,7 @@ function PositionRow({
     <Pressable
       accessibilityRole={selectable ? 'checkbox' : undefined}
       accessibilityState={selectable ? { checked: selected } : undefined}
-      accessibilityLabel={`${p.symbol}, ${p.verdict}, worth ${formatUsd(p.value_usd)}${
+      accessibilityLabel={`${p.symbol}, ${p.verdict}, worth ${formatUsd(p.value_usd)}${sinceLanded(p) ? `, ${sinceLanded(p)}` : ''}${
         selectable ? (selected ? ', selected' : ', not selected') : ''
       }`}
       disabled={!selectable}
@@ -747,6 +761,7 @@ function PositionRow({
       <View style={appStyles.row}>
         <Text style={{ flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' }}>
           Worth {formatUsd(p.value_usd)}
+          {sinceLanded(p) ? ` · ${sinceLanded(p)}` : ''}
         </Text>
         {pnl != null ? (
           <Text style={[{ fontWeight: '600' }, pnl < 0 ? appStyles.textDanger : appStyles.textSuccess]}>

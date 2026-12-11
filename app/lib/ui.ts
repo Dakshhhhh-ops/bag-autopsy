@@ -40,6 +40,12 @@ export function showFrozenLine(p: Position): boolean {
   return p.frozen && !p.reasons.some((r) => /frozen/i.test(r))
 }
 
+/** Under the burn result: says "Receipt saved." only when a confirmed transaction was actually saved as one. */
+export function burnResultLine(closed: number, txs: { error: string | null }[]): string {
+  const saved = txs.some((t) => !t.error)
+  return `${closed} account${closed === 1 ? '' : 's'} closed. ${saved ? 'Receipt saved.' : 'No confirmed signature found, so no receipt was saved.'}`
+}
+
 export const LOADING_LINES = [
   'Reading your token accounts…',
   'Pricing every bag…',

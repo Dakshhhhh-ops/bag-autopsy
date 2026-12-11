@@ -20,7 +20,15 @@ import {
   createTransferCheckedInstruction,
   createTransferInstruction,
 } from '@solana/spl-token'
-import { JUPITER_PROGRAM_ID, JupQuote, USDC_MINT, assertSwapSafe, quoteClock, readU64 } from '@/lib/jupiter'
+import {
+  JUPITER_PROGRAM_ID,
+  JupQuote,
+  USDC_MINT,
+  assertRequoteNotWorse,
+  assertSwapSafe,
+  quoteClock,
+  readU64,
+} from '@/lib/jupiter'
 
 const key = () => Keypair.generate().publicKey
 const owner = key()
@@ -47,13 +55,15 @@ const table = new AddressLookupTableAccount({
   state: { deactivationSlot: 2n ** 64n - 1n, lastExtendedSlot: 0, lastExtendedSlotStartIndex: 0, addresses: [outAcct] },
 })
 
-function conn({ inAfter = 0n, solDrop = 10_000 } = {}) {
+function conn({ inAfter = 0n, solDrop = 10_000, outBefore = 0n as bigint, outAfter = outBefore as bigint } = {}) {
+  const tokenAcct = (amount: bigint) => ({ lamports: 2039280, data: [tokenData(amount).toString('base64'), 'base64'] })
   const simulateTransaction = jest.fn(async (_tx: VersionedTransaction, _cfg: unknown) => ({
     value: {
       err: null,
       accounts: [
         { lamports: LAMPORTS_PER_SOL - solDrop, data: ['', 'base64'] },
-        { lamports: 2039280, data: [tokenData(inAfter).toString('base64'), 'base64'] },
+        tokenAcct(inAfter),
+        tokenAcct(outAfter),
       ],
     },
   }))
@@ -63,7 +73,7 @@ function conn({ inAfter = 0n, solDrop = 10_000 } = {}) {
       value: [
         {
           pubkey: f.mint.equals(MINT) ? inAcct : outAcct,
-          account: { data: tokenData(f.mint.equals(MINT) ? 1000n : 0n) },
+          account: { data: tokenData(f.mint.equals(MINT) ? 1000n : outBefore) },
         },
       ],
     }),
@@ -111,7 +121,7 @@ test('a normal Jupiter swap (compute budget, ATA, Jupiter, own transfers, small 
   expect(simulateTransaction.mock.calls[0][1]).toEqual({
     sigVerify: false,
     replaceRecentBlockhash: true,
-    accounts: { encoding: 'base64', addresses: [owner.toBase58(), inAcct.toBase58()] },
+    accounts: { encoding: 'base64', addresses: [owner.toBase58(), inAcct.toBase58(), outAcct.toBase58()] },
   })
 })
 
@@ -169,6 +179,22 @@ test('rejects when the simulation takes more input tokens than quoted', async ()
 test('rejects when the simulation costs more than 0.02 SOL', async () => {
   const { c } = conn({ solDrop: 0.021 * LAMPORTS_PER_SOL })
   await expect(assertSwapSafe(c, swapTx(normal()), owner, quote)).rejects.toThrow('more than 0.02 SOL')
+})
+
+test('rejects when the simulation takes tokens out of the account the swap pays into', async () => {
+  // the wallet already holds 500 USDC; a top-level transferChecked out of it would pass the per-instruction checks
+  const { c } = conn({ outBefore: 500n, outAfter: 10n })
+  await expect(assertSwapSafe(c, swapTx(normal()), owner, quote)).rejects.toThrow('out of the account it pays into')
+  await expect(
+    assertSwapSafe(conn({ outBefore: 500n, outAfter: 505n }).c, swapTx(normal()), owner, quote),
+  ).resolves.toBeUndefined()
+})
+
+test('a re-quote may not pay less than the confirmed quote minus 1% slippage', () => {
+  const shown = { ...quote, outAmount: '10000' }
+  expect(() => assertRequoteNotWorse(shown, { ...quote, outAmount: '9900' })).not.toThrow()
+  expect(() => assertRequoteNotWorse(shown, { ...quote, outAmount: '12000' })).not.toThrow()
+  expect(() => assertRequoteNotWorse(shown, { ...quote, outAmount: '9899' })).toThrow('price moved')
 })
 
 test('readU64 reads a token amount at offset 64', () => {
