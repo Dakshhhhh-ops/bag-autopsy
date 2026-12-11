@@ -4,7 +4,7 @@ Bag Autopsy shows what each Solana memecoin and airdrop cost you against what it
 
 Native Android app (Expo + Mobile Wallet Adapter) for Solana Seeker, with a small FastAPI backend that holds the CoinGecko key. Built from scratch for the Long Tail hackathon, starting 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
 
-**[Download APK](<!-- TODO APK_URL -->)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
+**[Download APK](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.0/bag-autopsy-v1.0.0.apk)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
 <img src="docs/img/01-home.png" width="200" alt="Home screen"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm"> <img src="docs/img/03-xray.png" width="200" alt="Autopsy report for a pasted address"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts with Solscan links">
 <!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->

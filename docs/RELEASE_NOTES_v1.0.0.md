@@ -36,5 +36,5 @@ The app talks to https://bag-autopsy-api.onrender.com. The first load can take ~
 
 ### Verify
 
-- SHA-256: `{TODO sha256}`
-- Source commit: `{TODO sha}`
+- SHA-256: `01657e4013bd6332e2c9828c5f3ca77564f17a540e0b7162e999e83a22bb6ec8`
+- Source commit: `d4be7ebfdefe083f2a11f8cba3167fc83d33d05b`
