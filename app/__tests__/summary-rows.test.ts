@@ -24,9 +24,15 @@ test('basis tag names where the cost came from', () => {
 })
 
 test('reserve line only when the value was capped', () => {
-  expect(reserveLine(row({ value_usd: 10, value_uncapped_usd: 50, reserve_usd: 20 }))).toBe(
-    'Pool reserve $20.00 · uncapped $50.00',
+  expect(reserveLine(row({ value_usd: 10, value_uncapped_usd: 50, reserve_usd: 20, reasons: ['Up'] }))).toBe(
+    'Pool can pay out about $10.00 of this $50.00 bag',
   )
+  // said once: never on a dead row, never when a reason already names the pool, never "uncapped"
+  const capped = { value_usd: 0.19, value_uncapped_usd: 0.2, reserve_usd: 12.5 }
+  expect(reserveLine(row({ ...capped, value_usd: 0.1, verdict: 'BURN', reasons: ['Bag worth $0.20'] }))).toBeNull()
+  expect(reserveLine(row({ value_usd: 10, value_uncapped_usd: 50, reasons: ['Pool reserve $12.50'] }))).toBeNull()
+  expect(reserveLine(row({ value_usd: 10, value_uncapped_usd: 50, reasons: ['Thin exit: a $40 pool'] }))).toBeNull()
+  for (const p of data.positions) expect(reserveLine(p) ?? '').not.toMatch(/uncapped/)
   expect(reserveLine(row({ value_usd: 10, value_uncapped_usd: 10 }))).toBeNull()
   expect(reserveLine(row({ value_usd: null, value_uncapped_usd: 10 }))).toBeNull()
   expect(reserveLine(row({ value_usd: 10, value_uncapped_usd: null }))).toBeNull()

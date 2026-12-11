@@ -87,7 +87,7 @@
    "volume_24h_usd": 0.0,
    "last_trade_at": "2025-12-06T05:46:40+00:00",
    "health": "thin_exit",
-   "next_step": "sell in parts",
+   "next_step": "no one traded it today; check again before selling",
    "cost_basis_usd": 34500.0,
    "basis_source": "coingecko_wallet_pnl",
    "basis_received_at": null,
@@ -110,7 +110,7 @@
    ],
    "verdict": "REVIEW",
    "reasons": [
-    "At a loss of $33,823.53; selling would cost ~90% more"
+    "At a loss of $33,823.53; selling would cost ~90% more; no trades in the last 24h"
    ]
   },
   {
@@ -243,8 +243,7 @@
    "verdict": "BURN",
    "reasons": [
     "Pool reserve $12.50",
-    "Bag worth $0.20; closing returns ~0.002 SOL rent",
-    "CoinGecko wallet PnL shows no buy of this token: cost $0 on record"
+    "Bag worth $0.20; closing returns ~0.002 SOL rent"
    ]
   },
   {
@@ -420,8 +419,7 @@
    ],
    "verdict": "REVIEW",
    "reasons": [
-    "Not indexed by CoinGecko; unknown tokens are never auto-burned",
-    "CoinGecko wallet PnL shows no buy of this token: cost $0 on record"
+    "Not indexed by CoinGecko; unknown tokens are never auto-burned"
    ]
   }
  ],

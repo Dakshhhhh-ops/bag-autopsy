@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { burnResultLine, deadBagsToSelect, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
+import { burnResultLine, deadBagsToSelect, deadRentLamports, paidLine, rentLamports, rowReasons, showFrozenLine } from '@/lib/ui'
 import { NATIVE_MINT } from '@/lib/majors'
 import { Position } from '@/lib/types'
 
@@ -49,8 +49,24 @@ test('rentLamports uses exact rent, estimates wrapped SOL and unknowns, skips he
   expect(rentLamports(rows, true)).toBe(3_000_000 + 2_039_280)
 })
 
+test('dead section rent matches the burn button and hero, not a flat count x 0.00204', () => {
+  // devnet test bags: 12 dead accounts that return 0.0091 SOL in all, not 12 x 0.00204
+  const dead = Array.from({ length: 12 }, (_, i) => row({ token_account: `d${i}`, rent_lamports: 757_000 }))
+  const rows = [
+    ...dead,
+    row({ token_account: 'keep', verdict: 'KEEP', rent_lamports: 2_039_280 }),
+    row({ token_account: 'blocked', close_blocked_reason: 'withheld fees', rent_lamports: 2_039_280 }),
+  ]
+  expect(deadRentLamports(rows)).toBe(12 * 757_000)
+  expect(deadRentLamports(rows)).toBe(rentLamports(dead)) // what "Select dead bags" then the burn button shows
+  expect((deadRentLamports(rows) / 1e9).toFixed(4)).toBe('0.0091')
+  // close-only skips the same held rows the burn button skips
+  expect(deadRentLamports([row({ raw_amount: '0', rent_lamports: 5 }), row({ rent_lamports: 7 })], true)).toBe(5)
+})
+
 test('paidLine', () => {
   expect(paidLine(row())).toBe('Paid: unknown')
+  expect(paidLine(row({ cost_basis_usd: 0, basis_source: 'no_buy_on_record' }))).toBe('Paid: no buy found by CoinGecko')
   expect(paidLine(row({ cost_basis_usd: 12, basis_source: 'coingecko_wallet_pnl' }))).toBe('Paid ~$12.00 · est.')
   expect(paidLine(row({ cost_basis_usd: 0, basis_source: 'airdrop_value_at_receipt' }))).toBe(
     'Paid ~$0.00 · value when received',

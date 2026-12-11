@@ -49,3 +49,25 @@ export function fetchPositions(wallet: string, network: Network, fresh = false) 
 export function fetchDemo(timeoutMs?: number) {
   return getJson('/demo', timeoutMs)
 }
+
+/** Errors a retry cannot fix: a 4xx answer, a bad body, no backend set, or our own timeout. */
+export function isTransient(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e)
+  if ((e as { name?: string })?.name === 'AbortError') return false
+  return !/^Backend 4\d\d$|unexpected response|is not set/.test(msg)
+}
+
+/**
+ * Runs fn up to `tries` times, waiting 1s, 2s, ... between tries, for transient failures only. Android kills
+ * an app's sockets while the wallet app is in front, so the first call after coming back can fail.
+ */
+export async function withRetry<T>(fn: () => Promise<T>, tries = 3, baseMs = 1000): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (i >= tries || !isTransient(e)) throw e
+      await new Promise((r) => setTimeout(r, baseMs * i))
+    }
+  }
+}

@@ -101,8 +101,10 @@ def test_verdicts_end_to_end(client):
     assert p["CT4BJTcwKDa5P19Cq4uqDK8hcBwWooB2rnDyTAXvXT5K"]["verdict"] == "REVIEW"  # not indexed
     rug = p["B2GeAG8oxuoPVEHb6ZJ77p3zPMgZP2s92Nf8mqqzP9SN"]
     # a $6,900 bag in a $1,500 pool: at a loss, but selling would cost ~90% more, so REVIEW not SELL
-    assert rug["verdict"] == "REVIEW" and rug["health"] == "thin_exit" and rug["reasons"][0].endswith("~90% more")
-    assert rug["next_step"] == "sell in parts"
+    assert rug["verdict"] == "REVIEW" and rug["health"] == "thin_exit" and "~90% more" in rug["reasons"][0]
+    # its pool had $0 volume: no buyer to sell parts to
+    assert rug["reasons"][0].endswith("; no trades in the last 24h")
+    assert rug["next_step"] == "no one traded it today; check again before selling"
     moon = p["mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump"]
     assert moon["verdict"] == "KEEP" and moon["token_program"] == "token-2022"
     # token info is fetched for indexed, non-major, non-BURN rows worth $1+; majors and dead rows skip it
@@ -110,6 +112,13 @@ def test_verdicts_end_to_end(client):
     assert p["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"]["gt_score"] is None
     info = [str(c.url) for c in calls("/info")]
     assert sorted(u.split("/tokens/")[1].split("/")[0] for u in info) == sorted([RUG, MOON])
+
+
+def test_reasons_are_short_and_never_repeat(client, monkeypatch):
+    for override in (None, no_transfers):
+        monkeypatch.setattr("tests.test_api.OVERRIDE", override)
+        for p in client.get(f"/positions/{WALLET}?fresh=1").json()["positions"]:
+            assert 1 <= len(p["reasons"]) <= 2 and len(set(p["reasons"])) == len(p["reasons"]), p
 
 
 def test_reserve_cap(client):
@@ -240,6 +249,20 @@ def test_over_cap_mints_are_review_and_counted(client, monkeypatch):
     assert p[MOON]["verdict"] == "REVIEW" and p[MOON]["reasons"][0].startswith("Not priced")
     assert len(calls("/tokens/multi/")[0].url.path.split("/multi/")[1].split(",")) == 2
     assert any("only the first 2 were priced" in w for w in d["warnings"])
+
+
+def test_capped_counts_agree(client, monkeypatch):
+    # the "N different tokens" warning counts held mints; shown + hidden counts every token account
+    spl = fx("rpc_spl.json")
+    spl["result"]["value"] = spl["result"]["value"] * 4
+    monkeypatch.setattr("tests.test_api.fx", lambda n: spl if n == "rpc_spl.json" else json.loads((FX / n).read_text()))
+    monkeypatch.setattr(positions, "MAX_PRICED_MINTS", 2)
+    d = client.get(f"/positions/{WALLET}").json()
+    s = d["summary"]
+    accounts = len(spl["result"]["value"]) + len(fx("rpc_token2022.json")["result"]["value"])
+    assert s["positions"] + s["hidden_positions"] == accounts and s["hidden_positions"] > 0
+    warn = next(w for w in d["warnings"] if "were priced" in w)
+    assert warn == f"Wallet holds {s['unpriced_mints'] + 2} different tokens with a balance; only the first 2 were priced"
 
 
 def test_retries_429_from_coingecko_and_rpc(client, monkeypatch):
@@ -392,7 +415,7 @@ def test_no_receipt_is_zero_cost_on_record(client, monkeypatch):
     rug = by_mint(d)[RUG]
     assert rug["basis_source"] == "no_buy_on_record" and rug["cost_basis_usd"] == 0.0
     assert rug["unrealized_pnl_usd"] is None and rug["verdict"] == "REVIEW" and rug["basis_note"] == "no_receipt"
-    assert rug["reasons"][-1] == "CoinGecko wallet PnL shows no buy of this token: cost $0 on record"
+    assert not any("no buy" in r for r in rug["reasons"])  # basis_source carries it; the app's Paid line says it
     # $0 rows stay out of the hero totals: only MOON (bought) has a PnL here
     moon = by_mint(d)[MOON]
     assert moon["basis_source"] == "coingecko_wallet_pnl" and moon["basis_note"] is None

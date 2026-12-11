@@ -14,6 +14,7 @@ import { NATIVE_MINT, USDC_MINT, USDT_MINT } from '@/lib/majors'
 import { JupQuote, assertPriceImpact, assertSwapTx } from '@/lib/jupiter'
 import { burnBatchText, rentBackText, isBurnable, needsValueConfirm, valueConfirmTitle } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
+import { deadRentLamports } from '@/lib/ui'
 import sample from '@/fixtures/sample.json'
 
 const owner = Keypair.generate().publicKey
@@ -22,7 +23,8 @@ const blockhash = key().toBase58()
 const fake = (c: object) => c as unknown as Connection
 
 const row = (over: Partial<Position> = {}): Position => ({
-  ...(sample as PositionsResponse).positions[3], // AIRDROP: BURN, no price
+  ...(sample as PositionsResponse).positions[7], // ARSX: BURN, no price
+  rent_lamports: undefined, // rent unknown unless a test sets it, so the estimate paths are covered
   ...over,
 })
 const target = (over: Partial<CloseTarget> = {}): CloseTarget => ({
@@ -56,8 +58,8 @@ test('REVIEW and any-value rows need a per-row confirm; only priceless BURN rows
   expect(needsValueConfirm(row({ verdict: 'REVIEW' }))).toBe(true) // null value is not "worth 0"
   expect(needsValueConfirm(row({ value_usd: 0, value_uncapped_usd: 12 }))).toBe(true)
   expect(needsValueConfirm(row({ value_usd: 0.01 }))).toBe(true)
-  expect(valueConfirmTitle(row({ verdict: 'REVIEW' }))).toBe('AIRDROP is REVIEW, its value is unknown')
-  expect(valueConfirmTitle(row({ value_usd: 3 }))).toBe('AIRDROP is still worth $3.00')
+  expect(valueConfirmTitle(row({ verdict: 'REVIEW' }))).toBe('ARSX is REVIEW, its value is unknown')
+  expect(valueConfirmTitle(row({ value_usd: 3 }))).toBe('ARSX is still worth $3.00')
 })
 
 test('majors with a balance are never selectable or burnable; empty ones close only; wSOL closes', () => {
@@ -219,7 +221,7 @@ test('Jupiter: swap tx must be paid by the owner, mainnet only', () => {
 
 test('batch confirm text lists symbols and shown value', () => {
   expect(burnBatchText([row(), row({ symbol: 'RUG', value_usd: 0.18 })])).toBe(
-    'AIRDROP, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
+    'ARSX, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
   )
 })
 
@@ -228,7 +230,7 @@ test('close-only confirm counts rent only for accounts that will close', () => {
     [row({ raw_amount: '0', rent_lamports: 2039280 }), row({ raw_amount: '5', rent_lamports: 2039280 })],
     true,
   )
-  expect(text).toContain('Rent back: 1 accounts x 0.0020 SOL = 0.0020 SOL.')
+  expect(text).toContain('Rent back: 1 accounts x 0.00204 SOL = 0.0020 SOL.')
   expect(text).toContain('1 with a balance will be skipped')
   expect(burnBatchText([row({ raw_amount: '5' })], true)).toContain('Rent back: none.')
   expect(burnBatchText([row({ raw_amount: '5' })])).not.toContain('skipped')
@@ -267,14 +269,28 @@ test('bundled fixture is a dated real snapshot, or a labelled example with no Co
   }
 })
 
+test('rent back per-account figure multiplies out to the shown total', () => {
+  for (const [n, lamports, per, total] of [
+    [12, 761_760, '0.00076', '0.0091'],
+    [3, 2_039_280, '0.00204', '0.0061'],
+  ] as const) {
+    const rows = Array.from({ length: n }, () => row({ rent_lamports: lamports }))
+    const text = rentBackText(rows)
+    expect(text).toBe(`Rent back: ${n} accounts x ${per} SOL = ${total} SOL.`)
+    expect((Number(per) * n).toFixed(4)).toBe(total)
+    // the same figure as the hero and the Dead header
+    expect((deadRentLamports(rows) / 1e9).toFixed(4)).toBe(total)
+  }
+})
+
 test('rent back uses exact lamports where known, else the per-account estimate', () => {
   expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2039280 })])).toBe(
-    'Rent back: 2 accounts x 0.0020 SOL = 0.0041 SOL.',
+    'Rent back: 2 accounts x 0.00204 SOL = 0.0041 SOL.',
   )
   expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2074080 })])).toBe(
     'Rent back: 2 accounts at their exact rent = 0.0041 SOL.',
   )
   expect(rentBackText([row({ rent_lamports: 2074080 }), row()])).toBe(
-    'Rent back: 1 accounts x 0.0021 SOL + 1 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
+    'Rent back: 1 accounts x 0.00207 SOL + 1 accounts x about 0.0020 SOL each = about 0.0041 SOL.',
   )
 })

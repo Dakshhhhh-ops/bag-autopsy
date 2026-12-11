@@ -109,6 +109,17 @@ def _usd(x: float) -> str:
     return f"${x:,.2f}" if x < 1000 else f"${x:,.0f}"
 
 
+def _selling(v: float, r: float | None, impact: str) -> str:
+    # price x amount means nothing once the bag dwarfs the pool, so never quote that dollar figure
+    if r is not None and v > r:
+        return f"bag is bigger than the {_usd(r)} pool can pay; selling it all would move price {impact}"
+    return f"selling {_usd(v)} would move price {impact}"
+
+
+NO_TRADES = "; no trades in the last 24h"
+NO_TRADES_STEP = "no one traded it today; check again before selling"
+
+
 def _stable_like(price: float | None, symbol: str | None) -> bool:
     return (price is not None and 0.97 <= price <= 1.03) or "USD" in (symbol or "").upper()
 
@@ -178,10 +189,13 @@ def decide(
 
     if unrealized_pnl_usd is None:
         if health == "exit_ok":
-            return "REVIEW", [f"Exit possible: {_usd(v)} into {_usd(r)} pool, {impact} impact; "
+            bag = f"bag bigger than the {_usd(r)} pool" if v > r else f"{_usd(v)} into {_usd(r)} pool"
+            return "REVIEW", [f"Exit possible: {bag}, {impact} impact; "
                               f"{_usd(vol)} traded in 24h"], "decide hold or sell; cost not on record"
         if health == "thin_exit":
-            moves = f"selling {_usd(v)} would move price {impact}" if impact and v is not None else "exit is thin"
+            moves = _selling(v, r, impact) if impact and v is not None else "exit is thin"
+            if vol == 0:  # nobody traded: there may be no buyer to sell parts to
+                return "REVIEW", [f"Thin exit: {moves}{NO_TRADES}"], NO_TRADES_STEP
             traded = f"; only {_usd(vol)} traded in 24h" if vol is not None else ""
             return "REVIEW", [f"Thin exit: {moves}{traded}"], "sell in parts"
         return "REVIEW", ["Cost basis unknown, so profit or loss cannot be judged", "Market depth unknown"], None
@@ -197,4 +211,6 @@ def decide(
     if health == "exit_ok":
         return "SELL", [loss, f"Exit {impact} impact, {_usd(vol)} 24h volume"], "sell; the pool can take it"
     more = f"; selling would cost {impact} more" if impact else "; market depth unknown"
+    if health == "thin_exit" and vol == 0:
+        return "REVIEW", [loss + more + NO_TRADES], NO_TRADES_STEP
     return "REVIEW", [loss + more], "sell in parts" if health == "thin_exit" else "check the pool before selling"

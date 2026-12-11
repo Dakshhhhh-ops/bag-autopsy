@@ -23,9 +23,18 @@ export function rentLamports(rows: Position[], closeOnly = false): number {
     .reduce((s, p) => s + (p.rent_lamports != null && !isNative(p) ? p.rent_lamports : RENT_ESTIMATE_LAMPORTS), 0)
 }
 
+/** Rent the dead section offers: closable BURN rows, counted as the burn button counts them (the hero's figure). */
+export function deadRentLamports(rows: Position[], closeOnly = false): number {
+  return rentLamports(
+    rows.filter((p) => p.verdict === 'BURN' && !p.close_blocked_reason),
+    closeOnly,
+  )
+}
+
 /** "Paid ..." line under a row's value. */
 export function paidLine(p: Position): string {
   if (p.cost_basis_usd == null) return 'Paid: unknown'
+  if (p.basis_source === 'no_buy_on_record') return `Paid: ${basisTag(p)}` // $0 on record is not a real price
   const tag = p.basis_source === 'coingecko_wallet_pnl' ? 'est.' : basisTag(p)
   return `Paid ~${formatUsd(p.cost_basis_usd)} · ${tag}`
 }

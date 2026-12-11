@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react'
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
+import { Alert, AppState, Linking, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import Clipboard from '@react-native-clipboard/clipboard'
 import * as Haptics from 'expo-haptics'
@@ -11,7 +11,7 @@ import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { appStyles, colors, verdictColor } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
 import { Attribution, Btn, Chip, Link, StatusLine, useAction } from '@/components/ui'
-import { fetchDemo, fetchPositions } from '@/lib/api'
+import { fetchDemo, fetchPositions, withRetry } from '@/lib/api'
 import {
   closedAccounts,
   confirmSignatures,
@@ -63,6 +63,7 @@ import {
   LOADING_LINES,
   burnResultLine,
   deadBagsToSelect,
+  deadRentLamports,
   paidLine,
   rentLamports,
   rowReasons,
@@ -91,6 +92,8 @@ export default function PositionsScreen() {
     queryFn: () => load(wallet, network, connection, qc.getQueryData(queryKey) !== undefined),
     // the demo shows its bundled copy at once, then swaps in /demo when it answers
     placeholderData: mode === 'demo' ? { data: SAMPLE, source: 'sample' as const } : undefined,
+    // a wallet or X-ray report never loads the demo just because no address is known yet
+    enabled: mode === 'demo' || !!wallet,
   })
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -110,6 +113,20 @@ export default function PositionsScreen() {
 
   const data = q.data?.data
   const source = q.data?.source
+  // A wallet report that fell back to the demo (network down right after the wallet app): try again by
+  // itself once the app is in front, and once after a few seconds. Pull to refresh still works.
+  const fellBack = mode !== 'demo' && !!wallet && source === 'sample'
+  useEffect(() => {
+    if (!fellBack) return
+    const retry = () => void q.refetch()
+    const timer = setTimeout(retry, 4000)
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && retry())
+    return () => {
+      clearTimeout(timer)
+      sub.remove()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fellBack])
   // SKR and SGTs are KEEP whatever the market data says; SKR is marked even if the SGT lookup fails.
   const sgtMints = useSgtMints(wallet, network).data
   const rows = useMemo(
@@ -524,7 +541,7 @@ export default function PositionsScreen() {
                 <Text style={appStyles.text}>Paper loss on bags with known cost: {formatUsd(loss)}</Text>
               ) : coverage.unknown ? (
                 <Text style={appStyles.text}>
-                  Cost unknown for {coverage.unknown} of {coverage.held} bags
+                  Cost unknown for {coverage.unknown} of {coverage.held} bags with a balance
                 </Text>
               ) : null}
               {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
@@ -536,8 +553,8 @@ export default function PositionsScreen() {
               </Text>
               {data.summary.hidden_positions ? (
                 <Text style={appStyles.muted}>
-                  Showing the top {data.summary.positions}; {data.summary.hidden_positions} smaller positions are not
-                  shown or counted.
+                  Showing {data.summary.positions} of {data.summary.positions + data.summary.hidden_positions} token
+                  accounts; the other {data.summary.hidden_positions} are not shown or counted.
                 </Text>
               ) : null}
               {(data.warnings ?? []).map((w) => (
@@ -554,7 +571,7 @@ export default function PositionsScreen() {
                 <Section
                   title="Dead: close for rent"
                   verdict="BURN"
-                  meta={(n) => `${n} · ~${(n * 0.00204).toFixed(3)} SOL`}
+                  meta={(n) => `${n} · ~${sol(deadRentLamports(rows, closeOnly))} SOL`}
                   rows={byVerdict('BURN')}
                   render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
                 />
@@ -811,10 +828,11 @@ async function load(
     }
   }
   try {
-    return { data: await fetchPositions(wallet, network, fresh), source: 'api' }
+    return { data: await withRetry(() => fetchPositions(wallet, network, fresh)), source: 'api' }
   } catch {
     try {
-      return { data: await positionsFromChain(connection, new PublicKey(wallet), network), source: 'chain' }
+      const owner = new PublicKey(wallet)
+      return { data: await withRetry(() => positionsFromChain(connection, owner, network)), source: 'chain' }
     } catch {
       return { data: SAMPLE, source: 'sample' }
     }

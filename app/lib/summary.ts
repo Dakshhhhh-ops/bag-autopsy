@@ -66,6 +66,8 @@ const RENT_ESTIMATE_LAMPORTS = 2_039_280
 
 const isNative = (p: Position) => !!p.is_native || p.mint === NATIVE_MINT
 const sol = (lamports: number) => (lamports / LAMPORTS_PER_SOL).toFixed(4)
+// per-account rent at 5 decimals, so count x per rounds to the 4-decimal total shown next to it
+const perSol = (lamports: number) => String(Number((lamports / LAMPORTS_PER_SOL).toFixed(5)))
 
 /**
  * Rent SOL the closes return: exact lamports where the row carries them, else the plain-account estimate.
@@ -79,7 +81,7 @@ export function rentBackText(rows: Position[]): string {
   if (known.length)
     parts.push(
       known.every((l) => l === known[0])
-        ? `${known.length} accounts x ${sol(known[0])} SOL`
+        ? `${known.length} accounts x ${perSol(known[0])} SOL`
         : `${known.length} accounts at their exact rent`,
     )
   if (guessed) parts.push(`${guessed} accounts x about 0.0020 SOL each`)
@@ -173,7 +175,9 @@ export function sinceLanded(p: Position): string | null {
 export function reserveLine(p: Position): string | null {
   // value_usd is the exit value, always a little under uncapped; only a real gap is worth a line
   if (p.value_uncapped_usd == null || p.value_usd == null || p.value_uncapped_usd <= p.value_usd * 1.01) return null
-  return `Pool reserve ${formatUsd(p.reserve_usd)} · uncapped ${formatUsd(p.value_uncapped_usd)}`
+  // a dead row, or a reason that already names the pool, says it once
+  if (p.verdict === 'BURN' || p.reasons.some((r) => /pool/i.test(r))) return null
+  return `Pool can pay out about ${formatUsd(p.value_usd)} of this ${formatUsd(p.value_uncapped_usd)} bag`
 }
 
 const HEALTH_TEXT = { exit_ok: 'Exit possible', thin_exit: 'Thin exit', likely_rug: 'Likely rug' } as const

@@ -7,7 +7,7 @@ import sample from '@/fixtures/sample.json'
 const data = sample as PositionsResponse
 
 test('dead bag loss sums only negative PnL', () => {
-  expect(deadBagLoss(data.positions)).toBeCloseTo(-236.98 - 299.82 - 40.43, 6)
+  expect(deadBagLoss(data.positions)).toBeCloseTo(-33823.529411764706, 6) // RUG only: MOON is up, the rest have no PnL
   expect(deadBagLoss([])).toBeNull()
 })
 
@@ -31,12 +31,14 @@ test('summarize with no cost basis gives nulls', () => {
 test('only unfrozen BURN/REVIEW rows are burnable; valued rows need confirm', () => {
   const byVerdict = Object.fromEntries(data.positions.map((p) => [p.symbol, p]))
   expect(isBurnable(byVerdict.RUG)).toBe(true)
-  expect(isBurnable(byVerdict.MEH)).toBe(true)
-  expect(isBurnable(byVerdict.BONK)).toBe(false)
-  expect(isBurnable(byVerdict.FADE)).toBe(false)
+  expect(isBurnable(byVerdict.DEAD)).toBe(true)
+  expect(isBurnable(byVerdict.Bonk)).toBe(false)
+  expect(isBurnable(byVerdict['2PGZ'])).toBe(false) // frozen REVIEW
+  expect(isBurnable({ ...byVerdict.RUG, verdict: 'SELL' })).toBe(false)
   expect(isBurnable({ ...byVerdict.RUG, frozen: true })).toBe(false)
   expect(needsValueConfirm(byVerdict.RUG)).toBe(true)
-  expect(needsValueConfirm(byVerdict.AIRDROP)).toBe(false)
+  expect(needsValueConfirm(byVerdict.ARSX)).toBe(false)
+  expect(needsValueConfirm(byVerdict.DEAD)).toBe(true) // worth $0.19
 })
 
 test('formatUsd', () => {

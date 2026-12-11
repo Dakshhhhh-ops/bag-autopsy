@@ -72,7 +72,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         unpriced = set(mints[MAX_PRICED_MINTS:])
         if unpriced:
             log.info("pricing capped", extra={"wallet": wallet, "mints": len(mints), "priced": MAX_PRICED_MINTS})
-            warnings.append(f"Wallet holds {len(mints)} tokens; only the first {MAX_PRICED_MINTS} were priced")
+            warnings.append(f"Wallet holds {len(mints)} different tokens with a balance; only the first "
+                            f"{MAX_PRICED_MINTS} were priced")
         found, checked = await coingecko.markets(client, mints[:MAX_PRICED_MINTS])
         plan = coingecko.plan()  # read after the calls: a rejected pro key switches it to demo
         if plan is None:
@@ -238,8 +239,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         for row, a, _ in visible:
             if (pnl_complete and row["basis_source"] == "unknown" and a["raw_amount"] != "0" and not a["frozen"]
                     and not is_major(row["mint"]) and not _f((pnl.get(row["mint"]) or {}).get("total_buy_count"))):
+                # no reason line: the app's Paid line already says "no buy found by CoinGecko" from basis_source
                 row["cost_basis_usd"], row["basis_source"] = 0.0, "no_buy_on_record"
-                row["reasons"].append("CoinGecko wallet PnL shows no buy of this token: cost $0 on record")
 
     t3 = time.perf_counter()
 

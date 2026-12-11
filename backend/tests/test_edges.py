@@ -221,6 +221,27 @@ def test_next_steps():
     assert j(reserve_usd=0.69, value_uncapped_usd=50.0, price_usd=1.0)[2] == "check the issuer's redeem or bridge page"
 
 
+@pytest.mark.parametrize("value, reserve, has, lacks", [
+    (481e6, 40_000.0, "bag is bigger than the $40,000 pool can pay; selling it all would move price", "$481"),
+    (8000.0, 1e6, "selling $8,000 would move price ~1.6%", "bigger than"),
+])
+def test_thin_exit_never_quotes_a_bag_bigger_than_the_pool(value, reserve, has, lacks):
+    got, reasons, _, h = j(reserve_usd=reserve, value_uncapped_usd=value, volume_24h_usd=100.0, unrealized_pnl_usd=None)
+    assert (got, h) == ("REVIEW", "thin_exit")
+    assert has in reasons[0] and lacks not in reasons[0], reasons
+
+
+@pytest.mark.parametrize("pnl", [None, -10.0])
+def test_thin_exit_with_no_trades_does_not_say_sell_in_parts(pnl):
+    kw = dict(reserve_usd=14_000.0, value_uncapped_usd=5000.0, unrealized_pnl_usd=pnl)
+    got, reasons, nxt, h = j(**kw, volume_24h_usd=0.0)
+    assert (got, h) == ("REVIEW", "thin_exit")  # a $14k pool with no volume is not a rug
+    assert reasons[0].endswith("; no trades in the last 24h") and "$0.00 traded" not in reasons[0]
+    assert "check again" in nxt
+    got, reasons, nxt, _ = j(**kw, volume_24h_usd=500.0)
+    assert got == "REVIEW" and nxt == "sell in parts"
+
+
 def test_exit_math():
     assert exit_math(500.0, 1000.0) == (250.0, 50.0)  # v = R/2: half the price gone, R/4 back
     assert exit_math(None, 1000.0) == (None, None)
