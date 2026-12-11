@@ -140,11 +140,11 @@ def test_top_25_cap(client, monkeypatch):
     spl["result"]["value"] = spl["result"]["value"] * 4  # 32 accounts
     monkeypatch.setattr("tests.test_api.fx", lambda n: spl if n == "rpc_spl.json" else json.loads((FX / n).read_text()))
     s = client.get(f"/positions/{WALLET}").json()["summary"]
-    assert s["positions"] == 25 and s["hidden_positions"] == 8
-    # 4 copies each of the empty account and the $12.5-reserve token are BURN; the empty ones sort last
-    # (no value), so only one is on screen. Totals count what the user can actually pick.
-    assert s["dead_count"] == 5
-    assert s["rent_reclaimable_sol"] == pytest.approx(5 * 2039280 / 1e9)
+    # 4 copies each of the empty account and the $12.5-reserve token are BURN. The empty ones sort last
+    # (no value) but dead accounts past the top 25 are still shown, so every one can be cleaned up.
+    assert s["positions"] == 28 and s["hidden_positions"] == 5  # 33 accounts in all
+    assert s["dead_count"] == 8
+    assert s["rent_reclaimable_sol"] == pytest.approx(8 * 2039280 / 1e9)
 
 
 def common(**kw):

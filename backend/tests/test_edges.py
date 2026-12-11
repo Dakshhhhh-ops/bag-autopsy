@@ -128,7 +128,10 @@ def v(**kw):
     (dict(mint=USDC), "KEEP", "Major token (USDC)"),
     (dict(mint=WSOL, unrealized_pnl_usd=None, reserve_usd=None), "KEEP", "Major token (Wrapped SOL)"),
     (dict(unrealized_pnl_usd=None), "REVIEW", "Cost basis unknown"),
-    (dict(unrealized_pnl_usd=0.0), "KEEP", "In profit by $0.00"),
+    (dict(unrealized_pnl_usd=0.0), "KEEP", "About break-even"),
+    (dict(unrealized_pnl_usd=-0.004), "KEEP", "About break-even"),
+    (dict(unrealized_pnl_usd=-0.01), "SELL", "At a loss of $0.01"),
+    (dict(unrealized_pnl_usd=0.01), "KEEP", "In profit by $0.01"),
     (dict(unrealized_pnl_usd=1234.5), "KEEP", "In profit by $1,234.50"),
     (dict(reserve_usd=SELLABLE_RESERVE_USD), "SELL", "At a loss of $10.00"),
     (dict(reserve_usd=1e30), "SELL", "At a loss of $10.00"),
@@ -538,3 +541,15 @@ def test_summary_cost_only_counts_rows_with_a_known_value(up, api):
     s = get(api)["summary"]
     assert s["cost_basis_usd"] == pytest.approx(3.0)  # 1 token x $3, only the priced row
     assert s["value_now_usd"] == pytest.approx(2.0) and s["unrealized_pnl_usd"] == pytest.approx(-1.0)
+
+
+def test_bought_tokens_are_priced_before_the_cap(up, api, monkeypatch):
+    """With the pricing cap hit, the token the wallet bought is priced, not the airdropped spam ahead of it."""
+    monkeypatch.setattr("app.positions.MAX_PRICED_MINTS", 1)
+    spam, bought = "AaaSpam1111111111111111111111111111111111", "ZzzBought111111111111111111111111111111111"
+    up.spl = [acct("S1", spam), acct("B1", bought)]
+    up.markets = {spam: attrs(spam), bought: attrs(bought, price="2.0")}
+    up.pnl = {bought: {"average_buy_price_usd": "3", "total_buy_count": 1}}
+    p = rows(get(api))
+    assert p["B1"]["price_usd"] == 2.0 and p["B1"]["basis_source"] == "coingecko_wallet_pnl"
+    assert p["S1"]["price_usd"] is None and p["S1"]["verdict"] == "REVIEW"

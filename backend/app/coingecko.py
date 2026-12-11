@@ -75,6 +75,9 @@ async def get(client: httpx.AsyncClient, path: str, params: dict | None = None, 
             break
         r = await net.request(client, "GET", base + path, params=params, headers=headers)
         if name == "pro" and r.status_code in (401, 403):
+            if pro_only:
+                # A pro-only endpoint can be outside this plan; that says nothing about the key itself.
+                break
             _pro_rejected_until = time.time() + PRO_REJECT_TTL
             log.warning("pro key rejected, using demo key if set", extra={"status": r.status_code})
             continue

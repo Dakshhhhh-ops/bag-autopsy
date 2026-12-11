@@ -75,8 +75,11 @@ def decide(
     if unrealized_pnl_usd is None:
         return "REVIEW", ["Cost basis unknown, so profit or loss cannot be judged"]
 
-    if unrealized_pnl_usd >= 0:
+    if unrealized_pnl_usd >= 0.01:
         return "KEEP", [f"In profit by ${unrealized_pnl_usd:,.2f}"]
+    if unrealized_pnl_usd > -0.01:
+        # A loss that rounds to $0.00 is not a reason to sell.
+        return "KEEP", ["About break-even"]
 
     if reserve_usd is not None and reserve_usd >= SELLABLE_RESERVE_USD:
         if value_uncapped_usd is not None and value_uncapped_usd > reserve_usd / 2:

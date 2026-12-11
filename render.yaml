@@ -22,3 +22,5 @@ services:
         value: https://api.devnet.solana.com
       - key: DEMO_WALLET
         sync: false
+      - key: MAX_PRICED_MINTS  # pro plan: 500 mints is 10 tokens/multi calls of 50
+        value: "500"

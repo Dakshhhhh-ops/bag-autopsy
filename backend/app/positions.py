@@ -11,6 +11,7 @@ from .verdict import decide, is_major
 log = logging.getLogger("bag-autopsy")
 
 MAX_POSITIONS = 25
+MAX_DEAD_EXTRA = 32  # dead accounts shown past the cut: the app burns at most 32 at a time
 # shortcut: spam-heavy wallets hold 1000+ mints; only this many get priced (majors first) to stay
 # inside CoinGecko rate limits. Raise MAX_PRICED_MINTS on a paid plan.
 MAX_PRICED_MINTS = int(os.getenv("MAX_PRICED_MINTS", "150"))
@@ -44,13 +45,16 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
     found, checked, pnl, pnl_complete, unpriced = {}, set(), {}, False, set()
     if network == "mainnet":
         held = [a for a in accounts if a["raw_amount"] != "0" and not a["frozen"]]
-        mints = list(dict.fromkeys(a["mint"] for a in sorted(held, key=lambda a: not is_major(a["mint"]))))
+        # PnL first: tokens the wallet actually bought are priced before the rest, so the pricing cap never
+        # hides the bags that have a cost.
+        pnl, pnl_complete = await coingecko.wallet_pnl(client, wallet)
+        order = sorted(held, key=lambda a: (not is_major(a["mint"]), a["mint"] not in pnl))
+        mints = list(dict.fromkeys(a["mint"] for a in order))
         unpriced = set(mints[MAX_PRICED_MINTS:])
         if unpriced:
             log.info("pricing capped", extra={"wallet": wallet, "mints": len(mints), "priced": MAX_PRICED_MINTS})
             warnings.append(f"Wallet holds {len(mints)} tokens; only the first {MAX_PRICED_MINTS} were priced")
         found, checked = await coingecko.markets(client, mints[:MAX_PRICED_MINTS])
-        pnl, pnl_complete = await coingecko.wallet_pnl(client, wallet)
         plan = coingecko.plan()  # read after the calls: a rejected pro key switches it to demo
         if plan is None:
             warnings.append("CoinGecko key not set: prices unavailable")
@@ -111,11 +115,17 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             row["reasons"].append(f"Account cannot be closed yet: {a['close_blocked_reason']}")
         rows.append((row, a, bool(attrs)))
 
-    rows.sort(key=lambda r: r[0]["value_usd"] if r[0]["value_usd"] is not None else -1, reverse=True)
-    hidden = rows[MAX_POSITIONS:]
+    # Bags with a known cost first (they are the autopsy), then by value. Dead accounts past the cut are
+    # still shown, up to one burn batch, so the cleanup is never hidden behind the valuable tokens.
+    rows.sort(key=lambda r: (r[0]["unrealized_pnl_usd"] is None,
+                             -(r[0]["value_usd"] if r[0]["value_usd"] is not None else -1)))
+    tail = rows[MAX_POSITIONS:]
+    dead_tail = [r for r in tail if r[0]["verdict"] == "BURN"][:MAX_DEAD_EXTRA]
+    visible = rows[:MAX_POSITIONS] + dead_tail
+    shown = {id(r) for r in dead_tail}
+    hidden = [r for r in tail if id(r) not in shown]
     if hidden:
-        log.info("positions capped", extra={"wallet": wallet, "hidden": len(hidden), "kept": MAX_POSITIONS})
-    visible = rows[:MAX_POSITIONS]
+        log.info("positions capped", extra={"wallet": wallet, "hidden": len(hidden), "kept": len(visible)})
 
     if network == "mainnet":
         # Airdrop basis: only when PnL is complete and shows no buy, so "received, not bought" is a fact.
