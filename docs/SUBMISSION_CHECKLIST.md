@@ -137,7 +137,7 @@ Daksh runs these himself, in order.
 - [ ] e. Go/no-go on a wiped emulator with only Fake Wallet: open → demo autopsy shows "Real mainnet wallet · captured …" → Connect → airdrop → Mint 10 → Burn & close → result card "+X SOL back" → Receipts → force-stop and reopen.
 - [ ] f. `certutil -hashfile bag-autopsy-v1.0.0.apk SHA256` → paste into `docs/RELEASE_NOTES_v1.0.0.md` (`{TODO sha256}`), with the source commit (`{TODO sha}`) and the demo capture date.
 - [ ] g. `gh release create v1.0.0 bag-autopsy-v1.0.0.apk --title "Bag Autopsy v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md`
-- [ ] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.0/bag-autopsy-v1.0.0.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
+- [ ] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.1/bag-autopsy-v1.0.1.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
 - [ ] i. Video (separate run of the hackathon-video prompt), upload unlisted, fill `<!-- TODO VIDEO_URL -->`, submit the form from `docs/SUBMISSION_FORM.md`.
 
 ## Final 30 minutes

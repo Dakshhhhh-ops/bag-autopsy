@@ -395,7 +395,7 @@ export default function PositionsScreen() {
     if (failed.length)
       throw new Error(`${failed.length} of ${sigs.length} mint transactions failed. Refresh and check.`)
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    return `Minted 10 test bags in ${sigs.length} transactions. Select them below and burn & close.`
+    return `Minted 10 test bags in ${sigs.length} transactions. Select them above and burn & close.`
   }
 
   async function airdrop() {
