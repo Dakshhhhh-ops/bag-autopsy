@@ -7,7 +7,9 @@ import sample from '@/fixtures/sample.json'
 const data = sample as PositionsResponse
 
 test('dead bag loss sums only negative PnL', () => {
-  expect(deadBagLoss(data.positions)).toBeCloseTo(-33823.529411764706, 6) // RUG only: MOON is up, the rest have no PnL
+  const losses = data.positions.map((p) => p.unrealized_pnl_usd).filter((v): v is number => v != null && v < 0)
+  expect(deadBagLoss(data.positions)).toBeCloseTo(losses.reduce((a, b) => a + b, 0), 6)
+  expect(deadBagLoss([{ ...data.positions[0], unrealized_pnl_usd: 5 }])).toBe(0) // gains never count
   expect(deadBagLoss([])).toBeNull()
 })
 
@@ -29,16 +31,18 @@ test('summarize with no cost basis gives nulls', () => {
 })
 
 test('only unfrozen BURN/REVIEW rows are burnable; valued rows need confirm', () => {
-  const byVerdict = Object.fromEntries(data.positions.map((p) => [p.symbol, p]))
-  expect(isBurnable(byVerdict.RUG)).toBe(true)
-  expect(isBurnable(byVerdict.DEAD)).toBe(true)
-  expect(isBurnable(byVerdict.Bonk)).toBe(false)
-  expect(isBurnable(byVerdict['2PGZ'])).toBe(false) // frozen REVIEW
-  expect(isBurnable({ ...byVerdict.RUG, verdict: 'SELL' })).toBe(false)
-  expect(isBurnable({ ...byVerdict.RUG, frozen: true })).toBe(false)
-  expect(needsValueConfirm(byVerdict.RUG)).toBe(true)
-  expect(needsValueConfirm(byVerdict.ARSX)).toBe(false)
-  expect(needsValueConfirm(byVerdict.DEAD)).toBe(true) // worth $0.19
+  const burn = data.positions.find((p) => p.verdict === 'BURN' && !p.frozen && !p.close_blocked_reason)!
+  const keep = data.positions.find((p) => p.verdict === 'KEEP')!
+  expect(isBurnable(burn)).toBe(true)
+  expect(isBurnable({ ...burn, verdict: 'REVIEW' })).toBe(true)
+  expect(isBurnable(keep)).toBe(false)
+  expect(isBurnable({ ...burn, verdict: 'REVIEW', frozen: true })).toBe(false) // frozen REVIEW
+  expect(isBurnable({ ...burn, verdict: 'SELL' })).toBe(false)
+  expect(isBurnable({ ...burn, frozen: true })).toBe(false)
+  const priceless = { ...burn, value_usd: null, value_uncapped_usd: null }
+  expect(needsValueConfirm(priceless)).toBe(false)
+  expect(needsValueConfirm({ ...priceless, value_usd: 0.19 })).toBe(true)
+  expect(needsValueConfirm({ ...priceless, verdict: 'REVIEW' })).toBe(true)
 })
 
 test('formatUsd', () => {

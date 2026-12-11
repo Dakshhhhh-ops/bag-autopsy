@@ -99,7 +99,7 @@ test('reserve line skips the tiny gap from exit math', () => {
 })
 
 test('demo banner is one dated line for a snapshot, and never invents a date', () => {
-  const base = { ...data, network: 'mainnet' as const, sample_data: undefined, sample_note: undefined }
+  const base = { ...data, network: 'mainnet' as const, sample_data: undefined, sample_note: undefined, snapshot: undefined }
   const snap = { ...base, snapshot: true, captured_at: '2026-12-10T09:30:00Z' }
   const t = demoBanner(snap, false)
   expect(t).toMatch(/^Real mainnet wallet · captured .*2026.* · read-only$/)

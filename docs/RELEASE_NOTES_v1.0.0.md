@@ -21,7 +21,7 @@ Then sell the losers to USDC or SKR, or burn and close the dead ones to get the 
 
 ### Demo autopsy
 
-Tap **Open demo autopsy** on the home screen. No wallet, read-only. It is a real mainnet wallet, captured {TODO captured date}; the banner shows the capture date.
+Tap **Open demo autopsy** on the home screen. No wallet, read-only. It is a real mainnet wallet, captured 11 Dec 2026 (18:25 UTC); the banner shows the capture date.
 
 ### Backend
 

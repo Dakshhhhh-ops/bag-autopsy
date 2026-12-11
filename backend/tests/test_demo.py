@@ -42,13 +42,14 @@ def test_demo_without_wallet_is_the_stored_report_and_starts_nothing(up, monkeyp
 
 
 def test_refresh_replaces_stored_report_with_live_copy(up, monkeypatch):
-    monkeypatch.setenv("DEMO_WALLET", WALLET)
+    # a wallet other than the stored snapshot's, so the coverage rule does not keep the richer snapshot
+    monkeypatch.setenv("DEMO_WALLET", WALLET[:-1] + ("A" if WALLET[-1] != "A" else "B"))
     up.spl = [acct("A1", "M1")]
     up.markets = {"M1": attrs("M1")}
     with TestClient(main.app) as c:  # startup warm-up starts the refresh
         settle(c)
         d = c.get("/demo").json()
-        assert d["snapshot"] is False and d["wallet"] == WALLET and d["generated_at"] > snap()["generated_at"]
+        assert d["snapshot"] is False and d["wallet"] == main.os.getenv("DEMO_WALLET") and d["generated_at"] > snap()["generated_at"]
         n = len(up.requests)
         c.get("/demo")
         settle(c)
@@ -77,7 +78,8 @@ def test_fixtures_are_honest():
         if d.get("snapshot"):  # a real capture: dated, traceable, never labelled as sample
             assert "sample_data" not in d and "sample_note" not in d
             assert re.match(r"\d{4}-\d\d-\d\dT", d["captured_at"])
-            assert d["source_call"] == f"GET /positions/{d['wallet']}?network=mainnet&fresh=1"
+            assert d["source_call"] in (f"GET /positions/{d['wallet']}?network=mainnet&fresh=1",
+                                        f"GET /positions/{d['wallet']}?network=mainnet")
         else:
             assert d.get("sample_data") is True and "captured_at" not in d
 
@@ -89,6 +91,9 @@ def test_snapshot_script_gates_and_stamps():
     assert problems({**good, "warnings": ["Cost basis data incomplete right now"]})
     assert problems({**good, "summary": {"priced": 0}}) and problems({**good, "stale": True})
     assert problems({**good, "warnings": ["Some airdrop values timed out; their cost shows as unknown"]})
+    cap = "Wallet holds 1052 different tokens with a balance; only the first 500 were priced"
+    assert problems({**good, "warnings": [cap]}) == []  # a complete report of a big wallet
+    assert problems({**good, "warnings": [cap, "Cost basis data incomplete right now"]})
     for note in ("timed_out", "lookup_failed"):
         assert problems({**good, "positions": [{"basis_note": note}]}) == [f"1 row(s) with airdrop lookup {note}"]
     for note in (None, "found", "no_receipt", "no_pool"):

@@ -24,13 +24,16 @@ ROOT = Path(__file__).resolve().parents[2]
 TARGETS = [ROOT / "backend" / "app" / "demo_fixture.json", ROOT / "app" / "fixtures" / "sample.json"]
 BASE58 = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
 TRIES, RETRY_WAIT = 3, 20
+CAP_NOTE = re.compile(r"Wallet holds \d+ different tokens with a balance; only the first \d+ were priced")
 UNFINISHED = ("timed_out", "lookup_failed")  # airdrop lookups that did not settle: their cost is missing
 
 
 def problems(report: dict) -> list[str]:
     """Why this report must not become the demo, as counts; empty means it is fit to store."""
     out = []
-    warnings = report.get("warnings", [])  # every partial report carries one
+    # Every partial report carries a warning. The priced-mints cap note is not one: it is the same on every
+    # complete report of a big wallet, so refusing it would refuse that wallet forever.
+    warnings = [w for w in report.get("warnings", []) if not CAP_NOTE.fullmatch(w)]
     if warnings:
         out.append(f"{len(warnings)} warning(s), {sum('timed out' in w for w in warnings)} about timeouts")
     notes = [p.get("basis_note") for p in report.get("positions", [])]

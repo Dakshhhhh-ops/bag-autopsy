@@ -22,8 +22,16 @@ const key = () => Keypair.generate().publicKey
 const blockhash = key().toBase58()
 const fake = (c: object) => c as unknown as Connection
 
+// a real BURN row from the bundled report, made priceless: the tests set only the fields they check
+const burnRow = (sample as PositionsResponse).positions.find((p) => p.verdict === 'BURN' && !p.close_blocked_reason)!
 const row = (over: Partial<Position> = {}): Position => ({
-  ...(sample as PositionsResponse).positions[7], // ARSX: BURN, no price
+  ...burnRow,
+  symbol: 'ARSX',
+  frozen: false,
+  is_native: false,
+  price_usd: null,
+  value_usd: null,
+  value_uncapped_usd: null,
   rent_lamports: undefined, // rent unknown unless a test sets it, so the estimate paths are covered
   ...over,
 })
