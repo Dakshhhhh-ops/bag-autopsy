@@ -1,0 +1,12 @@
+name: Keep backend awake
+# Render's free plan sleeps after 15 idle minutes; a cold start takes ~50 s, longer than a judge will wait.
+# shortcut: GitHub runs schedules late under load and stops them after 60 days without commits; fine through judging (22 Dec).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 --retry 2 https://bag-autopsy-api.onrender.com/health
