@@ -1,3 +1,4 @@
+import sample from '@/fixtures/sample.json'
 import { Network, PositionsResponse } from './types'
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '')
@@ -71,3 +72,6 @@ export async function withRetry<T>(fn: () => Promise<T>, tries = 3, baseMs = 100
     }
   }
 }
+
+/** The bundled demo report, cleaned like backend data (the snapshot has tokens with null symbol/name). */
+export const SAMPLE: PositionsResponse = assertShape(JSON.parse(JSON.stringify(sample)))

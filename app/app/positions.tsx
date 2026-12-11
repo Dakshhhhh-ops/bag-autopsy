@@ -11,7 +11,7 @@ import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { appStyles, colors, verdictColor } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
 import { Attribution, Btn, Chip, Link, StatusLine, useAction } from '@/components/ui'
-import { fetchDemo, fetchPositions, withRetry } from '@/lib/api'
+import { fetchDemo, fetchPositions, SAMPLE, withRetry } from '@/lib/api'
 import {
   closedAccounts,
   confirmSignatures,
@@ -63,10 +63,8 @@ import {
 } from '@/lib/summary'
 import { LOADING_LINES, burnResultLine, deadBagsToSelect, deadRentLamports, rentLamports, rowLines } from '@/lib/ui'
 import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
-import sample from '@/fixtures/sample.json'
 import { ellipsify } from '@/utils/ellipsify'
 
-const SAMPLE = sample as PositionsResponse
 const sol = (lamports: number) => formatSol(lamports / LAMPORTS_PER_SOL)
 type BurnResult = { lamports: number; closed: number; txs: TxResult[]; network: Network }
 
