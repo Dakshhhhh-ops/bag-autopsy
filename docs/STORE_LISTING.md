@@ -27,8 +27,8 @@ Sell or burn dead bags. Get your rent back.
 Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value is capped at what a token's pools hold, so you see what you could actually sell for.
 
 Each token gets a verdict:
-- SELL: there is a real market and you are at a loss. Sell it to USDC through Jupiter.
-- BURN: the token is dead or the account is empty. Burn it and close the account to get the rent back, about 0.002 SOL per account.
+- SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.
+- BURN: the token is dead or the account is empty. Burn it and close the account to get back the rent SOL the account holds.
 - KEEP: nothing to do.
 - REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. You decide.
 

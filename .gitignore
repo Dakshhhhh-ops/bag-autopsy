@@ -19,3 +19,8 @@ ios/
 # misc
 .DS_Store
 *.log
+# Solana keypairs (dApp Store publisher wallet) and signing keys: never commit
+*keypair*.json
+id.json
+*.keystore
+*.jks

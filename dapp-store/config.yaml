@@ -1,0 +1,97 @@
+# Bag Autopsy: Solana dApp Store listing data.
+#
+# Status (checked 12 Dec 2026): new apps are submitted in the Publisher Portal
+# (https://publish.solanamobile.com). The current CLI, @solana-mobile/dapp-store-cli 1.0.x,
+# only publishes new versions of an app that already exists in the portal, and it does
+# NOT read this file. This file follows the old 0.x CLI config.yaml layout
+# (publisher / app / release / solana_mobile_dapp_publisher_portal) so every listing value
+# lives in one place; copy the fields into the portal by hand. See docs/DAPP_STORE.md.
+#
+# Paths are relative to this folder. Never put a keypair path or key in this file.
+
+publisher:
+  name: Daksh Wadhwa
+  website: https://dakshhhhh-ops.github.io/bag-autopsy/
+  email: "{TODO email}"          # contact email, required by the portal
+  support_email: "{TODO email}"  # support email for users, required by the portal
+
+app:
+  name: Bag Autopsy                          # 11 of 25 characters
+  address: ""                                # App NFT mint; the portal fills this when you press Save
+  android_package: com.dakshwadhwa.bagautopsy  # must match the APK, can't be changed later
+  urls:
+    license_url: https://dakshhhhh-ops.github.io/bag-autopsy/terms.html
+    copyright_url: https://github.com/Dakshhhhh-ops/bag-autopsy/blob/main/LICENSE
+    privacy_policy_url: https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html
+    website: https://dakshhhhh-ops.github.io/bag-autopsy/
+  media:
+    - purpose: icon
+      uri: media/icon-512.png
+
+release:
+  address: ""                                # Release NFT mint; filled on submit
+  version_name: 1.0.1                        # app/app.json expo.version
+  version_code: 2                            # app/app.json android.versionCode; bump for every upload
+  media:
+    - purpose: icon
+      uri: media/icon-512.png                # 512 x 512, opaque
+    - purpose: banner
+      uri: media/banner-1200x600.png         # 1200 x 600
+    - purpose: featureGraphic
+      uri: media/feature-graphic-1200x1200.png  # 1200 x 1200, optional
+    # Screenshots: 1368 x 2432 (exact 9:16), the 1080 x 2424 originals from docs/img
+    # centred on the app background colour. Upload in this order.
+    - purpose: screenshot
+      uri: media/screenshot-1-home.png
+    - purpose: screenshot
+      uri: media/screenshot-2-demo-report.png
+    - purpose: screenshot
+      uri: media/screenshot-3-xray.png
+    - purpose: screenshot
+      uri: media/screenshot-4-test-bags.png
+    - purpose: screenshot
+      uri: media/screenshot-5-burn-confirm.png
+    - purpose: screenshot
+      uri: media/screenshot-6-receipts.png
+  files:
+    - purpose: install
+      uri: "{TODO path to the signed release APK, e.g. ../bag-autopsy-v1.0.1.apk; never commit the APK here}"
+  catalog:
+    en-US:
+      name: >-
+        Bag Autopsy
+      short_description: >-
+        Sell or burn dead bags. Get your rent back.
+      long_description: |-
+        Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value is capped at what a token's pools hold, so you see what you could actually sell for.
+
+        Each token gets a verdict:
+        - SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.
+        - BURN: the token is dead or the account is empty. Burn it and close the account to get back the rent SOL the account holds.
+        - KEEP: nothing to do.
+        - REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. You decide.
+
+        You approve every transaction in your own wallet over Mobile Wallet Adapter, with Seed Vault on Seeker. The app never holds your funds or sees your keys. Each action gets a receipt with a Solscan link, stored on your phone, and receipts export to CSV. You can also look at any address read-only.
+
+        Burns are permanent. Verdicts are suggestions, not financial or tax advice.
+
+        Data provided by CoinGecko API. On-chain data powered by GeckoTerminal.
+      new_in_version: |-
+        First dApp Store release.
+        - Reads SPL and Token-2022 accounts for a connected wallet or any address (read-only).
+        - Prices tokens with CoinGecko onchain data and shows cost vs value now, capped by pool liquidity.
+        - SELL, BURN, KEEP and REVIEW verdicts.
+        - Burn and close dead token accounts to get the rent back.
+        - Sell losers to USDC or SKR through Jupiter (mainnet only).
+        - Receipts with Solscan links, stored on the device, with CSV export.
+        - Devnet test kit: airdrop and "Mint me 10 test bags".
+      saga_features: >-
+        On Seeker, transactions are signed with Seed Vault, and a Seeker Genesis Token in the wallet is shown as a badge and is never offered for burning or selling.
+  android_details:
+    locales:
+      - en-US
+
+solana_mobile_dapp_publisher_portal:
+  google_store_package: ""   # not on Google Play
+  testing_instructions: >-
+    No account or login. The app opens on Devnet. (1) Tap "Open demo autopsy" on the home screen to see a read-only report of a real mainnet wallet, no wallet needed. (2) With an MWA wallet installed (Seed Vault on Seeker, or Solana Mobile's Fake Wallet), tap "Connect wallet" and approve. (3) Tap "Request devnet airdrop (1 SOL)"; if the faucet refuses, the address is copied and faucet.solana.com opens. (4) Tap "Mint me 10 test bags" and approve. (5) Select the BURN rows, tap "Burn & close", confirm and approve; a result card shows the SOL that came back. (6) Open "Receipts" on the home screen for Solscan links. Selling through Jupiter works on mainnet only. The backend (bag-autopsy-api.onrender.com) may take about 30 seconds to wake on the first load; pull to refresh if it times out.

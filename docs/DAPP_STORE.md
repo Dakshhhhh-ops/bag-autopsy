@@ -1,85 +1,103 @@
-# Solana dApp Store: assets and publishing steps
+# Solana dApp Store: submission checklist
 
-Not required to enter the hackathon. The listing gives bonus points for "a project that is ready to submit to the dApp Store". Goal for 15 Dec: every asset below exists and the APK passes the requirements. Actually submitting is optional and can follow later.
+Everything for the listing is in `dapp-store/` (`config.yaml` holds every text field, `media/` holds the images). Nothing has been published, minted or paid for. Checked 12 Dec 2026.
 
-Sources (checked 9 Dec 2026):
+Sources:
 - Submit a New App: https://docs.solanamobile.com/dapp-store/submit-new-app
+- Submit an Update: https://docs.solanamobile.com/dapp-store/submit-an-update
 - Listing Page Guidelines: https://docs.solanamobile.com/dapp-store/listing-page-guidelines
 - Build and Sign an APK: https://docs.solanamobile.com/dapp-store/build-and-sign-an-apk
-- Publisher Policy: https://solanamobile.com/publisher-policy-web
-- Developer Agreement: https://docs.solanamobile.com/dapp-store/agreement
-- Publisher Portal: https://publish.solanamobile.com
-- Full example app with assets, ToS and privacy pages: https://github.com/beeman/pocket-address
+- dApp Publishing CLI: https://docs.solanamobile.com/dapp-store/publishing-cli
+- Publisher Policy: https://legal.solanamobile.com/publisher-policy-web
+- CLI source: npm `@solana-mobile/dapp-store-cli` 1.0.1 (published 4 Dec 2026)
 
-## Asset list
+## How it works now
 
-| Asset | Spec | Status | File |
-|---|---|---|---|
-| App icon | 512 x 512 px, solid background colour, no transparency | [x] | `app/assets/images/icon-512.png` |
-| Banner | 1200 x 600 px | [x] | `app/assets/images/dapp-store-banner.png` |
-| Feature graphic (optional, square) | 1200 x 1200 px | [x] | `app/assets/images/feature-graphic.png` |
-| Screenshots / preview videos | 4 to 8 items. JPG, PNG, GIF or WebP up to 3 MB each. First item sets the orientation (portrait 9:16 or landscape 16:9); all others must have the same dimensions. At least 1080 px wide and tall recommended | [ ] | see TODO below |
-| Preview video (optional) | .mp4, up to 30 MB, 1920 x 1080 strongly recommended | [ ] | |
-| App name | max 25 characters. "Bag Autopsy" = 11 | [x] | |
-| Short description | max 50 characters. "Sell or burn dead bags. Get your rent back." (43) | [x] | `docs/STORE_LISTING.md` |
-| Long description | concise overview of features | [x] | `docs/STORE_LISTING.md` |
-| Publisher website | public, about the app, the company, or Daksh as developer | [ ] | https://dakshhhhh-ops.github.io/bag-autopsy/ (`site/index.html`) |
-| Terms of service | its own public HTTPS page | [ ] | https://dakshhhhh-ops.github.io/bag-autopsy/terms.html (`site/terms.html`) |
-| Privacy policy | its own public HTTPS page; must disclose collection, use and sharing of user data (Publisher Policy) | [ ] | https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html (`site/privacy.html`) |
-| Support email + contact email | | [ ] | see TODO below |
-| Package name | must exactly match the APK application ID, case-sensitive, unique, can't be changed later | [x] | `com.dakshwadhwa.bagautopsy` (`app/app.json` `android.package`) |
+- New apps go through the web **Publisher Portal**, https://publish.solanamobile.com. There is no CLI path for a first submission.
+- The CLI (`@solana-mobile/dapp-store-cli` 1.0.x) only uploads **new versions** of an app that already exists in the portal. It has no `validate` command and does not read `config.yaml`. The old 0.x CLI flow (`dapp-store validate`, `create publisher/app/release`, `publish submit` from `config.yaml`) is gone from the docs. Don't use it.
+- `dapp-store/config.yaml` keeps the old layout only as the single place for every listing value. Copy the fields into the portal by hand.
 
-Screenshots: `docs/img/` (`01-home.png` to `08-receipts.png`; 06 and 08 were taken on an earlier build). For the listing, retake 4 to 8 portrait PNGs from the release APK, all the same size, into `docs/img/release/` named `01-...png` in listing order.
-TODO: support and contact email.
+## Cost
 
-The three pages are in `site/` and deploy to GitHub Pages through `.github/workflows/pages.yml` on a push to `main`. Open each one in a private window before submitting. Broken or unreachable links are the two named common rejection reasons.
+| Item | SOL | Source |
+|---|---|---|
+| Listing fee, review fee | none stated | not in any of the pages above |
+| App NFT (minted when you press Save on dApp details) | not stated; assume about 0.02 | UNCERTAIN |
+| Release NFT (each submitted version, and each listing-only change) | about 0.015 rent plus fees | CLI source: "Release NFT minting currently needs roughly ~0.015 SOL"; the CLI refuses to start under 0.016 SOL |
+| Network fees | under 0.001 | |
 
-### Privacy policy must cover
+Fund the publisher wallet with **0.05 SOL** for the first app plus release. Add about 0.02 SOL per later update. The mint rent is locked in the NFTs, not paid to Solana Mobile.
 
-- The app sends only the public wallet address (and the network) to our backend, which reads the token accounts from Solana RPC and prices them with CoinGecko.
-- Backend logs (`backend/app/main.py`, `backend/app/net.py`): one JSON line per request with method, path (the path holds the wallet address), status and time taken; warnings on failed upstream calls. Wallet addresses in the path and in errors are shortened to their first and last four characters. Query strings are stripped from logged URLs and errors, so RPC keys never reach the logs. Uvicorn's own access log, on by default, also prints the client IP. Logs go to stderr and are kept by the host (Render) for its retention period. `site/privacy.html` already says this.
-- No private keys or seed phrases are ever seen. Signing happens in the wallet over MWA.
-- Receipts are stored only on the device (AsyncStorage). The CSV is built on the device and shared through the Android share sheet.
-- Third parties called: CoinGecko API (via our backend), Jupiter `lite-api.jup.ag` (swap quotes and transactions, called from the app), Solana RPC (default public endpoints `api.mainnet-beta.solana.com` and `api.devnet.solana.com`, from both the backend and the app; the backend's can be changed with `RPC_URL` and `DEVNET_RPC_URL`), Solscan (links only).
-- The app sends no notifications.
+## 1. Before you start (no SOL needed)
 
-### ToS must cover
+- [ ] Pick a support email and a contact email. Replace both `{TODO email}` values in `dapp-store/config.yaml`. Also add the email to the Contact sections of `site/privacy.html` and `site/terms.html` (they only list GitHub issues today).
+- [ ] Open these in a private window; all three must load (checked 200 on 12 Dec):
+  - https://dakshhhhh-ops.github.io/bag-autopsy/
+  - https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html
+  - https://dakshhhhh-ops.github.io/bag-autopsy/terms.html
+- [ ] `python dapp-store/check_media.py` prints `OK` (icon 512x512 opaque, banner 1200x600, feature graphic 1200x1200, 4 to 8 screenshots, same size, 9:16, at least 1080 px, under 3 MB).
+- [ ] Re-check the 6 screenshots against the v1.0.1 build. If any screen changed, retake it, then rebuild the padded copy (see "Screenshots" below).
 
-- Not financial or tax advice. Verdicts are suggestions.
-- Burns are permanent. The user approves every transaction in their wallet.
-- Swaps are executed by Jupiter routes; prices can move between quote and execution.
-- Data comes from CoinGecko onchain data and may be missing or stale; such tokens are marked REVIEW.
+## 2. The APK
 
-### Long description
+- [ ] Build: `cd app && eas build --platform android --profile dapp-store` (EAS Cloud; Windows can't build locally). Profile gives an APK, not an AAB.
+- [ ] `app/app.json`: `version` 1.0.1, `android.versionCode` 2. Every later upload needs a higher `versionCode` and `version`.
+- [ ] `apksigner verify --print-certs bag-autopsy-v1.0.1.apk`. The cert must not be "Android Debug". Write the `Signer #1 certificate SHA-256 digest` here: `TODO_CERT_SHA256`. Every future release must use this same key (EAS keeps it: `eas credentials -p android`; download a backup and keep it outside the repo).
+- [ ] Contains `arm64-v8a` (`unzip -l bag-autopsy-v1.0.1.apk | grep arm64-v8a`). Under 2 GB.
+- [ ] Android levels (Expo SDK 58 / React Native 0.88 defaults): minSdk 24, targetSdk 36. The dApp Store docs set no targetSdk rule.
+- [ ] Install the exact APK on a phone and run the testing steps in `config.yaml` (`testing_instructions`) once.
 
-Final copy is in `docs/STORE_LISTING.md`.
+## 3. Publisher wallet (new keypair, never in the repo)
 
-## APK requirements
+- [ ] Make a **new** wallet only for publishing Bag Autopsy. Two ways:
+  - Portal only: create a new account in Phantom or Solflare (browser extension) and back up its recovery phrase offline.
+  - Portal and CLI (for updates later): `solana-keygen new -o %USERPROFILE%\.config\solana\bag-autopsy-publisher.json`, back up the phrase it prints, then import that key into the browser wallet. Keep the file outside `C:\dev\bag-autopsy` (`.gitignore` also blocks `*keypair*.json` and `id.json`).
+- [ ] Send 0.05 SOL to it.
+- [ ] Losing this wallet means no more releases for the app. Back it up before you mint anything.
 
-- [ ] Release build signed with a release key. Debug builds are rejected.
-- [ ] Supports `arm64-v8a`.
-- [ ] At most 2 GB.
-- [ ] Is an APK, not an AAB. Expo/EAS builds AAB by default. `app/eas.json` has a `dapp-store` profile, identical to `preview` (`buildType: apk`, live backend URL).
-- [ ] `android.versionCode` is set in `app/app.json` (1 for the first release). Bump it for every new upload; the store rejects a repeated versionCode.
+## 4. Publisher Portal (this is where SOL is spent)
 
-- [ ] Build: `eas build --platform android --profile dapp-store` (EAS Cloud; local EAS builds need macOS or Linux, so not on this Windows machine).
-- [ ] Verify: `apksigner verify --print-certs app-release.apk`
-- [ ] Release signing cert SHA-256 (from `apksigner verify --print-certs`, line `Signer #1 certificate SHA-256 digest`): `TODO_CERT_SHA256`. It must not say "Android Debug". Every future release must be signed with this same cert.
-- [ ] Keystore and passwords backed up outside the repo. Losing them means no updates. Never commit the keystore.
-- [ ] If the app ever goes on Google Play, use a different signing key there.
-- [ ] Same APK as the hackathon GitHub release is fine, as long as it is a signed release build.
+1. [ ] Sign up at https://publish.solanamobile.com (email, name, password, email code).
+2. [ ] Publisher profile: Individual, name "Daksh Wadhwa", website https://dakshhhhh-ops.github.io/bag-autopsy/.
+3. [ ] KYC (individual). You can't add a dApp until it is approved, so do this first. Approval time is not stated.
+4. [ ] Connect the publisher wallet from step 3.
+5. [ ] Add dApp: copy from `config.yaml`: package `com.dakshwadhwa.bagautopsy` (can't be changed later), name, short and long description, website, support and contact email, terms and privacy URLs, icon, banner, feature graphic, screenshots in file order. **Save** mints the App NFT (SOL). "Save and continue later" does not.
+6. [ ] Releases > New Version: upload the signed APK, paste `new_in_version` into What's New, paste `testing_instructions` if the form asks. **Submit** and approve every wallet request; skipping one breaks the submission. This mints the Release NFT (about 0.015 SOL).
 
-## Publishing steps
+Later updates, from the CLI instead of the portal:
 
-1. Sign up at https://publish.solanamobile.com with email, name, password. Confirm the email code.
-2. Create the publisher profile: individual, name, website.
-3. Complete KYC (individual). You can't add a dApp until approved, so start this early.
-4. Install a browser wallet extension (Phantom or Solflare). Use a new wallet only for publishing this app, funded with a small amount of SOL. Connect it as the publisher wallet. Do not lose it: every future release needs it.
-5. Add dApp details: package name, website, support and contact email, ToS and privacy links, icon, banner, screenshots, descriptions. Press Save and approve the transaction. This mints the App NFT.
-6. Releases > New Version. Upload the signed APK (or an APK URL), write "What's New", Submit. Approve every signing request; skipping one breaks the submission.
-7. Status shows In Review. Results go to the developer email from `publishersupport@dappstore.solanamobile.com`, usually in 3 to 4 business days. After 5 business days with no reply, post an App Review Inquiry in `#dev-answers` on https://discord.gg/solanamobile.
+```
+npm install -g @solana-mobile/dapp-store-cli
+# API key from https://publish.solanamobile.com/dashboard/settings/api-keys, set in the shell, never in a file in the repo
+dapp-store --apk-file path\to\bag-autopsy-v1.0.2.apk --keypair %USERPROFILE%\.config\solana\bag-autopsy-publisher.json --whats-new "..."
+```
 
-## Policy points to watch
+UNCERTAIN: the docs don't say the CLI `--keypair` must be the publisher wallet, but the release NFT is tied to the app, so use the same key.
 
-- The app moves user funds (swaps, burns). The Publisher Policy says apps that provide regulated financial services must have the documentation the law requires. Bag Autopsy does not custody funds and only builds transactions the user signs; say that plainly in the listing and ToS.
-- No misleading content. Keep verdict wording factual and keep the "not tax advice" line.
+## 5. Review
+
+- New app: result by email from `publishersupport@dappstore.solanamobile.com`, usually **3 to 4 business days**. Updates: usually 1 to 2 business days. Reviewed in submission order.
+- No reply after 5 business days: post an App Review Inquiry in `#dev-answers` on https://discord.gg/solanamobile.
+- Named common rejection reasons: broken links, debug-signed APK.
+
+## Screenshots
+
+`dapp-store/media/screenshot-1..6` are `docs/img/` 01-home, 02-demo-report, 03-xray, 05-test-bags, 06-burn-confirm and 08-receipts (1080 x 2424 phone captures), centred on the app background colour to 1368 x 2432, exactly 9:16. The guidelines say the first preview must be 9:16 or 16:9 and the rest must match it; the phone's own 1080 x 2424 is about 20:9. UNCERTAIN whether the portal rejects 20:9; the padded copies avoid the question. Optional: a preview video, .mp4 up to 30 MB.
+
+## Review risks (Publisher Policy)
+
+The policy does not name crypto, swaps or burns. The points that apply:
+
+| Policy point | Where we stand |
+|---|---|
+| Regulated financial services need the legally required documentation | Non-custodial: the app builds transactions the user signs in their own wallet and holds no funds. Stated in the listing, `terms.html` section 3 and the home screen. No swap fee is taken (no Jupiter platform fee in the app code). |
+| No content that misleads about the app's purpose | Verdicts are called suggestions; "not financial or tax advice" is in the listing and `terms.html` section 2; burns are called permanent in the listing, terms and the burn dialog. |
+| Privacy policy discloses collection, use and sharing of user data | `privacy.html` covers the wallet address, IP, server logs and retention, on-device receipts, and every third party (wallet, RPC, Jupiter, CoinGecko image hosts, Solscan, faucet). |
+| A way to delete an account | No accounts; `privacy.html` "Deleting your data" says so. |
+| No false endorsement | `terms.html` section 7: not affiliated with or endorsed by any third party. CoinGecko attribution lines only. |
+| Use third-party services within their terms | Jupiter `lite-api.jup.ag` and the CoinGecko API (key on the server). The CoinGecko Analyst key ends 31 Dec 2026; after that cost basis shows unknown. Check the attribution still matches CoinGecko's terms for whatever plan is in use then. |
+
+Fixes before submitting:
+- [ ] Add the support email to the Contact sections of `site/privacy.html` and `site/terms.html` (not done: no email chosen yet).
+- [ ] Don't use "about 0.002 SOL per account" (the long description in `docs/STORE_LISTING.md`). The app reads the real lamports from chain and the devnet capture shows 0.00075 SOL per account. `config.yaml` says "the rent SOL the account holds" with no number.
+- [ ] Home screen says "Get your SOL back." It means the rent in closed accounts; the subline and the burn dialog say "rent". Fine as is, but keep store text to "rent back".
