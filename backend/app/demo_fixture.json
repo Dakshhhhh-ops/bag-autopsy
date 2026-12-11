@@ -1,6 +1,6 @@
 {
   "sample_data": true,
-  "sample_note": "Sample prices for UI testing only. Not real results.",
+  "sample_note": "This is a bundled example wallet with made-up prices.",
   "wallet": "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
   "network": "mainnet",
   "generated_at": "2026-12-08T18:50:01.082313+00:00",

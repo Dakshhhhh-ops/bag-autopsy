@@ -98,6 +98,8 @@ export function canAddToSelection(selected: Set<string>, rows: Position[]): bool
 export function formatUsd(n: number | null | undefined): string {
   if (n == null) return 'n/a'
   const abs = Math.abs(n)
+  // toPrecision turns dust into "5.0e-7"; nobody reads that as money.
+  if (abs > 0 && abs < 0.0001) return n < 0 ? '-<$0.0001' : '<$0.0001'
   const s =
     abs >= 1000
       ? abs.toLocaleString('en-US', { maximumFractionDigits: 0 })
