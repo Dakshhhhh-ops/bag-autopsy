@@ -3,9 +3,9 @@
 An Android app for Solana Seeker that shows what each memecoin and airdrop in your wallet cost you against what it is worth now, then lets you sell the losers or burn the dead ones and get the rent back.
 Other cleaners judge a token by its value today. Bag Autopsy also knows what you paid: per-bag cost basis from CoinGecko wallet PnL, airdrops valued at the minute they landed, and a check that the pool can actually take your exit before it suggests SELL.
 
-**[Download APK (v1.0.3)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.3/bag-autopsy-v1.0.3.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.3) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
+**[Download APK (v1.0.4)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.4/bag-autopsy-v1.0.4.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.4) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="Further down the same report: empty accounts marked BURN, and W marked SELL, worth $465.97, down $9,190"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 10 devnet test accounts, listing each mint and the rent coming back"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
+<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="Further down the same report: empty accounts marked BURN, and W marked SELL, worth $465.97, down $9,190"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
 
 ## Try it in 60 seconds
 
@@ -70,7 +70,6 @@ Built for the Long Tail hackathon, which opened 1 December 2026 (first commit 9 
 <details><summary>More screenshots</summary>
 
 <img src="docs/img/01-home.png" width="200" alt="Home screen: Open demo autopsy, Connect wallet, X-ray any address, network switch"> <img src="docs/img/04-connect.png" width="200" alt="Home screen after connecting a wallet: Autopsy my wallet"> <img src="docs/img/05-test-bags.png" width="200" alt="Devnet report with 10 test bags marked BURN: 0.0075 SOL to get back"> <img src="docs/img/07-wallet-sign.png" width="200" alt="Fake Wallet asking to sign 2 transactions">
-<!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->
 
 </details>
 
