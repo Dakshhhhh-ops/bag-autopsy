@@ -1,20 +1,25 @@
 # Bag Autopsy
 
-Bag Autopsy is a native Android app for Solana Seeker that shows what each memecoin and airdrop in your wallet cost you against what it is worth now, using CoinGecko onchain data. From the same report you sell the losers to USDC or SKR, or burn the dead ones and close their accounts to get the rent back.
+An Android app for Solana Seeker that shows what each memecoin and airdrop in your wallet cost you against what it is worth now, then lets you sell the losers or burn the dead ones and get the rent back.
+Other cleaners judge a token by its value today. Bag Autopsy also knows what you paid: per-bag cost basis from CoinGecko wallet PnL, airdrops valued at the minute they landed, and a check that the pool can actually take your exit before it suggests SELL.
 
-**[Download APK](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.3/bag-autopsy-v1.0.3.apk)** · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
+**[Download APK (v1.0.3)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.3/bag-autopsy-v1.0.3.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.3) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-<img src="docs/img/02-demo-report.png" width="260" alt="Autopsy report for a real mainnet wallet captured 11 Dec 2026: 0.0651 SOL to get back from 32 dead accounts; 4 airdrops were worth $2,383 the day they landed, now $1,907">
+<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="Further down the same report: empty accounts marked BURN, and W marked SELL, worth $465.97, down $9,190"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 10 devnet test accounts, listing each mint and the rent coming back"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
 
-## Try it in 3 steps
+## Try it in 60 seconds
 
-Install the APK above (allow installs from unknown sources when Android asks).
+1. Download the APK above and install it (allow installs from unknown sources when Android asks). About 79 MB, runs on arm64 phones and x86_64 emulators.
+2. Tap **Open demo autopsy**. No wallet needed. It shows a real mainnet wallet captured 11 Dec 2026, read-only.
+3. Or set **Network** to **Mainnet**, tap **Connect wallet** and then **Autopsy my wallet** (Seed Vault on Seeker, any MWA wallet elsewhere).
 
-1. **Read a real report.** Tap **Open demo autopsy**. No wallet, read-only. The banner says it is a dated snapshot of a real mainnet wallet.
-2. **Make bags to clean.** The app opens on devnet. Install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, the app copies your address and opens faucet.solana.com; request SOL there, come back and pull to refresh.
-3. **Burn and close.** Tick the BURN rows, tap **Burn & close**, approve in the wallet. A card shows the SOL that came back; **Receipts** links each transaction on Solscan.
+The backend runs on Render's free tier and can take about 50 s to wake up. While it does, the demo opens from a snapshot bundled in the APK.
 
-Read-only on live data: switch to **Mainnet** and paste any address into **X-ray any address**.
+### Test the burn flow on devnet (no real funds)
+
+The app opens on devnet. Install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, the app copies your address and opens faucet.solana.com; request SOL there, come back and pull to refresh. Tick the BURN rows, tap **Burn & close** and approve in the wallet. A card shows the SOL that came back, and **Receipts** links each transaction on Solscan.
+
+To look at any wallet read-only on live data, switch to **Mainnet** and paste its address into **X-ray any address**.
 
 ## How Bag Autopsy uses CoinGecko
 
@@ -46,20 +51,25 @@ A token becomes BURN only on a positive dead signal (indexed by CoinGecko, pool 
 - Sell: Jupiter swap to USDC or SKR, stopped if price impact is over 5%, checked instruction by instruction and simulated before the wallet sees it.
 - SKR is never burned or sold. Seeker Genesis Tokens are detected on chain and skipped; a wallet holding one gets a **Seeker verified** badge.
 
-## Why not a wallet cleaner?
+## What is different from other Seeker cleaners
 
-Good Seeker apps already sort tokens into sell, keep and burn and return the rent: [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox), [Haul](https://github.com/sieralabs/haul) and [TailSweep](https://github.com/31nokalos/tailsweep), and Exit Plan shows what a full exit would pay. They judge a token by its value today. Bag Autopsy also asks what the bag cost you, from wallet PnL for buys and the receipt-minute pool price for airdrops. Tokens with no known cost are marked unknown.
+Good Seeker apps already sort tokens into sell, keep and burn and return the rent: [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox), [Haul](https://github.com/sieralabs/haul) and [TailSweep](https://github.com/31nokalos/tailsweep), and Exit Plan shows what a full exit would pay. They judge a token by its value today. Bag Autopsy adds:
+
+- **Cost per bag.** CoinGecko wallet PnL average buy price for tokens you bought. Tokens with no known cost are marked unknown, not guessed.
+- **Airdrop value at receipt.** The pool price at the minute each airdrop landed, so "free" tokens get a real starting value.
+- **Exit check.** Value now is what selling the whole bag into the pool would return, and SELL is only suggested when the pool can take it.
+- **Guards before signing.** Every transaction is simulated; sells may only call an allowlist of programs, stop above 5% price impact and re-quote if you wait over 30 s; a burn takes at most 32 accounts; missing data gives REVIEW, never BURN.
 
 ## Setup
 
 Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (set `CG_API_KEY`, see `backend/.env.example`).
 App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go).
-Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 184 passed in 20 suites.
+Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 200 passed in 23 suites.
 Built for the Long Tail hackathon, which opened 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
 
 <details><summary>More screenshots</summary>
 
-<img src="docs/img/01-home.png" width="200" alt="Home screen"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm"> <img src="docs/img/03-xray.png" width="200" alt="Autopsy report for a pasted address"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts with Solscan links">
+<img src="docs/img/01-home.png" width="200" alt="Home screen: Open demo autopsy, Connect wallet, X-ray any address, network switch"> <img src="docs/img/04-connect.png" width="200" alt="Home screen after connecting a wallet: Autopsy my wallet"> <img src="docs/img/05-test-bags.png" width="200" alt="Devnet report with 10 test bags marked BURN: 0.0075 SOL to get back"> <img src="docs/img/07-wallet-sign.png" width="200" alt="Fake Wallet asking to sign 2 transactions">
 <!-- 06 and 08 were taken on an earlier build; reshoot from the release APK -->
 
 </details>
@@ -77,7 +87,7 @@ For each token account in the wallet (SPL Token and Token-2022) the report shows
 
 **Value now** (`value_usd`) is what selling the whole bag would return: with v = price x amount and quote = reserve/2, exit value = quote x v / (v + quote) and price impact = v / (v + quote). This assumes a 50/50 constant-product pool; concentrated-liquidity pools differ. The spot number is kept as `value_uncapped_usd`. Profit or loss uses the exit value.
 
-**The profit/loss line** covers rows with a known cost: "{n} bags at a loss: -$x · net -$y with {m} in profit" (or "Loss on {n} bags with known cost: -$x" when none are in profit). It names both the losses and the net, so it agrees with the airdrop line, and it is left out, never shown as $0.00, when no row has a known cost. Under it: the airdrop line ("{n} airdrops were worth $x the day they landed. Now $y."), "Estimate from CoinGecko data. Not tax or financial advice.", how many tokens have unknown cost, and the rent you can reclaim in SOL. **Share my autopsy** sends the same summary through the Android share sheet.
+**The headline** covers rows with a known cost: the net profit or loss as the big number, with "{n} bags at a loss: -$x · {m} in profit" under it. With no known cost anywhere, the rent you can reclaim is the headline instead, never a $0.00. Below that: the airdrop line ("{n} airdrops were worth $x the day they landed. Now $y."), "Estimate from CoinGecko data. Not tax or financial advice.", how many tokens have unknown cost, and the rent you can reclaim in SOL. **Share my autopsy** sends the same summary through the Android share sheet.
 
 </details>
 
