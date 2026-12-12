@@ -102,16 +102,21 @@ test('burnResultLine only claims a receipt when a confirmed transaction was save
 test('rowLines: one detail line by verdict, the rest behind More', () => {
   const burn = row({ reasons: ['Pool reserve $1', 'Bag worth $0.01'], next_step: 'Burn it', health: 'likely_rug' })
   const b = rowLines(burn)
-  expect(b.detail).toBe('· Pool reserve $1')
-  expect(b.more).toEqual(['Paid: unknown', '· Bag worth $0.01', 'Market: Likely rug', 'Next: Burn it'])
+  expect(b.detail).toBe('Pool reserve $1')
+  expect(b.more).toEqual(['Paid: unknown', 'Bag worth $0.01', 'Market: Likely rug', 'Next: Burn it'])
 
   const sell = rowLines(row({ verdict: 'SELL', reasons: ['At a loss of $5', 'Thin pool'], next_step: 'Sell it' }))
   expect(sell.detail).toBe('Next: Sell it')
-  expect(sell.more).toEqual(['Paid: unknown', '· Thin pool'])
+  expect(sell.more).toEqual(['Paid: unknown', 'Thin pool'])
 
   // a REVIEW row whose only reason is the P&L falls back to the next step
   const review = rowLines(row({ verdict: 'REVIEW', reasons: ['At a loss of $5'], next_step: 'Check again' }))
   expect(review.detail).toBe('Next: Check again')
+
+  // separators never lead a line; the next step reads as a sentence
+  const plain = rowLines(row({ verdict: 'SELL', reasons: ['Thin pool'], next_step: 'sell; the pool can take it' }))
+  expect(plain.detail).toBe('Next: Sell; the pool can take it')
+  expect([plain.detail, ...plain.more].some((l) => l!.startsWith('·'))).toBe(false)
 
   // frozen or blocked rows lead with why they cannot be closed
   expect(rowLines(row({ frozen: true, reasons: ['x'] })).detail).toBe('Frozen by issuer: cannot be burned or closed.')
@@ -140,7 +145,7 @@ test('rowLines over the demo fixture: every row has at most one detail line and 
     const { detail, more } = rowLines(p)
     expect(more).not.toContain(detail)
     expect([detail, ...more]).toContain(paidLine(p))
-    for (const r of rowReasons(p)) expect([detail, ...more]).toContain(`· ${r}`)
-    if (p.next_step) expect([detail, ...more]).toContain(`Next: ${p.next_step}`)
+    for (const r of rowReasons(p)) expect([detail, ...more]).toContain(r)
+    if (p.next_step) expect([detail, ...more]).toContain(`Next: ${p.next_step[0].toUpperCase()}${p.next_step.slice(1)}`)
   }
 })

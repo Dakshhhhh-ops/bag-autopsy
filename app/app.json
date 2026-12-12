@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bag Autopsy",
     "slug": "bag-autopsy",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bagautopsy",
@@ -22,7 +22,7 @@
       ],
       "predictiveBackGestureEnabled": false,
       "package": "com.dakshwadhwa.bagautopsy",
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "output": "static",

@@ -2,7 +2,7 @@
 
 Drafts only. Daksh posts them from his own account. Keep each post under 280 characters, attach a real screenshot or screen recording, and only post what works in the release build at the time.
 
-Handles: @coingecko, @solanamobile, @SuperteamEarn (Superteam Earn bounties ask entrants to tag it; check each profile once before posting).
+Handles: @coingecko_api, @solanamobile, @superteam (as the listing asks).
 
 Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github.com/Dakshhhhh-ops/bag-autopsy/releases/latest
 
@@ -20,7 +20,7 @@ Attach: the demo video.
 
 **2/5**
 
-> Cost comes from @coingecko onchain data.
+> Cost comes from @coingecko_api onchain data.
 >
 > Bought it? Wallet PnL gives your average buy price.
 > Airdropped? Wallet transfers find the minute it landed, and pool OHLCV prices it at that minute.
@@ -54,7 +54,7 @@ Attach: screen recording of tick, Burn & close, approve, result card.
 
 **5/5**
 
-> Built for Long Tail on @SuperteamEarn.
+> Built for Long Tail on @superteam.
 >
 > Try it on devnet with Fake Wallet: mint 10 test bags, burn them, check the Solscan receipts.
 >
@@ -65,7 +65,7 @@ Attach: screen recording of tick, Burn & close, approve, result card.
 
 > Airdrops feel free, so nobody tracks what they lost on them.
 >
-> Bag Autopsy prices each airdrop at the minute it hit your wallet, using @coingecko pool OHLCV, then shows "-X% since it landed".
+> Bag Autopsy prices each airdrop at the minute it hit your wallet, using @coingecko_api pool OHLCV, then shows "-X% since it landed".
 >
 > Seeker app, open source: https://github.com/Dakshhhhh-ops/bag-autopsy
 

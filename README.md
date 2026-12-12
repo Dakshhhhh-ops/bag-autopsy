@@ -21,7 +21,7 @@ The app opens on devnet. Install Fake Wallet ([releases](https://github.com/sola
 
 To look at any wallet read-only on live data, switch to **Mainnet** and paste its address into **X-ray any address**.
 
-## How Bag Autopsy uses CoinGecko
+## How CoinGecko API is used
 
 Each number and verdict in a report comes from these CoinGecko onchain endpoints (`backend/app/coingecko.py`). The app calls a small FastAPI backend, so the key never ships in the APK.
 

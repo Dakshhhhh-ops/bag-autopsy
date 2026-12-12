@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router'
 import { appStyles } from '@/constants/app-styles'
 import { Btn, Link, StatusLine, useAction } from '@/components/ui'
 import { loadReceipts } from '@/lib/receipts'
-import { accountsText } from '@/lib/summary'
+import { accountsText, formatSol } from '@/lib/summary'
 import { Receipt, receiptLabel, receiptsToCsv, solscanTxUrl } from '@/lib/csv'
 import { ellipsify } from '@/utils/ellipsify'
 
@@ -26,7 +26,7 @@ export default function ReceiptsScreen() {
         keyExtractor={(r) => r.signature}
         ListHeaderComponent={
           <View style={appStyles.stack}>
-            <Text style={appStyles.h2}>SOL recovered: {(recovered / 1e9).toFixed(4)}</Text>
+            <Text style={appStyles.h2}>SOL recovered: {formatSol(recovered / 1e9)}</Text>
             <Btn
               title="Export CSV"
               disabled={!items.length}

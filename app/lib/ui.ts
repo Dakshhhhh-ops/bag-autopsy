@@ -64,10 +64,10 @@ export function marketDetail(p: Position): string | null {
  * they cannot be closed; SELL leads with the next step; BURN and REVIEW with the first reason.
  */
 export function rowLines(p: Position): { detail: string | null; more: string[] } {
-  const next = p.next_step ? `Next: ${p.next_step}` : null
+  const next = p.next_step ? `Next: ${p.next_step[0].toUpperCase()}${p.next_step.slice(1)}` : null
   const frozen = showFrozenLine(p) ? 'Frozen by issuer: cannot be burned or closed.' : null
   const blocked = p.close_blocked_reason ? `Cannot close yet: ${p.close_blocked_reason}.` : null
-  const reasons = rowReasons(p).map((r) => `· ${r}`)
+  const reasons = rowReasons(p)
   const all = [paidLine(p), reserveLine(p), ...reasons, marketDetail(p), next, frozen, blocked].filter(
     (l): l is string => !!l,
   )

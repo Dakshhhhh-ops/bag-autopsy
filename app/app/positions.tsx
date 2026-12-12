@@ -563,7 +563,10 @@ export default function PositionsScreen() {
                   {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
                 </>
               )}
-              <Text style={appStyles.muted}>Estimate from CoinGecko data. Not tax or financial advice.</Text>
+              <Text style={appStyles.muted}>
+                Estimate from data provided by <Link url="https://www.coingecko.com/en/api">CoinGecko API</Link> and{' '}
+                <Link url="https://www.geckoterminal.com">GeckoTerminal</Link>. Not tax or financial advice.
+              </Text>
               <SeekerBadge address={wallet} network={network} />
               <Text style={appStyles.muted}>
                 {ellipsify(data.wallet, 6)} on {data.network} · worth {formatUsd(data.summary.value_now_usd)} now
@@ -697,6 +700,7 @@ function Section({
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
+          accessibilityLabel={`${title}, ${rows.length}${open ? '' : `. ${collapsedHint}`}`}
           onPress={() => setOpen(!open)}
           style={{ minHeight: 48, justifyContent: 'center' }}
         >
