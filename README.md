@@ -10,7 +10,7 @@ Other cleaners judge a token by its value today. Bag Autopsy also knows what you
 ## Try it in 60 seconds
 
 1. Download the APK above and install it (allow installs from unknown sources when Android asks). About 79 MB, runs on arm64 phones and x86_64 emulators.
-2. Tap **Open demo autopsy**. No wallet needed. It shows a real mainnet wallet captured 11 Dec 2026, read-only.
+2. Tap **Open demo autopsy**. No wallet needed. It shows a real mainnet wallet captured 11 Dec 2026 21:27 UTC, read-only. That is 12 Dec 02:57 in India, so a phone set to IST shows "Dec 12" in the banner; it is the same snapshot.
 3. Or set **Network** to **Mainnet**, tap **Connect wallet** and then **Autopsy my wallet** (Seed Vault on Seeker, any MWA wallet elsewhere).
 
 The backend runs on Render's free tier and can take about 50 s to wake up. While it does, the demo opens from a snapshot bundled in the APK.
@@ -33,12 +33,13 @@ Each number and verdict in a report comes from these CoinGecko onchain endpoints
 | `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | Price, pool reserve, 24 h volume, last trade, top pool | Exit value (what selling the whole bag into that reserve returns), market health, the pool for the OHLCV call, and the dead signal behind BURN |
 | `GET /onchain/networks/solana/tokens/{address}/info` | GT score, honeypot flag, mint authority | Rug signals in the market health label, up to 25 rows per report |
 
-What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm captured 11 Dec 2026 21:27 UTC:
+What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm captured 11 Dec 2026 21:27 UTC (12 Dec 02:57 IST, which is why the app can show "Dec 12"), stored in `app/fixtures/sample.json`:
 
 - 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt and 17 where PnL shows no buy. 6 are marked unknown, not guessed.
-- 1 row is SELL: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact).
+- 1 row is marked to sell: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact). The demo is read-only; nothing was sold.
 - The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
-- 17 rows are BURN, with about 0.034 SOL of rent to reclaim.
+- 17 rows are marked to burn, with about 0.0341 SOL of rent to reclaim.
+- Net across rows with a known cost: -$32,421 (6 bags at a loss, -$32,610; 3 in profit).
 
 Speed, measured 11 Dec 2026 on the deployed backend: a mainnet wallet holding 1,052 tokens built its report in 8.2 s fresh and 0.5 s cached.
 
@@ -58,13 +59,15 @@ Good Seeker apps already sort tokens into sell, keep and burn and return the ren
 - **Cost per bag.** CoinGecko wallet PnL average buy price for tokens you bought. Tokens with no known cost are marked unknown, not guessed.
 - **Airdrop value at receipt.** The pool price at the minute each airdrop landed, so "free" tokens get a real starting value.
 - **Exit check.** Value now is what selling the whole bag into the pool would return, and SELL is only suggested when the pool can take it.
-- **Guards before signing.** Every transaction is simulated; sells may only call an allowlist of programs, stop above 5% price impact and re-quote if you wait over 30 s; a burn takes at most 32 accounts; missing data gives REVIEW, never BURN.
+- **Guards before signing.** Every transaction is simulated; sells may only call an allowlist of programs, stop above 5% price impact and re-quote if you wait over 30 s; a burn takes at most 32 accounts; missing data gives REVIEW, never BURN. A live mainnet sell quote at 9.9% impact was refused by this guard on 14 Dec 2026 ([`video/proof/refusal.json`](video/proof/refusal.json)).
 
 ## Setup
 
-Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (set `CG_API_KEY`, see `backend/.env.example`).
-App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go).
-Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 200 passed in 23 suites.
+Both halves ship a `.env.example` with no real values: [`backend/.env.example`](backend/.env.example) and [`app/.env.example`](app/.env.example). All variables are listed under "Environment variables" below.
+
+Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (export `CG_API_KEY`; the backend does not read `.env` itself).
+App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go). Release APK: `eas build -p android --profile preview`.
+Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 200 passed in 23 suites (both run 14 Dec 2026 on v1.0.5).
 Built for the Long Tail hackathon, which opened 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
 
 <details><summary>More screenshots</summary>
@@ -127,6 +130,8 @@ Actions are on only when the connected wallet is looking at its own report on th
 - the swap is simulated and refused if more input tokens leave than quoted, or your SOL drops by more than 0.02.
 
 The swap carries a capped priority fee (high, max 0.0002 SOL) and is confirmed against Jupiter's blockhash expiry. Jupiter calls time out after 10 s and fall back from lite-api.jup.ag to api.jup.ag on network error, 404 or 429. After a sell that empties the account, the app offers to close it for about 0.002 SOL back, through the burn checks below.
+
+**Evidence that the sell guard fires on mainnet.** On 14 Dec 2026 10:57 UTC a live Jupiter quote to sell 25,000,000 Percolator (`8PzF…pump`) for USDC came back with 9.9% price impact (route Pump.fun Amm > BisonFi, slot 481384112). `assertPriceImpact` in `app/lib/jupiter.ts` (`MAX_PRICE_IMPACT = 0.05`) refused it with "Price impact 9.9% is over 5%, not selling. The pool is too thin." Nothing was signed or sent. The quote and result are saved in [`video/proof/refusal.json`](video/proof/refusal.json) and [`refusal.txt`](video/proof/refusal.txt). No sale and no mainnet burn has been executed. The only executed money transaction in the demo is a devnet burn and close of 2 test accounts with a Fake Wallet test wallet: +0.00150 SOL (0.00151 SOL rent minus the 0.000005 SOL network fee).
 
 **Burn & close** (`app/lib/burn.ts`, `app/lib/chain.ts`). Tick BURN or REVIEW rows (at most 32 at a time). Rows that are not BURN, or still show value, need a separate confirm. Before signing the app:
 

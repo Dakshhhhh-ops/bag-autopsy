@@ -1,4 +1,6 @@
-# Demo video script: Bag Autopsy
+# Demo video script: Bag Autopsy (historical)
+
+> **Historical, not the final film.** This was the first plan, for a hand-recorded mainnet video. The film that was made follows `video/storyboard.md` and `video/RULES.md`: the demo report is the read-only mainnet snapshot in `app/fixtures/sample.json` (11 Dec 2026 21:27 UTC), the only executed transaction is a devnet burn of 2 test accounts with a Fake Wallet test wallet, and the sell scene is a live mainnet quote the app refused at 9.9% price impact (`video/proof/refusal.json`). Some app details below are out of date (for example the headline is now net profit or loss, and SELL no longer needs a $1,000 pool). For current behaviour read the root `README.md`; for upload text read `video/publish/`.
 
 Target length: 2:45. Hard limit: 3:00 (listing rule).
 Upload: YouTube unlisted or public. Check the link in a logged-out window.

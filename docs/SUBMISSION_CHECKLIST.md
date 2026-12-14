@@ -2,7 +2,8 @@
 
 Track: Long Tail, Seeker Mobile Apps with CoinGecko Data (Superteam Earn).
 Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data
-Rules checked against the listing on 9 Dec 2026. Re-read it on submit day in case it changed.
+Rules checked against the listing on 9 Dec 2026 (video rules again on 13 Dec, see `video/RULES.md`). Re-read it on submit day in case it changed.
+State on 14 Dec 2026: v1.0.5 is the latest release; the video is rendered but not uploaded.
 
 ## Dates (IST)
 
@@ -18,41 +19,41 @@ Plan to submit on 15 Dec IST evening, not at 05:00 on 16 Dec. The listing is mar
 
 ## Submission form fields (all required unless marked)
 
-- [ ] Public GitHub repository: https://github.com/Dakshhhhh-ops/bag-autopsy
-- [ ] Link to installable APK (a GitHub release works): {TODO release URL}
+- [x] Public GitHub repository: https://github.com/Dakshhhhh-ops/bag-autopsy
+- [x] Link to installable APK (a GitHub release works): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.5/bag-autopsy-v1.0.5.apk
 - [ ] Demo video link, up to 3 minutes, YouTube / Loom / X, viewable by anyone with the link, showing the wallet flow: {TODO}
-- [ ] Project name and one-line pitch
-- [ ] What role does CoinGecko API play in your project?
-- [ ] How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)?
+- [x] Project name and one-line pitch (drafted in `SUBMISSION_FORM.md`)
+- [x] What role does CoinGecko API play in your project? (drafted)
+- [x] How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)? (drafted)
 - [ ] Team members' X handles: {TODO Daksh's handle}
-- [ ] (Optional) Feedback on building with CoinGecko API
+- [x] (Optional) Feedback on building with CoinGecko API (drafted)
 
-Answers live in the root `README.md` (pitch line, "How Bag Autopsy uses CoinGecko", "How Solana Mobile is used"). Reuse them so the form and the README say the same thing.
+Answers are in `docs/SUBMISSION_FORM.md` and match the root `README.md` (pitch line, "How CoinGecko API is used", "How Solana Mobile is used"). Reuse them so the form and the README say the same thing.
 
 ## Build requirements
 
 - [ ] App was scaffolded with `npx solana-mobile@latest create` from a template at https://templates.solanamobile.com/. Proof in git history: the template scaffold is commit 91fb6ba, right after the initial licence commit.
 - [x] Native Android app (Expo, React Native or Kotlin). Not a PWA, not Bubblewrap, not the Solana Mobile webshell, not a WebView wrapper.
-- [ ] Clearly more than a reskinned template: verdict engine, sell, burn, X-ray, receipts, CSV.
+- [x] Clearly more than a reskinned template: verdict engine, sell, burn, X-ray, receipts, CSV.
 - [x] Wallet connect and sign work through Mobile Wallet Adapter (or Seeker Connect).
 - [ ] Connect + sign tested with Fake Wallet (https://github.com/solana-mobile/mobile-wallet-adapter/releases) on a clean emulator, from the release APK, not a dev build.
-- [ ] CoinGecko data is the core of the product (cost vs now, liquidity cap, verdict).
+- [x] CoinGecko data is the core of the product (cost vs now, exit value, verdict).
 - [x] App works against devnet or mainnet (either is allowed).
 - [x] Every CoinGecko call goes through the FastAPI backend. No API key in the APK.
 - [x] No key ever committed. Check all history: `git log -p | grep -i -E "x-cg-|CG-[A-Za-z0-9]{10,}|api_key"` returns nothing real.
 - [ ] Unzip the release APK and grep it for the key prefix. Must find nothing.
-- [ ] Backend URL baked into the APK is live and will stay live until at least 22 Dec (judging). https://bag-autopsy-api.onrender.com (Render free plan, kept awake by keepalive + external pinger)
+- [ ] Backend URL baked into the APK is live (answered `/version` on 14 Dec 2026) and will stay live until at least 22 Dec (judging). https://bag-autopsy-api.onrender.com (Render free plan, kept awake by keepalive + external pinger)
 - [ ] Backend survives being hit by several judges at once (rate limits, caching, cold starts).
-- [ ] Backend keeps working after 31 Dec only if a paid/demo key is swapped in. Note it in the README.
+- [x] Backend keeps working after 31 Dec only if a paid/demo key is swapped in. Noted in the README ("The free Analyst key ends 31 Dec 2026").
 
 ## README must contain
 
 - [x] Setup steps
 - [x] `.env.example` in the repo, no real keys
-- [x] "How Bag Autopsy uses CoinGecko" section (short)
+- [x] "How CoinGecko API is used" section (short)
 - [x] "How Solana Mobile is used" section
 - [x] 2 to 4 screenshots or GIFs
-- [ ] APK link (GitHub release)
+- [x] APK link (GitHub release v1.0.5)
 - [x] Statement that everything was built from 1 Dec 2026 (this is a new project, so say so plainly)
 - [ ] Every claim in the README is backed by code that runs. No "uses X" without a working flow.
 
@@ -104,7 +105,7 @@ Answers live in the root `README.md` (pitch line, "How Bag Autopsy uses CoinGeck
 
 Run this on the release APK before publishing the GitHub release. Any failed step is a NO-GO: fix, rebuild, start again from step 1.
 
-Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Wallet installed, then `adb install bag-autopsy-v1.0.0.apk`.
+Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Wallet installed, then `adb install bag-autopsy-v1.0.5.apk`.
 
 1. Opens to Home, no dev-launcher, Network = Devnet.
 2. Connect → Fake Wallet → Authorize → Autopsy.
@@ -119,29 +120,29 @@ Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Walle
 
 APK checks (all must pass):
 
-11. `apksigner verify --print-certs bag-autopsy-v1.0.0.apk`: signer is the release cert, not "Android Debug". Copy the SHA-256 into `DAPP_STORE.md`.
-12. `aapt dump badging bag-autopsy-v1.0.0.apk`: `versionCode='1'`, no `application-debuggable`, native-code lists `arm64-v8a` and `x86_64`.
-13. `unzip -o bag-autopsy-v1.0.0.apk -d apk-out && grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key" apk-out`: no output.
+11. `apksigner verify --print-certs bag-autopsy-v1.0.5.apk`: signer is the release cert, not "Android Debug". Copy the SHA-256 into `DAPP_STORE.md`.
+12. `aapt dump badging bag-autopsy-v1.0.5.apk`: `versionCode='6'`, no `application-debuggable`, native-code lists `arm64-v8a` and `x86_64`.
+13. `unzip -o bag-autopsy-v1.0.5.apk -d apk-out && grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key" apk-out`: no output.
 14. `grep -c "bag-autopsy-api.onrender.com" apk-out/assets/index.android.bundle`: 1 or more.
 
 GO only when 1 to 14 all pass.
 
-## Owner release steps (v1.0.0)
+## Owner release steps (v1.0.0, historical)
 
-Daksh runs these himself, in order.
+Done. v1.0.0 was released on 11 Dec 2026 and the same steps were repeated up to v1.0.5 (14 Dec 2026, SHA-256 and source commit in `docs/RELEASE_NOTES_v1.0.5.md`). Kept as the recipe for any later release; replace the version in the file names.
 
-- [ ] a. `git add -A && git commit && git push` (as Dakshhhhh-ops). Wait until https://bag-autopsy-api.onrender.com/version shows the new sha.
-- [ ] b. Render → bag-autopsy-api → Environment → `DEMO_WALLET=<wallet>` → save (redeploys). Check `GET /demo` shows `"snapshot": true`, or `"snapshot": false` with a recent `generated_at`.
-- [ ] c. APK: EAS build 6 (b310947c…, already downloaded to `C:\dev\ba-apk\bag-autopsy-build6.apk`) is the current candidate. If the app changed after it (the demo banner did), build a fresh one after these commits: `cd app && eas build -p android --profile preview`. Rename the chosen APK to `bag-autopsy-v1.0.0.apk`.
-- [ ] d. APK checks: `apksigner verify --print-certs bag-autopsy-v1.0.0.apk` (signer is not "Android Debug"); unzip it and `grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key"` → nothing; `grep -c "bag-autopsy-api.onrender.com" assets/index.android.bundle` → 1 or more.
-- [ ] e. Go/no-go on a wiped emulator with only Fake Wallet: open → demo autopsy shows "Real mainnet wallet · captured …" → Connect → airdrop → Mint 10 → Burn & close → result card "+X SOL back" → Receipts → force-stop and reopen.
-- [ ] f. `certutil -hashfile bag-autopsy-v1.0.0.apk SHA256` → paste into `docs/RELEASE_NOTES_v1.0.0.md` (`{TODO sha256}`), with the source commit (`{TODO sha}`) and the demo capture date.
-- [ ] g. `gh release create v1.0.0 bag-autopsy-v1.0.0.apk --title "Bag Autopsy v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md`
-- [ ] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.5/bag-autopsy-v1.0.5.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
-- [ ] i. Video (separate run of the hackathon-video prompt), upload unlisted, fill `<!-- TODO VIDEO_URL -->`, submit the form from `docs/SUBMISSION_FORM.md`.
+- [x] a. `git add -A && git commit && git push` (as Dakshhhhh-ops). Wait until https://bag-autopsy-api.onrender.com/version shows the new sha.
+- [x] b. Render → bag-autopsy-api → Environment → `DEMO_WALLET=<wallet>` → save (redeploys). Check `GET /demo` shows `"snapshot": true`, or `"snapshot": false` with a recent `generated_at`.
+- [x] c. APK: EAS build 6 (b310947c…, already downloaded to `C:\dev\ba-apk\bag-autopsy-build6.apk`) is the current candidate. If the app changed after it (the demo banner did), build a fresh one after these commits: `cd app && eas build -p android --profile preview`. Rename the chosen APK to `bag-autopsy-v1.0.0.apk`.
+- [x] d. APK checks: `apksigner verify --print-certs bag-autopsy-v1.0.0.apk` (signer is not "Android Debug"); unzip it and `grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key"` → nothing; `grep -c "bag-autopsy-api.onrender.com" assets/index.android.bundle` → 1 or more.
+- [x] e. Go/no-go on a wiped emulator with only Fake Wallet: open → demo autopsy shows "Real mainnet wallet · captured …" → Connect → airdrop → Mint 10 → Burn & close → result card "+X SOL back" → Receipts → force-stop and reopen.
+- [x] f. `certutil -hashfile bag-autopsy-v1.0.0.apk SHA256` → paste into `docs/RELEASE_NOTES_v1.0.0.md` (`{TODO sha256}`), with the source commit (`{TODO sha}`) and the demo capture date.
+- [x] g. `gh release create v1.0.0 bag-autopsy-v1.0.0.apk --title "Bag Autopsy v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md`
+- [x] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.5/bag-autopsy-v1.0.5.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
+- [ ] i. Video: rendered (`video/bag-autopsy-demo.mp4`), not uploaded yet. Upload with `video/publish/YOUTUBE.md`, then put the link in every place listed in `video/publish/FORM_SNIPPET.md`, then submit the form from `docs/SUBMISSION_FORM.md`.
 
 ## Final 30 minutes
 
-- [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the "For judges" path in the root `README.md` end to end
+- [ ] Fresh emulator, uninstall old builds, install APK from the release link, run the "Try it in 60 seconds" and "Test the burn flow on devnet" steps in the root `README.md` end to end
 - [ ] Open repo, APK link and video link in a private window
 - [ ] Submit the form, screenshot the confirmation

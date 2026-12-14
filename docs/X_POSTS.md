@@ -1,10 +1,10 @@
 # X posts: drafts
 
-Drafts only. Daksh posts them from his own account. Keep each post under 280 characters, attach a real screenshot or screen recording, and only post what works in the release build at the time.
+Drafts only. The thread that announces the demo film is in `video/publish/X_THREAD.md`; the posts below are the longer launch thread and standalone posts. Daksh posts them from his own account. Keep each post under 280 characters, attach a real screenshot or screen recording, and only post what works in the release build at the time.
 
 Handles: @coingecko_api, @solanamobile, @superteam (as the listing asks).
 
-Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github.com/Dakshhhhh-ops/bag-autopsy/releases/latest
+Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.5
 
 ## Launch thread (submit day)
 
@@ -31,11 +31,11 @@ Attach: an Autopsy row showing "Paid" and "-X% since it landed".
 
 **3/5**
 
-> On a real mainnet wallet (snapshot, 11 Dec 2026):
+> Real mainnet wallet, snapshot 11 Dec 2026 21:27 UTC:
 >
-> 1 bag bought for $9,656 is worth $466 and still trades: SELL.
-> 2 airdrops were worth $0.19 the day they landed. $0.70 at capture.
-> 17 dead token accounts, about 0.034 SOL of rent to reclaim.
+> Bought for $9,656, worth $466, pool deep: marked to sell.
+> 2 airdrops: $0.19 the day they landed, $0.70 at capture.
+> 17 dead accounts, about 0.0341 SOL of rent to reclaim.
 >
 > BURN needs a positive dead signal. Missing data gives REVIEW.
 
@@ -58,7 +58,7 @@ Attach: screen recording of tick, Burn & close, approve, result card.
 >
 > Try it on devnet with Fake Wallet: mint 10 test bags, burn them, check the Solscan receipts.
 >
-> APK: https://github.com/Dakshhhhh-ops/bag-autopsy/releases/latest
+> APK (v1.0.5): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.5
 > Code: https://github.com/Dakshhhhh-ops/bag-autopsy
 
 ## Standalone post 1: airdrops
@@ -73,7 +73,7 @@ Attach: an airdrop row.
 
 ## Standalone post 2: rent
 
-> Every token account holds about 0.002 SOL of rent. A wallet full of dead memecoins has that locked up.
+> A standard token account holds about 0.002 SOL of rent. A wallet full of dead memecoins has that locked up.
 >
 > Bag Autopsy finds the dead ones, burns and closes them in one Mobile Wallet Adapter approval, and keeps a Solscan receipt.
 >
@@ -84,5 +84,5 @@ Attach: the result card showing SOL back.
 ## Notes
 
 - Do not write "partnered with CoinGecko" or anything that suggests endorsement (CoinGecko attribution guide).
-- Numbers in post 3/5 come from the snapshot in `app/fixtures/sample.json` (captured 11 Dec 2026 21:27 UTC). Keep the date with them. No other numbers.
+- Numbers in post 3/5 come from the snapshot in `app/fixtures/sample.json` (captured 11 Dec 2026 21:27 UTC, which is 12 Dec 02:57 IST, so the app banner can read "Dec 12"). Keep the date with them. No other numbers.
 - No emojis needed. At most one, if any.

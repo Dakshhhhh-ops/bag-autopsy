@@ -1,0 +1,6 @@
+$ bag-autopsy sell guard check  (2026-12-14T10:57:22.136Z)
+sell 25000000 Percolator (8PzFWyLpCVEmbZmVJcaRTU5r69XKJx1rd7YGpWvnpump) -> USDC
+quote: https://lite-api.jup.ag/swap/v1/quote  route Pump.fun Amm > BisonFi  out 1603.130384 USDC  priceImpactPct 0.0994946989436143405300074707
+assertPriceImpact: REFUSED -> Price impact 9.9% is over 5%, not selling. The pool is too thin.
+app shows: Sell failed: Price impact 9.9% is over 5%, not selling. The pool is too thin.
+nothing signed, nothing sent

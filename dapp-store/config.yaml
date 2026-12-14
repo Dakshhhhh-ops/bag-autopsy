@@ -30,8 +30,8 @@ app:
 
 release:
   address: ""                                # Release NFT mint; filled on submit
-  version_name: 1.0.1                        # app/app.json expo.version
-  version_code: 2                            # app/app.json android.versionCode; bump for every upload
+  version_name: 1.0.5                        # app/app.json expo.version
+  version_code: 6                            # app/app.json android.versionCode; bump for every upload
   media:
     - purpose: icon
       uri: media/icon-512.png                # 512 x 512, opaque
@@ -63,7 +63,7 @@ release:
       short_description: >-
         Sell or burn dead bags. Get your rent back.
       long_description: |-
-        Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value is capped at what a token's pools hold, so you see what you could actually sell for.
+        Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value now is what selling the whole bag into the token's pool would return, so you see what you could actually sell for.
 
         Each token gets a verdict:
         - SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.
@@ -94,4 +94,4 @@ release:
 solana_mobile_dapp_publisher_portal:
   google_store_package: ""   # not on Google Play
   testing_instructions: >-
-    No account or login. The app opens on Devnet. (1) Tap "Open demo autopsy" on the home screen to see a read-only report of a real mainnet wallet, no wallet needed. (2) With an MWA wallet installed (Seed Vault on Seeker, or Solana Mobile's Fake Wallet), tap "Connect wallet" and approve. (3) Tap "Request devnet airdrop (1 SOL)"; if the faucet refuses, the address is copied and faucet.solana.com opens. (4) Tap "Mint me 10 test bags" and approve. (5) Select the BURN rows, tap "Burn & close", confirm and approve; a result card shows the SOL that came back. (6) Open "Receipts" on the home screen for Solscan links. Selling through Jupiter works on mainnet only. The backend (bag-autopsy-api.onrender.com) may take about 30 seconds to wake on the first load; pull to refresh if it times out.
+    No account or login. The app opens on Devnet. (1) Tap "Open demo autopsy" on the home screen to see a read-only report of a real mainnet wallet, no wallet needed. (2) With an MWA wallet installed (Seed Vault on Seeker, or Solana Mobile's Fake Wallet), tap "Connect wallet" and approve. (3) Tap "Request devnet airdrop (1 SOL)"; if the faucet refuses, the address is copied and faucet.solana.com opens. (4) Tap "Mint me 10 test bags" and approve. (5) Select the BURN rows, tap "Burn & close", confirm and approve; a result card shows the SOL that came back. (6) Open "Receipts" on the home screen for Solscan links. Selling through Jupiter works on mainnet only. The backend (bag-autopsy-api.onrender.com) may take about 50 seconds to wake on the first load; pull to refresh if it times out.

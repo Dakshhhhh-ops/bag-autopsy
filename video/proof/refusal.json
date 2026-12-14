@@ -1,0 +1,29 @@
+{
+  "captured_at_utc": "2026-12-14T10:57:22.136Z",
+  "token": {
+    "symbol": "Percolator",
+    "mint": "8PzFWyLpCVEmbZmVJcaRTU5r69XKJx1rd7YGpWvnpump"
+  },
+  "input_amount": {
+    "ui": 25000000,
+    "raw": "25000000000000",
+    "decimals": 6
+  },
+  "output_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "output_symbol": "USDC",
+  "out_amount_usdc": 1603.130384,
+  "quote_route_labels": [
+    "Pump.fun Amm",
+    "BisonFi"
+  ],
+  "priceImpactPct": "0.0994946989436143405300074707",
+  "impact_percent": 9.949469894361435,
+  "guard": "assertPriceImpact (app/lib/jupiter.ts, MAX_PRICE_IMPACT 0.05)",
+  "result": "REFUSED",
+  "error_message": "Price impact 9.9% is over 5%, not selling. The pool is too thin.",
+  "app_message": "Sell failed: Price impact 9.9% is over 5%, not selling. The pool is too thin.",
+  "quote_endpoint": "https://lite-api.jup.ag/swap/v1/quote?inputMint=8PzFWyLpCVEmbZmVJcaRTU5r69XKJx1rd7YGpWvnpump&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=25000000000000&slippageBps=100",
+  "quote_context_slot": 481384112,
+  "signed": false,
+  "sent": false
+}

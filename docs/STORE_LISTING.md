@@ -1,6 +1,6 @@
-# Solana dApp Store listing: Bag Autopsy v1.0.0
+# Solana dApp Store listing: Bag Autopsy v1.0.5
 
-Final copy for the Publisher Portal. Limits checked on 9 Dec 2026 against:
+Final copy for the Publisher Portal, for the v1.0.5 APK (`version` 1.0.5, `versionCode` 6). The same text is in `dapp-store/config.yaml`; if they ever differ, `config.yaml` wins. Not submitted yet. Limits checked on 9 Dec 2026 against:
 - Listing Page Guidelines: https://docs.solanamobile.com/dapp-store/listing-page-guidelines
 - Submit a New App: https://docs.solanamobile.com/dapp-store/submit-new-app
 - Publisher Policy: https://legal.solanamobile.com/publisher-policy-web
@@ -24,7 +24,7 @@ Sell or burn dead bags. Get your rent back.
 
 ## Long description
 
-Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value is capped at what a token's pools hold, so you see what you could actually sell for.
+Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value now is what selling the whole bag into the token's pool would return, so you see what you could actually sell for.
 
 Each token gets a verdict:
 - SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.
@@ -34,7 +34,7 @@ Each token gets a verdict:
 
 You approve every transaction in your own wallet over Mobile Wallet Adapter, with Seed Vault on Seeker. The app never holds your funds or sees your keys. Each action gets a receipt with a Solscan link, stored on your phone, and receipts export to CSV. You can also look at any address read-only.
 
-Burns are permanent. Not financial or tax advice.
+Burns are permanent. Verdicts are suggestions, not financial or tax advice.
 
 Data provided by CoinGecko API. On-chain data powered by GeckoTerminal.
 
@@ -46,14 +46,14 @@ Pick the closest finance or DeFi tools category the portal offers. Bag Autopsy i
 
 solana, wallet cleanup, token burn, rent, portfolio, memecoins, jupiter, coingecko
 
-## What's New (v1.0.0)
+## What's New (v1.0.5)
 
-First release.
+First dApp Store release.
 - Reads SPL and Token-2022 accounts for a connected wallet or any address (read-only).
 - Prices tokens with CoinGecko onchain data and shows cost vs value now, capped by pool liquidity.
 - SELL, BURN, KEEP and REVIEW verdicts.
 - Burn and close dead token accounts to get the rent back.
-- Sell losers to USDC through Jupiter (mainnet).
+- Sell losers to USDC or SKR through Jupiter (mainnet only).
 - Receipts with Solscan links, stored on the device, with CSV export.
 - Devnet test kit: airdrop and "Mint me 10 test bags".
 
