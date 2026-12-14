@@ -30,7 +30,7 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 | `AIRDROP_TIMEOUT_S` | `5` | Seconds a report waits for airdrop lookups. Unfinished ones keep running and fill the 24 h cache for the next request |
 | `REPORT_DEADLINE_S` | `20` | A report that takes longer returns 504 "Report took too long, try again in a moment", or the last complete report for that wallet if one exists |
 | `CG_MAX_CONCURRENCY` | `24` | CoinGecko calls in flight per process |
-| `DEMO_WALLET` | empty | Optional. `GET /demo` keeps a background-refreshed live copy (at most one refresh per 15 min) and serves it when newer than the stored report |
+| `DEMO_WALLET` | empty | Optional. Default wallet for `scripts/snapshot_demo.py`; `GET /demo` never rebuilds it live |
 | `RATE_LIMIT_PER_MIN` | `30` | Per IP, in memory. The IP is the last `X-Forwarded-For` hop (the one Render adds), else the socket address |
 | `RENDER_GIT_COMMIT` | set by Render | Shown by `GET /version` |
 
@@ -39,7 +39,7 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 - `GET /health` returns `{"ok": true, "coingecko_key": bool, "coingecko_plan": "pro"|"demo"|null}`.
 - `GET /version` returns `{"app": "bag-autopsy-api", "git_sha": "<RENDER_GIT_COMMIT or null>"}`.
 - `GET /positions/{wallet}?network=mainnet|devnet&fresh=` returns the full report, cached for 60 s per wallet and network (`fresh=1` skips the cache, for after a sell or burn). Concurrent requests for the same wallet, including `fresh=1`, share one build; all upstream calls share one pooled HTTP client and the two token programs are read in parallel. When live data fails (Solana RPC down, or the deadline is hit) and a complete report for the wallet was built in the last 30 minutes, it returns that report with `"stale": true` and a first warning "Live data unavailable; showing the report from <generated_at> UTC". Fresh reports carry no `stale` key. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
-- `GET /demo` answers at once from the stored report in `app/demo_fixture.json`, or from the live `DEMO_WALLET` copy when that is newer. A captured snapshot carries `snapshot: true`, `captured_at` and `source_call`; until one is captured the file holds example rows.
+- `GET /demo` always answers at once with the stored report in `app/demo_fixture.json`, byte for byte, so it matches the README and video. A captured snapshot carries `snapshot: true`, `captured_at` and `source_call`; until one is captured the file holds example rows.
 - `GET /token/{mint}` returns the CoinGecko facts behind a verdict for the detail view: `price_usd`, `reserve_usd`, `gt_score`, `gt_score_details`, `gt_verified`, `mint_authority`, `freeze_authority`, `is_honeypot`, `holders_count`, plus `field_sources` (the CoinGecko endpoint and field each value came from), `sources` links and `attribution`. 400 for a bad address, 404 if CoinGecko has not indexed it, 502 if CoinGecko is down, 503 with no key.
 
 ### Report fields added in v2 (all additive)

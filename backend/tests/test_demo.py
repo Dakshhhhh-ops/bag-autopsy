@@ -1,10 +1,7 @@
-"""/demo: stored report served instantly, live copy refreshed in the background, bad refreshes rejected."""
+"""/demo: always the stored snapshot; fixtures and the snapshot script stay honest."""
 import json
 import re
-import time
 
-import httpx
-import pytest
 from fastapi.testclient import TestClient
 
 from app import main
@@ -14,82 +11,15 @@ from tests.test_edges import WALLET, acct, attrs, up  # noqa: F401  (up is a fix
 FIXTURES = [main.DEMO_FIXTURE, main.DEMO_FIXTURE.parents[2] / "app" / "fixtures" / "sample.json"]
 
 
-@pytest.fixture(autouse=True)
-def _fresh_demo(monkeypatch):
-    monkeypatch.setattr(main, "_demo", {"live": None, "live_at": 0.0, "tried": 0.0, "task": None})
-
-
-def settle(c):
-    """Let the background refresh finish on the client's loop."""
-    c.portal.call(_wait)
-
-
-async def _wait():
-    if main._demo["task"]:
-        await main._demo["task"]
-
-
-def snap():
-    return json.loads(main.DEMO_FIXTURE.read_text(encoding="utf-8"))
-
-
-def test_demo_without_wallet_is_the_stored_report_and_starts_nothing(up, monkeypatch):
-    with TestClient(main.app) as c:
-        t = time.perf_counter()
-        d = c.get("/demo").json()
-        assert time.perf_counter() - t < 0.5
-    assert d == snap() and main._demo["task"] is None and not up.requests
-
-
-def test_refresh_replaces_stored_report_with_live_copy(up, monkeypatch, tmp_path):
-    # stored report for the same wallet but not a snapshot, so the coverage rule does not keep the richer snapshot
-    wallet = WALLET[:-1] + ("A" if WALLET[-1] != "A" else "B")
-    stored = tmp_path / "demo_fixture.json"
-    stored.write_text(json.dumps({**snap(), "wallet": wallet, "snapshot": False}), encoding="utf-8")
-    monkeypatch.setattr(main, "DEMO_FIXTURE", stored)
-    monkeypatch.setenv("DEMO_WALLET", wallet)
-    up.spl = [acct("A1", "M1")]
-    up.markets = {"M1": attrs("M1")}
-    with TestClient(main.app) as c:  # startup warm-up starts the refresh
-        settle(c)
-        d = c.get("/demo").json()
-        assert d["snapshot"] is False and d["wallet"] == main.os.getenv("DEMO_WALLET") and d["generated_at"] > snap()["generated_at"]
-        n = len(up.requests)
-        c.get("/demo")
-        settle(c)
-        assert len(up.requests) == n  # live copy is fresh: no second refresh
-
-
-def test_stale_demo_wallet_env_never_replaces_the_snapshot_wallet(up, monkeypatch, caplog):
-    # Render once kept an old DEMO_WALLET: /demo must still show the wallet the README and video show.
-    monkeypatch.setenv("DEMO_WALLET", WALLET[:-1] + ("A" if WALLET[-1] != "A" else "B"))
-    assert main.os.getenv("DEMO_WALLET") != snap()["wallet"]
+def test_demo_is_the_stored_snapshot_byte_for_byte_even_with_demo_wallet_set(up, monkeypatch):
+    # judges must see the README/video numbers, never a live rebuild of the wallet
+    monkeypatch.setenv("DEMO_WALLET", json.loads(main.DEMO_FIXTURE.read_text(encoding="utf-8"))["wallet"])
     up.spl = [acct("A1", "M1")]
     up.markets = {"M1": attrs("M1")}
     with TestClient(main.app) as c:
-        settle(c)
-        d = c.get("/demo").json()
-    assert d == snap() and main._demo["live"] is None and main._demo["task"] is None and not up.requests
-    assert any(r.getMessage() == "demo wallet mismatch, live refresh skipped" for r in caplog.records)
-
-
-@pytest.mark.parametrize("case", ["partial", "unpriced", "rpc_down"])
-def test_bad_refresh_never_replaces_stored_report(up, monkeypatch, case, tmp_path):
-    # stored as a non-snapshot of the same wallet, so only the bad-refresh rules (not coverage) can reject
-    stored = tmp_path / "demo_fixture.json"
-    stored.write_text(json.dumps({**snap(), "wallet": WALLET, "snapshot": False}), encoding="utf-8")
-    monkeypatch.setattr(main, "DEMO_FIXTURE", stored)
-    monkeypatch.setenv("DEMO_WALLET", WALLET)
-    up.spl = [acct("A1", "M1")]
-    if case == "partial":
-        up.markets = {"M1": attrs("M1")}
-        up.cg = lambda req: httpx.Response(503) if "/pnl" in str(req.url) else None
-    elif case == "rpc_down":
-        up.rpc = lambda req: httpx.Response(503)
-    with TestClient(main.app) as c:
-        settle(c)
-        d = c.get("/demo").json()
-    assert d == snap() and main._demo["live"] is None and up.requests  # the refresh ran and was rejected
+        r1, r2 = c.get("/demo"), c.get("/demo")
+    assert r1.status_code == 200 and r1.headers["content-type"] == "application/json"
+    assert r1.content == r2.content == main.DEMO_FIXTURE.read_bytes() and not up.requests
 
 
 def test_fixtures_are_honest():

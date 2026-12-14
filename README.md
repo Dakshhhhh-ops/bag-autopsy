@@ -149,7 +149,7 @@ Never burned or sold: majors with a balance (`app/lib/majors.ts`; a backend test
 
 <details><summary>Demo, fallbacks and limits</summary>
 
-- **Demo.** `GET /demo` answers at once from a stored report. `backend/scripts/snapshot_demo.py <wallet>` captures a real mainnet report from the live API (it refuses partial, unpriced or warning reports and rows whose airdrop lookup timed out or failed, then retries without `fresh=1` after 20 s, 3 tries in all) and stores it with `captured_at` and `source_call`. The app opens the bundled copy first, then swaps in `GET /demo`. Its banner reads "Real mainnet wallet · captured <date> · read-only" for a snapshot, "Real mainnet wallet · live · read-only" for a live copy (`DEMO_WALLET`, refreshed at most every 15 min), and "Example only: made-up rows, not a real wallet · read-only" until a snapshot exists. No date is shown without a valid `captured_at`.
+- **Demo.** `GET /demo` answers at once from a stored report. `backend/scripts/snapshot_demo.py <wallet>` captures a real mainnet report from the live API (it refuses partial, unpriced or warning reports and rows whose airdrop lookup timed out or failed, then retries without `fresh=1` after 20 s, 3 tries in all) and stores it with `captured_at` and `source_call`. The app opens the bundled copy first, then swaps in `GET /demo`. Its banner reads "Real mainnet wallet · captured <date> · read-only" for a snapshot, and "Example only: made-up rows, not a real wallet · read-only" until a snapshot exists. No date is shown without a valid `captured_at`.
 - **Slow or failing upstream.** A report that takes longer than `REPORT_DEADLINE_S` (20 s), or hits a Solana RPC failure, returns the last complete report for that wallet from the past 30 minutes with `"stale": true` and the warning "Live data unavailable; showing the report from <time> UTC"; with none, 504 or 502. Concurrent requests for the same wallet share one build.
 - **Backend unreachable.** The app reads the wallet straight from chain with no prices (devnet rows stay BURN; mainnet rows are REVIEW and only empty accounts can be closed). If that fails too, it shows bundled sample data, labelled, with actions off.
 - **Pro key rejected** (401/403): the backend uses `CG_DEMO_API_KEY` for 10 minutes. Pro-only calls are never sent to the demo key, so cost becomes unknown.
@@ -176,7 +176,7 @@ Backend (`backend/.env.example`; the backend does not load `.env` itself, so exp
 | `CG_MAX_CONCURRENCY` | `24` | CoinGecko calls in flight per process |
 | `RPC_URL` | `https://api.mainnet-beta.solana.com` | Mainnet RPC |
 | `DEVNET_RPC_URL` | `https://api.devnet.solana.com` | Devnet RPC |
-| `DEMO_WALLET` | empty | Optional live copy for `GET /demo` |
+| `DEMO_WALLET` | empty | Default wallet for `scripts/snapshot_demo.py` (`GET /demo` always serves the stored snapshot) |
 | `RATE_LIMIT_PER_MIN` | `30` | Requests per IP per minute |
 | `RENDER_GIT_COMMIT` | set by Render | Shown by `GET /version` |
 

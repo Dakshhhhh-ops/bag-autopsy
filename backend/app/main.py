@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from . import coingecko, net
 from .positions import ATTRIBUTION, _f, _sources, build
@@ -56,8 +56,6 @@ IMAGE_HOSTS = {"assets.geckoterminal.com", "coin-images.coingecko.com"}
 TIMEOUT = httpx.Timeout(8, connect=4)  # per attempt; net.request retries up to 3 times
 REPORT_DEADLINE = float(os.getenv("REPORT_DEADLINE_S", "20"))
 STALE_TTL = 1800  # last complete report, served only when live data fails
-DEMO_MAX_AGE = 900  # live demo copy older than this gets one background refresh
-DEMO_RETRY = 60  # min gap between refresh attempts, so a failing upstream is not hammered
 
 _client: httpx.AsyncClient | None = None
 _inflight: dict[str, asyncio.Task] = {}
@@ -74,7 +72,6 @@ def http() -> httpx.AsyncClient:
 
 @asynccontextmanager
 async def lifespan(_app):
-    _demo_refresh()  # warm the demo copy so the first judge tap after a deploy is already live
     yield
     if _client is not None:
         await _client.aclose()
@@ -206,50 +203,10 @@ async def positions(wallet: str, network: Literal["mainnet", "devnet"] = "mainne
     return await _positions(wallet, network, fresh)
 
 
-_demo: dict = {"live": None, "live_at": 0.0, "tried": 0.0, "task": None}
-
-
-def _coverage(report: dict) -> int:
-    return sum(p.get("basis_source") != "unknown" for p in report.get("positions", []))
-
-
-async def _demo_build(wallet: str) -> None:
-    try:
-        r = await _positions(wallet, "mainnet", fresh=True)
-    except HTTPException:
-        return
-    # _build caches only complete reports, so the cache holding this exact object means it was not partial.
-    if r.get("stale") or not r["summary"]["priced"] or coingecko.cached(f"report:{wallet}:mainnet") is not r:
-        log.info("demo refresh rejected", extra={"stale": bool(r.get("stale")), "priced": r["summary"]["priced"]})
-        return
-    snap = json.loads(DEMO_FIXTURE.read_text(encoding="utf-8"))
-    best = _demo["live"] or (snap if snap.get("snapshot") and snap.get("wallet") == wallet else None)
-    if best and _coverage(r) < _coverage(best):
-        log.info("demo refresh rejected", extra={"coverage": _coverage(r), "kept": _coverage(best)})
-        return
-    _demo.update(live={**r, "snapshot": False}, live_at=time.time())
-
-
-def _demo_refresh() -> None:
-    """Start at most one background refresh of the live demo copy; never blocks the caller."""
-    wallet, now = os.getenv("DEMO_WALLET", "").strip(), time.time()
-    if not wallet or now - _demo["live_at"] < DEMO_MAX_AGE or now - _demo["tried"] < DEMO_RETRY:
-        return
-    _demo["tried"] = now  # set before the task starts: this is the lock, so concurrent taps start one refresh
-    snap_wallet = json.loads(DEMO_FIXTURE.read_text(encoding="utf-8")).get("wallet")
-    if wallet != snap_wallet:  # a stale env var must never swap the wallet the README and video show
-        log.warning("demo wallet mismatch, live refresh skipped", extra={"env_wallet": wallet, "snapshot_wallet": snap_wallet})
-        return
-    _demo["task"] = asyncio.create_task(_demo_build(wallet))  # kept referenced so it is not garbage-collected
-
-
 @app.get("/demo")
 async def demo():
-    # The stored report answers instantly; a live copy (DEMO_WALLET only) replaces it once it is newer.
-    snap = json.loads(DEMO_FIXTURE.read_text(encoding="utf-8"))
-    _demo_refresh()
-    live = _demo["live"]
-    return live if live and live["generated_at"] > snap["generated_at"] else snap
+    # Always the stored snapshot, served as-is, so judges see the same numbers as the README and video.
+    return Response(DEMO_FIXTURE.read_bytes(), media_type="application/json")
 
 
 @app.get("/token/{mint}")

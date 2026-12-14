@@ -555,13 +555,6 @@ def test_rpc_non_json_is_502(up, api):
     assert api.get(f"/positions/{WALLET}").status_code == 502
 
 
-def test_demo_falls_back_to_fixture_when_rpc_fails(up, api, monkeypatch):
-    monkeypatch.setenv("DEMO_WALLET", WALLET)
-    up.rpc = lambda req: httpx.Response(503)
-    d = api.get("/demo").json()
-    assert (d.get("snapshot") or d.get("sample_data")) is True and d["positions"]
-
-
 # ---------------------------------------------------------------- top-25 cap and ordering
 
 def test_top_25_ordering_and_ties(up, api):
