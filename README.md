@@ -2,7 +2,7 @@
 
 The post-mortem for your Solana bags, on your phone. For every memecoin and airdrop in your wallet it shows what you paid (CoinGecko wallet PnL), what it was worth the day it landed (pool OHLCV at that minute), and what the pool will really pay you now (CoinGecko pool reserve, not the paper price).
 
-**On a real mainnet wallet: 6 bags are down $32,610 and only one, W, is marked to sell. NOAH, MOSHI, PERRY and Bidenomics sit in pools so thin that selling would cost 3-99% of what is left; JUP is a major, so it stays KEEP. 17 dead accounts hold about 0.0341 SOL of rent.**
+**On a real mainnet wallet, NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost. Their pools would pay out about $1,507. Bag Autopsy prices the exit, not the paper: on that wallet 6 bags are down $32,610, only one (W) can still be sold, 4 are stuck in pools too thin to sell into, and 17 dead accounts hold about 0.0341 SOL of rent.**
 
 Then act on it: sell what can be sold through Jupiter (to USDC or SKR), and burn and close the dead accounts for their rent. Every step is signed in your own wallet over Mobile Wallet Adapter (Seed Vault on Seeker). Not tax or financial advice.
 
@@ -23,6 +23,12 @@ The backend runs on Render's free tier and can take about 50 s to wake up for a 
 The app opens on devnet. Install Fake Wallet ([releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), tap **Connect wallet**, **Request devnet airdrop (1 SOL)**, then **Mint me 10 test bags**. If the faucet refuses, the app copies your address and opens faucet.solana.com; request SOL there, come back and pull to refresh. Tick the BURN rows, tap **Burn & close** and approve in the wallet. A card shows the SOL that came back, and **Receipts** links each transaction on Solscan.
 
 To look at any wallet read-only on live data, switch to **Mainnet** and paste its address into **X-ray any address**.
+
+### Sign and share your toe tag (v1.0.8)
+
+On any report, **Toe tag** opens a card with the headline numbers. On your own connected wallet, **Sign with your wallet (free)** asks the wallet to sign the card's 8 lines as a message over Mobile Wallet Adapter (`signMessages`, Seed Vault on Seeker). It is a message signature, not a transaction: nothing is sent and no SOL moves. The card then shows the signer and the start of the signature, and **Share** sends it as an image. The demo and X-rayed addresses can be shared but not signed.
+
+<img src="docs/img/09-toe-tag.png" width="200" alt="Toe tag card for the demo wallet"> <img src="docs/img/10-sign-message.png" width="200" alt="Fake Wallet on devnet asking to sign one message for Bag Autopsy"> <img src="docs/img/11-signed-tag.png" width="200" alt="Toe tag card on devnet after signing: Signed by 8zDA..29ks, and the note: signed by your wallet, nothing was sent and no SOL was spent">
 
 ## Why not a wallet cleaner?
 
@@ -52,10 +58,13 @@ What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm 
 
 - 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt and 17 where PnL shows no buy. 6 are marked unknown, not guessed.
 - 1 row is marked to sell: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact). The demo is read-only; nothing was sold.
+- NOAH and MOSHI: paper value $85,191 (price x amount) against a cost of $13,573, but their pools hold $1,644 and $1,436 and had no trades in 24 h, so selling would lose 98.7% and 96.8%. Exit value is about $1,507: both are a loss of $12,066 the paper price hides.
 - Of 6 bags at a loss, 1 is marked to sell. 4 sit in pools so thin that selling would cost 3-99% of what is left, so the app lists them under "Stuck: pool too thin to sell" instead of offering a sell it cannot back. The sixth, JUP, is a major and stays KEEP.
 - The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
 - 17 rows are marked to burn, with about 0.0341 SOL of rent to reclaim.
 - Net across rows with a known cost: -$32,421 (6 bags at a loss, -$32,610; 3 in profit).
+
+The in-app demo always shows this snapshot. A live X-ray of the same address gives different numbers: the wallet keeps trading and received about 301k more W after the capture, and its live total moves by thousands of dollars a day.
 
 Speed, measured 11 Dec 2026 on the deployed backend: a mainnet wallet holding 1,052 tokens built its report in 8.2 s fresh and 0.5 s cached.
 

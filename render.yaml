@@ -16,8 +16,12 @@ services:
         value: pro
       - key: CG_DEMO_API_KEY
         sync: false
-      - key: RPC_URL
+      - key: RPC_URL  # set in the dashboard (Helius); sync: false so a Blueprint sync never overwrites it
+        sync: false
+      - key: RPC_FALLBACK_URL
         value: https://api.mainnet-beta.solana.com
+      - key: JUP_API_KEY
+        sync: false
       - key: DEVNET_RPC_URL
         value: https://api.devnet.solana.com
       - key: DEMO_WALLET

@@ -63,7 +63,7 @@ release:
       short_description: >-
         What your bags cost, and what you can get back
       long_description: |-
-        Bag Autopsy is the post-mortem for your Solana bags. It reads every token in your wallet and shows what you paid for it, what each airdrop was worth the day it landed, and what the token's pool will actually pay you if you sell now. Many losses are stuck in pools too thin to sell into. Bag Autopsy shows which ones, so you sell what can be sold and burn and close the dead ones to get their rent back.
+        Bag Autopsy is the post-mortem for your Solana bags. It reads every token in your wallet and shows what you paid for it, what each airdrop was worth the day it landed, and what the token's pool will actually pay you if you sell now. Many losses are stuck in pools too thin to sell into: on one real wallet, two tokens worth $85,191 on paper would sell for about $1,507. Bag Autopsy shows which ones, so you sell what can be sold and burn and close the dead ones to get their rent back.
 
         Prices and pool liquidity come from the CoinGecko API. Value now is what selling the whole bag into the token's pool would return, not the paper price.
 
@@ -71,7 +71,7 @@ release:
         - SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.
         - BURN: the token is dead or the account is empty. Burn it and close the account to get back the rent SOL the account holds.
         - KEEP: nothing to do.
-        - REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. You decide.
+        - REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. Bags at a loss in a pool too thin to sell are listed as Stuck. You decide.
 
         You approve every transaction in your own wallet over Mobile Wallet Adapter, with Seed Vault on Seeker. The app never holds your funds or sees your keys. Each action gets a receipt with a Solscan link, stored on your phone, and receipts export to CSV. You can also look at any address read-only.
 
