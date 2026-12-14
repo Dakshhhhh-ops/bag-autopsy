@@ -229,7 +229,7 @@ test('Jupiter: swap tx must be paid by the owner, mainnet only', () => {
 
 test('batch confirm text lists symbols and shown value', () => {
   expect(burnBatchText([row(), row({ symbol: 'RUG', value_usd: 0.18 })])).toBe(
-    'ARSX, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts x about 0.00204 SOL each = about 0.00408 SOL.',
+    'ARSX, RUG\nShown value: $0.18 (+1 with no price).\nRent back: 2 accounts × about 0.00204 SOL each = about 0.00408 SOL.',
   )
 })
 
@@ -285,7 +285,7 @@ test('rent back per-account figure multiplies out to the shown total', () => {
   ] as const) {
     const rows = Array.from({ length: n }, () => row({ rent_lamports: lamports }))
     const text = rentBackText(rows)
-    expect(text).toBe(`Rent back: ${n} accounts x ${per} SOL = ${total} SOL.`)
+    expect(text).toBe(`Rent back: ${n} accounts × ${per} SOL = ${total} SOL.`)
     expect(formatSol(Number(per) * n)).toBe(total)
     // the same figure as the hero and the Dead header
     expect(formatSol(deadRentLamports(rows) / 1e9)).toBe(total)
@@ -294,12 +294,12 @@ test('rent back per-account figure multiplies out to the shown total', () => {
 
 test('rent back uses exact lamports where known, else the per-account estimate', () => {
   expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2039280 })])).toBe(
-    'Rent back: 2 accounts x 0.00204 SOL = 0.00408 SOL.',
+    'Rent back: 2 accounts × 0.00204 SOL = 0.00408 SOL.',
   )
   expect(rentBackText([row({ rent_lamports: 2039280 }), row({ rent_lamports: 2074080 })])).toBe(
     'Rent back: 2 accounts at their exact rent = 0.00411 SOL.',
   )
   expect(rentBackText([row({ rent_lamports: 2074080 }), row()])).toBe(
-    'Rent back: 1 account x 0.00207 SOL + 1 account x about 0.00204 SOL each = about 0.00411 SOL.',
+    'Rent back: 1 account × 0.00207 SOL + 1 account × about 0.00204 SOL each = about 0.00411 SOL.',
   )
 })

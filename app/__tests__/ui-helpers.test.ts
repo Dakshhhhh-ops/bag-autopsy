@@ -138,6 +138,10 @@ test('marketDetail folds into a reason that already names the health and the cos
     'Market: Likely rug · selling costs ~50.0%',
   )
   expect(marketDetail(row({ health: 'thin_exit', reasons: ['Pool reserve $3'] }))).toBe('Market: Thin exit')
+  // a SELL row whose reason already gives the exit cost does not repeat it
+  expect(
+    marketDetail(row({ health: 'exit_ok', exit_impact_pct: 0.2, reasons: ['Exit ~0.2% impact, $30,238 24h volume'] })),
+  ).toBeNull()
 })
 
 test('rowLines over the demo fixture: every row has at most one detail line and nothing is lost', () => {

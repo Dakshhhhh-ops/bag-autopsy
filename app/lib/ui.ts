@@ -54,7 +54,8 @@ export function marketDetail(p: Position): string | null {
   const line = marketLine(p)
   if (!line) return null
   const label = line.slice('Market: '.length).split(' · ')[0].toLowerCase()
-  const said = p.reasons.some((r) => r.toLowerCase().includes(label))
+  // an exit_ok row's "Exit ~x% impact" reason already says the exit works
+  const said = p.reasons.some((r) => r.toLowerCase().includes(label) || (p.health === 'exit_ok' && r.startsWith('Exit ~')))
   const costSaid = p.exit_impact_pct == null || p.reasons.some((r) => r.includes('%'))
   return said && costSaid ? null : line
 }

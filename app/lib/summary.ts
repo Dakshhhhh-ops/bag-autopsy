@@ -153,10 +153,10 @@ export function rentBackText(rows: Position[]): string {
   if (known.length)
     parts.push(
       known.every((l) => l === known[0])
-        ? `${accountsText(known.length)} x ${perSol(known[0], known.length, formatSol(toSol(known[0] * known.length)))} SOL`
+        ? `${accountsText(known.length)} × ${perSol(known[0], known.length, formatSol(toSol(known[0] * known.length)))} SOL`
         : `${accountsText(known.length)} at their exact rent`,
     )
-  if (guessed) parts.push(`${accountsText(guessed)} x about ${toSol(RENT_ESTIMATE_LAMPORTS).toFixed(5)} SOL each`)
+  if (guessed) parts.push(`${accountsText(guessed)} × about ${toSol(RENT_ESTIMATE_LAMPORTS).toFixed(5)} SOL each`)
   return `Rent back: ${parts.join(' + ')} = ${about}${total} SOL.`
 }
 

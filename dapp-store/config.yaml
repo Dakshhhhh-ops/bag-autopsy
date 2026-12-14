@@ -55,7 +55,7 @@ release:
       uri: media/screenshot-6-receipts.png
   files:
     - purpose: install
-      uri: "{TODO path to the signed release APK, e.g. ../bag-autopsy-v1.0.1.apk; never commit the APK here}"
+      uri: "../../ba-apk/bag-autopsy-v1.0.5.apk"  # signed release APK kept outside the repo
   catalog:
     en-US:
       name: >-
