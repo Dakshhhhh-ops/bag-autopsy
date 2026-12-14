@@ -24,19 +24,23 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 | `CG_PLAN` | `demo` | `demo` uses api.coingecko.com, `pro` uses pro-api.coingecko.com |
 | `CG_DEMO_API_KEY` | empty | Fallback key. If the pro key gets 401/403 (for example after it expires), price and reserve calls switch to the Demo API for 10 minutes at a time. Cost basis is then `unknown` |
 | `MAX_PRICED_MINTS` | `150` | Held mints priced per report (majors first, then tokens in the wallet's PnL). The rest are REVIEW with a "Not priced" reason |
-| `RPC_URL` | `https://api.mainnet-beta.solana.com` | Mainnet RPC |
+| `RPC_URL` | `https://api.mainnet-beta.solana.com` | Mainnet RPC (a keyed one, e.g. Helius, in production) |
+| `RPC_FALLBACK_URL` | `https://api.mainnet-beta.solana.com` | Mainnet only. Tried once per token program when `RPC_URL` fails; skipped when it equals `RPC_URL` |
 | `DEVNET_RPC_URL` | `https://api.devnet.solana.com` | Devnet RPC |
 | `MAX_AIRDROP_LOOKUPS` | `25` | Airdrop basis lookups per report |
-| `AIRDROP_TIMEOUT_S` | `5` | Seconds a report waits for airdrop lookups. Unfinished ones keep running and fill the 24 h cache for the next request |
+| `AIRDROP_TIMEOUT_S` | `8` | Seconds a report waits for airdrop lookups. Unfinished ones keep running and fill the 24 h cache for the next request |
 | `REPORT_DEADLINE_S` | `20` | A report that takes longer returns 504 "Report took too long, try again in a moment", or the last complete report for that wallet if one exists |
 | `CG_MAX_CONCURRENCY` | `24` | CoinGecko calls in flight per process |
 | `DEMO_WALLET` | empty | Optional. Default wallet for `scripts/snapshot_demo.py`; `GET /demo` never rebuilds it live |
-| `RATE_LIMIT_PER_MIN` | `30` | Per IP, in memory. The IP is the last `X-Forwarded-For` hop (the one Render adds), else the socket address |
+| `RATE_LIMIT_PER_MIN` | `60` | Per client, in memory. The key is `CF-Connecting-IP`, else the last `X-Forwarded-For` hop, else the socket address. A 429 carries `Retry-After` |
+| `JUP_API_KEY` | empty | Optional. Turns on Jupiter quotes for the top rows' exit value; without it no Jupiter call is made |
+| `MAX_QUOTES` | `5` | Jupiter quotes per report |
+| `QUOTE_TIMEOUT_S` | `4` | Seconds a report waits for Jupiter quotes; unquoted rows keep the pool estimate |
 | `RENDER_GIT_COMMIT` | set by Render | Shown by `GET /version` |
 
 ## Endpoints
 
-- `GET /health` returns `{"ok": true, "coingecko_key": bool, "coingecko_plan": "pro"|"demo"|null}`.
+- `GET /health` returns `{"ok": true, "coingecko_key": bool, "coingecko_plan": "pro"|"demo"|null, "degraded": [...]}`. `degraded` can hold `coingecko_pro_rejected` and `coingecko_no_key`; `ok` stays true.
 - `GET /version` returns `{"app": "bag-autopsy-api", "git_sha": "<RENDER_GIT_COMMIT or null>"}`.
 - `GET /positions/{wallet}?network=mainnet|devnet&fresh=` returns the full report, cached for 60 s per wallet and network (`fresh=1` skips the cache, for after a sell or burn). Concurrent requests for the same wallet, including `fresh=1`, share one build; all upstream calls share one pooled HTTP client and the two token programs are read in parallel. When live data fails (Solana RPC down, or the deadline is hit) and a complete report for the wallet was built in the last 30 minutes, it returns that report with `"stale": true` and a first warning "Live data unavailable; showing the report from <generated_at> UTC". Fresh reports carry no `stale` key. A report with data missing because an upstream call failed (RPC, a CoinGecko batch, or wallet PnL on the pro plan) is not cached, so the next request retries. It lists 25 positions (known cost first, then by value) plus up to 32 dead accounts past that cut. On devnet, every token with a balance is marked BURN so the burn flow can be tested.
 - `GET /demo` always answers at once with the stored report in `app/demo_fixture.json`, byte for byte, so it matches the README and video. A captured snapshot carries `snapshot: true`, `captured_at` and `source_call`; until one is captured the file holds example rows.

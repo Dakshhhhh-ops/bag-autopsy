@@ -64,10 +64,13 @@ POSITION_KEYS = {"rent_lamports", "mint", "token_program", "token_account", "sym
                  "raw_amount", "price_usd", "reserve_usd", "value_usd", "value_uncapped_usd", "cost_basis_usd",
                  "basis_source", "unrealized_pnl_usd", "gt_score", "verdict", "reasons", "frozen", "sources",
                  "basis_received_at", "basis_note", "is_native", "close_blocked_reason",
-                 "exit_impact_pct", "volume_24h_usd", "last_trade_at", "health", "next_step"}
+                 "exit_impact_pct", "volume_24h_usd", "last_trade_at", "health", "next_step",
+                 "exit_cost_usd", "exit_source"}
 SUMMARY_KEYS = {"positions", "indexed", "priced", "value_now_usd", "cost_basis_usd", "unrealized_pnl_usd",
                 "dead_count", "sell_count", "rent_reclaimable_sol", "hidden_positions", "unpriced_mints",
-                "basis_counts"}
+                "basis_counts", "exit_cost_usd"}
+# Added after the 11 Dec demo snapshot, which /demo serves byte for byte, so only it may lack them.
+NEWER_POSITION_KEYS, NEWER_SUMMARY_KEYS = {"exit_cost_usd", "exit_source"}, {"exit_cost_usd"}
 
 
 def test_response_shape(client):
@@ -88,8 +91,9 @@ def test_response_shape(client):
     # Either a dated real snapshot or the bundled example, and the example must stay labelled.
     extra = {"snapshot", "captured_at", "source_call"} if demo.get("snapshot") else {"sample_data", "sample_note"}
     assert demo.get("snapshot") is True or demo.get("sample_data") is True
-    assert set(demo) - extra == set(d) and extra <= set(demo) and set(demo["summary"]) == SUMMARY_KEYS
-    assert all(set(p) == POSITION_KEYS for p in demo["positions"])
+    assert set(demo) - extra == set(d) and extra <= set(demo)
+    assert SUMMARY_KEYS - NEWER_SUMMARY_KEYS <= set(demo["summary"]) <= SUMMARY_KEYS
+    assert all(POSITION_KEYS - NEWER_POSITION_KEYS <= set(p) <= POSITION_KEYS for p in demo["positions"])
 
 
 def test_verdicts_end_to_end(client):
@@ -154,7 +158,7 @@ def test_no_key_degrades_to_review(client, monkeypatch):
 def test_bad_wallet_and_rate_limit(client):
     assert client.get("/positions/not-a-wallet!").status_code in (400, 404)
     assert client.get("/positions/0OIl0OIl0OIl0OIl0OIl0OIl0OIl0OIl").status_code == 400
-    codes = [client.get("/demo").status_code for _ in range(31)]
+    codes = [client.get("/demo").status_code for _ in range(main.RATE_LIMIT + 1)]
     assert codes[-1] == 429 and codes[0] == 200
 
 
@@ -546,7 +550,7 @@ def test_json_log_lines():
 
 def test_rate_limit_keys_on_last_forwarded_hop(client):
     codes = [client.get("/demo", headers={"x-forwarded-for": f"10.0.0.{i}, 203.0.113.9"}).status_code
-             for i in range(31)]
+             for i in range(main.RATE_LIMIT + 1)]
     assert codes[-1] == 429  # rotating the spoofable first hop does not reset the bucket
     assert client.get("/demo", headers={"x-forwarded-for": "203.0.113.10"}).status_code == 200
     main._hits["198.51.100.1"] = main.deque([0.0])  # idle long ago
@@ -611,3 +615,24 @@ def test_blocked_empty_account_reports_no_rent(client, monkeypatch):
     assert moon["verdict"] == "BURN" and moon["close_blocked_reason"].startswith("Withheld")
     assert moon["reasons"][-1].startswith("Account cannot be closed yet") and moon["is_native"] is False
     assert d["summary"]["rent_reclaimable_sol"] == pytest.approx(2 * 2039280 / 1e9)  # MOON's 2074080 excluded
+
+
+def test_health_reports_a_rejected_pro_key(client, monkeypatch):
+    assert client.get("/health").json()["degraded"] == []
+    monkeypatch.setattr("tests.test_api.OVERRIDE",
+                        lambda req: httpx.Response(401) if "pro-api.coingecko.com" in str(req.url) else None)
+    assert client.get(f"/positions/{WALLET}").status_code == 200
+    h = client.get("/health")
+    assert h.status_code == 200 and h.json()["ok"] is True  # Render must not restart over a key problem
+    assert "coingecko_pro_rejected" in h.json()["degraded"]
+    monkeypatch.setattr(coingecko, "_pro_rejected_until", 0.0)
+    monkeypatch.delenv("CG_API_KEY")
+    assert client.get("/health").json()["degraded"] == ["coingecko_no_key"]
+
+
+def test_rejected_pro_key_logs_at_error(client, monkeypatch, caplog):
+    monkeypatch.setattr("tests.test_api.OVERRIDE",
+                        lambda req: httpx.Response(401) if "pro-api.coingecko.com" in str(req.url) else None)
+    with caplog.at_level("INFO"):
+        client.get(f"/positions/{WALLET}")
+    assert any(r.levelname == "ERROR" and r.getMessage().startswith("pro key rejected") for r in caplog.records)

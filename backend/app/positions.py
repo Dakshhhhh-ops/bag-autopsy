@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from . import coingecko, solana
+from . import coingecko, jupiter, solana
 from .verdict import days_since, decide, exit_math, health, is_major, parse_ts
 
 log = logging.getLogger("bag-autopsy")
@@ -20,12 +20,15 @@ MAX_PRICED_MINTS = int(os.getenv("MAX_PRICED_MINTS", "150"))
 # Each airdrop lookup costs 1-6 transfer calls plus 1-2 OHLCV calls per receipt; only the top ones get it.
 MAX_AIRDROP_LOOKUPS = int(os.getenv("MAX_AIRDROP_LOOKUPS", "25"))
 # Seconds the report waits for airdrop lookups. Unfinished ones keep running and fill the 24 h cache for the next tap.
-AIRDROP_TIMEOUT = float(os.getenv("AIRDROP_TIMEOUT_S", "5"))
+AIRDROP_TIMEOUT = float(os.getenv("AIRDROP_TIMEOUT_S", "8"))
 MIN_AIRDROP_VALUE_USD = 0.01  # dust is not worth up to 6 transfer-history calls
 UNSETTLED_NOTES = ("timed_out", "lookup_failed", "not_tried", "too_many_receipts")  # no $0 fallback on these
 MAX_INFO_LOOKUPS = 25  # token info (gt_score, honeypot, mint authority) for the top rows only
 INFO_TIMEOUT = 10.0    # seconds for all token info calls together
 MIN_INFO_VALUE_USD = 1.0
+MAX_QUOTES = int(os.getenv("MAX_QUOTES", "5"))  # Jupiter quotes per report, top rows by spot value
+QUOTE_TIMEOUT = float(os.getenv("QUOTE_TIMEOUT_S", "4"))  # unfinished quotes keep the pool estimate
+MIN_QUOTE_VALUE_USD = 10.0
 # Strong refs to airdrop lookups that outlived their report; asyncio only keeps weak refs to tasks.
 _background: set[asyncio.Task] = set()
 ATTRIBUTION = {"text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api"}
@@ -45,6 +48,27 @@ def _sources(mint: str, account: str | None, network: str) -> list[dict]:
         {"label": "GeckoTerminal", "url": f"https://www.geckoterminal.com/solana/tokens/{mint}"},
         {"label": "Solscan", "url": f"https://solscan.io/token/{mint}"},
     ]
+
+
+def _bought_left(stat: dict, amount: float, decimals: int) -> float | None:
+    """Tokens bought and not sold, per CoinGecko PnL; None when either field is missing."""
+    bought, sold = _f(stat.get("total_buy_token_amount")), _f(stat.get("total_sell_token_amount") or 0)
+    if bought is None or sold is None:
+        return None
+    left = bought - sold
+    # shortcut: the docs don't say UI or raw units and no live response was checked; a count far above the
+    # holding is read as raw. Replace with the confirmed unit once one live W response is checked.
+    if left > amount * 10 ** max(decimals - 2, 0):
+        left /= 10 ** decimals
+    return max(left, 0.0)
+
+
+def _pnl(row: dict, share: float):
+    """Exit cost and unrealized PnL from the row's current value and basis. share: the bought part of the bag."""
+    v, u = row["value_usd"], row["value_uncapped_usd"]
+    row["exit_cost_usd"] = u - v if row["exit_source"] and u is not None and v is not None else None
+    priced = row["basis_source"] in ("coingecko_wallet_pnl", "airdrop_value_at_receipt")
+    row["unrealized_pnl_usd"] = v * share - row["cost_basis_usd"] if priced and v is not None else None
 
 
 def _order(row: dict):
@@ -119,6 +143,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             row["reasons"].append(f"Account cannot be closed yet: {a['close_blocked_reason']}")
 
     rows = []
+    shares: dict[tuple, float] = {}  # (mint, token account) -> bought share of the bag, for the PnL
     for a in accounts:
         mint, amount = a["mint"], a["amount"]
         attrs = found.get(mint, {})
@@ -129,13 +154,20 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         value, impact = exit_math(uncapped, reserve)
         traded = parse_ts(attrs.get("last_trade_timestamp"))
 
-        basis, basis_source, upnl = None, "unknown", None
+        basis, basis_source, note, covered = None, "unknown", None, amount
         stat = pnl.get(mint)
         avg_buy = _f(stat.get("average_buy_price_usd")) if stat else None
         if avg_buy is not None and (_f(stat.get("total_buy_count")) or 0) > 0:
-            basis, basis_source = avg_buy * amount, "coingecko_wallet_pnl"
-            if value is not None:
-                upnl = value - basis
+            # Cost only for tokens the wallet bought: extra tokens that arrived by transfer have no buy price.
+            left = _bought_left(stat, amount, a["decimals"])
+            covered = amount if left is None else min(amount, left)
+            if covered <= 0 < amount:
+                note = "bought_tokens_sold"
+            else:
+                basis, basis_source = avg_buy * covered, "coingecko_wallet_pnl"
+                if covered < amount * 0.999:
+                    note = "partly_received"
+        shares[mint, a["token_account"]] = covered / amount if basis is not None and amount else 1.0
 
         row = {
             "mint": mint, "token_program": a["token_program"], "token_account": a["token_account"],
@@ -146,12 +178,14 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "exit_impact_pct": impact, "volume_24h_usd": _f((attrs.get("volume_usd") or {}).get("h24")),
             "last_trade_at": traded.isoformat() if traded else None, "health": "unknown", "next_step": None,
             "cost_basis_usd": basis, "basis_source": basis_source, "basis_received_at": None,
-            "basis_note": None,
-            "unrealized_pnl_usd": upnl, "gt_score": None, "frozen": a["frozen"],
+            "basis_note": note, "unrealized_pnl_usd": None,
+            "exit_cost_usd": None, "exit_source": "pool_estimate" if impact is not None else None,
+            "gt_score": None, "frozen": a["frozen"],
             "is_native": a["is_native"], "close_blocked_reason": a["close_blocked_reason"],
             "rent_lamports": a["lamports"],  # the real deposit, so the burn confirm states actual rent back
             "sources": _sources(mint, a["token_account"], network),
         }
+        _pnl(row, shares[mint, a["token_account"]])
         judge(row, a)
         rows.append((row, a, bool(attrs)))
 
@@ -220,18 +254,40 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
                 if got:
                     row["cost_basis_usd"], row["basis_received_at"] = got
                     row["basis_source"] = "airdrop_value_at_receipt"
-                    row["unrealized_pnl_usd"] = row["value_usd"] - row["cost_basis_usd"]
+                    shares[row["mint"], row["token_account"]] = 1.0
             for t in pending:
                 tasks[t]["basis_note"] = "timed_out"
                 _background.add(t)
                 t.add_done_callback(_background.discard)
             return pending
 
-        _, pending = await asyncio.gather(run_infos(), run_airdrops())
+        # Real exit value from Jupiter's router for the top sellable rows; the pool estimate stays the fallback.
+        quote_rows = sorted(
+            (row for row, a, indexed in visible
+             if indexed and not is_major(row["mint"]) and not a["frozen"] and a["raw_amount"] != "0"
+             and row["verdict"] != "BURN" and (row["value_uncapped_usd"] or 0) >= MIN_QUOTE_VALUE_USD),
+            key=lambda r: -r["value_uncapped_usd"])[:MAX_QUOTES] if jupiter.enabled() else []
+
+        async def quote(row: dict):
+            usd = await jupiter.quote_usd(client, row["mint"], row["raw_amount"])
+            if usd is not None:
+                row["value_usd"], row["exit_source"] = usd, "jupiter_quote"
+                # impact against our own spot, not Jupiter's priceImpactPct, so it matches value_uncapped_usd
+                row["exit_impact_pct"] = max(0.0, (1 - usd / row["value_uncapped_usd"]) * 100)
+
+        async def run_quotes():
+            try:  # cancelling is fine: an unquoted row keeps its estimate
+                await asyncio.wait_for(asyncio.gather(*(quote(r) for r in quote_rows), return_exceptions=True),
+                                       QUOTE_TIMEOUT)
+            except asyncio.TimeoutError:
+                log.info("jupiter quotes timed out", extra={"rows": len(quote_rows)})
+
+        _, pending, _ = await asyncio.gather(run_infos(), run_airdrops(), run_quotes())
         if pending:
             partial = True
             warnings.append("Some airdrop values timed out; their cost shows as unknown.")
-        for row, a, _ in visible:  # airdrop basis and token info both feed the verdict
+        for row, a, _ in visible:  # airdrop basis, quotes and token info all feed the PnL and verdict
+            _pnl(row, shares[row["mint"], row["token_account"]])
             judge(row, a)
             row["gt_score"] = _f(infos.get(row["mint"], {}).get("gt_score"))
 
@@ -251,6 +307,9 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
     # Cost only where the value is known too, so "cost" and "worth now" compare like for like with the PnL.
     bases = [p["cost_basis_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
     pnls = [p["unrealized_pnl_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
+    # How much of the PnL is the cost of selling into thin pools, over the same rows as the PnL.
+    exit_costs = [p["exit_cost_usd"] for p in positions
+                  if p["unrealized_pnl_usd"] is not None and p["exit_cost_usd"] is not None]
     return {
         "wallet": wallet,
         "network": network,
@@ -266,6 +325,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "value_now_usd": sum(p["value_usd"] or 0.0 for p in positions),
             "cost_basis_usd": sum(bases) if bases else None,
             "unrealized_pnl_usd": sum(pnls) if pnls else None,
+            "exit_cost_usd": sum(exit_costs) if exit_costs else None,
             # Only rows on screen count: a hidden account cannot be picked for burning, so its rent is not on offer.
             "dead_count": sum(p["verdict"] == "BURN" for p in positions),
             "basis_counts": dict(Counter(p["basis_source"] for p in positions)),

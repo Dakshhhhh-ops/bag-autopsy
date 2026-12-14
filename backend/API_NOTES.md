@@ -30,7 +30,7 @@
 - `GET /onchain/wallets/{address}/pnl?networks=solana&per_page=300&page=N&sort=unrealized_pnl_usd_desc`
 - Plans: "only available to Analyst, Lite, Pro, and Enterprise plan". **It is not on Demo.** On Demo the call fails, we log it, and the basis stays `unknown`.
 - Solana support comes from the changelog entry of 1 Dec 2026 (https://docs.coingecko.com/changelog): "With PnL and Trades by Wallet Address already supporting Solana, all four Wallets endpoints now cover Solana (`solana`)."
-- Fields used from `data.attributes.token_stats[]`: `network`, `address`, `average_buy_price_usd`, and `total_buy_count`. We compute cost basis as `average_buy_price_usd * current amount`, and unrealized PnL as `value_usd` (the exit value, see below) minus that basis. The API's own `unrealized_pnl_usd` can be null and is not capped by liquidity, so we don't use it.
+- Fields used from `data.attributes.token_stats[]`: `network`, `address`, `average_buy_price_usd`, `total_buy_count`, `total_buy_token_amount` and `total_sell_token_amount`. We compute cost basis as `average_buy_price_usd * covered`, where `covered = min(current amount, bought - sold)` (see Basis on bought tokens below), and unrealized PnL as `value_usd` (the exit value, see below) times the bought share, minus that basis. The API's own `unrealized_pnl_usd` can be null and is not capped by liquidity, so we don't use it.
 - Pagination (v2): the page documents `page` (default 1) and `per_page` (1 to 300) and no next-page marker in the response. We read pages until one returns fewer than 300 entries, up to 10 pages. If any page fails or the cap is hit, the stats we got are still used for `coingecko_wallet_pnl`, but the PnL counts as incomplete and no airdrop basis is attempted, since "never bought" can't be proven.
 
 ### Wallet token transfers (airdrop receipts)
@@ -48,7 +48,7 @@
 - We use the candle `close`.
 
 ## Airdrop basis rule
-A position gets `airdrop_value_at_receipt` only when: the pro key is active, PnL is complete and shows no buy of the token (`total_buy_count` 0 or absent), the report is for mainnet, the token is indexed with a top pool, the account isn't frozen or empty, it isn't a major, it isn't already BURN, and it is among the 25 highest-value visible positions that pass these checks. Lookups run 8 at a time (all CoinGecko calls also share the `CG_MAX_CONCURRENCY` cap, 24). The report waits at most `AIRDROP_TIMEOUT_S` (5 s); unfinished lookups are marked `timed_out`, the report carries a warning and is not cached, and the lookups keep running in the background so the next request finds their result in the cache. Transfer windows are fetched 3 at a time, stopping after a group once the held amount is covered. Then the newest inbound transfers covering the held amount are taken (LIFO, at most 3), each valued at `amount_raw / 10^decimals * close`, and summed. Any gap leaves no receipt value. Results are cached for 24 h (the key includes the held raw amount, so a changed holding is looked up again), including "nothing found"; a failed lookup is cached for 60 s only.
+A position gets `airdrop_value_at_receipt` only when: the pro key is active, PnL is complete and shows no buy of the token (`total_buy_count` 0 or absent), the report is for mainnet, the token is indexed with a top pool, the account isn't frozen or empty, it isn't a major, it isn't already BURN, and it is among the 25 highest-value visible positions that pass these checks. Lookups run 8 at a time (all CoinGecko calls also share the `CG_MAX_CONCURRENCY` cap, 24). The report waits at most `AIRDROP_TIMEOUT_S` (default 8 s; the report deadline stays 20 s); unfinished lookups are marked `timed_out`, the report carries a warning and is not cached, and the lookups keep running in the background so the next request finds their result in the cache. Transfer windows are fetched 3 at a time, stopping after a group once the held amount is covered. Then the newest inbound transfers covering the held amount are taken (LIFO, at most 3), each valued at `amount_raw / 10^decimals * close`, and summed. Any gap leaves no receipt value. Results are cached for 24 h (the key includes the held raw amount, so a changed holding is looked up again), including "nothing found"; a failed lookup is cached for 60 s only.
 
 Each row has `basis_note`: `found`, `no_pool`, `no_receipt`, `too_many_receipts`, `no_price_at_receipt`, `lookup_failed`, `timed_out`, `not_tried` (past the 25-lookup cap), or null when no lookup applied.
 
@@ -63,7 +63,7 @@ When PnL is complete and shows no buy of a token, and the row is not a major, fr
 - Paid-plan rate limits were not checked. A report makes about 2 RPC calls, 1 to 5 tokens/multi calls, 1 or more PnL pages, and up to 25 airdrop lookups of 1 to 6 transfer calls plus 1 to 6 OHLCV calls each (cached 24 h). Reports make up to 25 token info calls (visible rows worth $1+ at spot), 3 at a time, 10 s in all (cached 10 min, shared with `GET /token/{mint}`). Reports are cached 60 s, except one with missing data after an upstream failure.
 
 ## Exit value and market health
-- `value_usd` is the exit value, not spot times amount: with `v = price_usd * amount` and `quote = R/2`, `exit_value = quote * v / (v + quote)` and `exit_impact_pct = v / (v + quote) * 100`. This assumes a 50/50 constant-product pool; concentrated-liquidity pools can be deeper or thinner near the price. `value_uncapped_usd` stays `v`. Unrealized PnL uses the exit value.
+- `value_usd` is the exit value, not spot times amount. The pool estimate below is the fallback; see Jupiter quotes for the top rows: with `v = price_usd * amount` and `quote = R/2`, `exit_value = quote * v / (v + quote)` and `exit_impact_pct = v / (v + quote) * 100`. This assumes a 50/50 constant-product pool; concentrated-liquidity pools can be deeper or thinner near the price. `value_uncapped_usd` stays `v`. Unrealized PnL uses the exit value.
 - Token info is fetched for visible rows that are indexed, not a major, not frozen, not BURN and worth $1+ at spot, at most 25 per report. A failed call leaves health computed without it.
 - `health` per row (pure function in `verdict.py`; missing input is `unknown`, never worse):
   - `likely_rug`: `is_honeypot` is "yes"; or no trade for over 7 days with R under $1,000; or $0 traded in 24 h with R under $1,000; or `mint_authority` "yes" with `gt_score` under 20.
@@ -71,3 +71,32 @@ When PnL is complete and shows no buy of a token, and the row is not a major, fr
   - `exit_ok`: impact 10% or less and 24 h volume at least the bag's value.
 - New row fields: `exit_impact_pct`, `volume_24h_usd`, `last_trade_at` (ISO UTC), `health`, `next_step` (one short instruction, or null).
 - BURN on a market signal needs all of: R under $50, bag under $1 at spot, no `coingecko_coin_id`, and not stable-like (price 0.97 to 1.03, or "USD" in the symbol). A low reserve that fails any of these is REVIEW with "check the issuer's redeem or bridge page". Likely rugs are SELL only when the exit costs 10% or less and the bag is worth $1+; otherwise REVIEW, never BURN.
+
+## Basis on bought tokens
+- Cost covers only tokens the wallet bought and still holds: `covered = min(amount, max(total_buy_token_amount - total_sell_token_amount, 0))`. Tokens that arrived by transfer have no buy price, so they add no cost. When either field is missing, the whole holding is covered (the old rule).
+- `basis_note: "partly_received"`: covered is under 99.9% of the holding. The PnL then covers the bought share only: `value_usd * covered / amount - cost_basis_usd`.
+- `basis_note: "bought_tokens_sold"`: everything bought was sold, so the held tokens all came by transfer. Cost and PnL are null and the row stays REVIEW.
+- Units are not checked live: the docs don't say UI or raw. A bought-minus-sold count above `amount * 10^max(decimals - 2, 0)` is read as raw units and divided by `10^decimals`.
+
+## Exit cost
+- Each row has `exit_cost_usd = value_uncapped_usd - value_usd`: what selling the whole bag into its pool costs versus spot. Null when the price or the exit estimate is unknown.
+- `summary.exit_cost_usd` sums it over the rows that have a PnL, so the hero can say how much of the loss is the cost of selling. `unrealized_pnl_usd` keeps its meaning: "if sold now".
+
+## Jupiter quotes
+- With `JUP_API_KEY` set, the top `MAX_QUOTES` (default 5) visible rows by spot value that are indexed, not a major, not frozen, not empty, not BURN and worth $10+ at spot get a real router quote: `GET https://api.jup.ag/swap/v1/quote?inputMint=<mint>&outputMint=<USDC>&amount=<raw>&slippageBps=100`, header `x-api-key`. Without a key no call is made (keyless from Render's shared IP would hit 429s).
+- A quoted row gets `value_usd = outAmount / 1e6`, `exit_impact_pct = max(0, (1 - value_usd / value_uncapped_usd) * 100)` against our own spot, and `exit_source: "jupiter_quote"`. Other rows with an estimate say `"pool_estimate"`; rows without one have null.
+- One call at a time process-wide, at least 1.05 s apart (free key: 1 request/s). Cached 120 s per mint and raw amount; a failure is cached 60 s.
+- Quotes run beside the airdrop and token info lookups, capped at `QUOTE_TIMEOUT_S` (default 4 s). With the 1 s spacing about 4 quotes fit; unquoted rows, 429s, errors and "no route" keep the estimate.
+
+## /health
+- `degraded` lists problems that don't stop the service: `coingecko_pro_rejected` (CG_PLAN=pro and a key is set, but the pro key was rejected and calls go to Demo or nowhere) and `coingecko_no_key` (no usable CoinGecko key). `ok` stays true so Render's health check never restarts the service over them. A rejected pro key also logs at ERROR.
+
+## Rate limit and client key
+- Each client gets `RATE_LIMIT_PER_MIN` (default 60) hits per sliding minute; `fresh=1` costs 5, so 12 fresh reports a minute. 60 because a NAT'd judge room shares one IP, and cached reports are cheap.
+- The key is `CF-Connecting-IP` when present: Cloudflare overwrites it and answered 403 to a client-sent one (tested 14 Dec). Else the last `X-Forwarded-For` hop, else the socket. The first XFF hop is never used, since Render appends to a client-supplied header and hop 0 can be forged.
+- The first request logs `client_ip_source` once, with `source` (`cf`, `xff_last` or `socket`) and the hop count, never an IP.
+- A 429 carries `Retry-After: max(1, ceil(60 - age of the oldest hit))` seconds.
+
+## RPC fallback
+- `RPC_URL` is the primary (a keyed RPC in production). `RPC_FALLBACK_URL` (default the public mainnet RPC) is tried once per token program when the primary call fails: a connection error, non-2xx after retries, a JSON-RPC error or an unreadable body. Mainnet only; skipped when it equals `RPC_URL`. It logs "rpc fallback used" with the program label only.
+- Both failing keeps the old path: that program's accounts are missing with a warning, or 502 / the stale report if both programs fail.

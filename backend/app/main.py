@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import math
 import os
 import re
 import time
@@ -49,7 +50,8 @@ log = logging.getLogger("bag-autopsy")
 DEMO_FIXTURE = Path(__file__).with_name("demo_fixture.json")
 # fullmatch, not match + "$": "$" also matches before a trailing newline.
 BASE58 = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
-RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MIN", "30"))
+# 60: a NAT'd judge room shares one IP; cached reports are cheap and single-flight protects upstream.
+RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MIN", "60"))
 REPORT_TTL = 60
 FRESH_COST = 5  # fresh=1 skips the cache and costs ~30 upstream calls, so it spends 5 hits of the budget
 IMAGE_HOSTS = {"assets.geckoterminal.com", "coin-images.coingecko.com"}
@@ -86,15 +88,19 @@ _xff_logged = False
 
 
 def client_ip(request: Request) -> str:
-    # The proxy (Render) appends the address it saw as the LAST X-Forwarded-For hop; earlier hops are
-    # client-supplied and spoofable, so never key on them.
+    # Cloudflare overwrites CF-Connecting-IP and rejects client-sent ones (403); the last XFF hop is a Render
+    # edge address that changes per request (measured 14 Dec). Without CF we still key on the LAST hop, never
+    # the first: earlier hops are client-supplied and spoofable.
     global _xff_logged
+    cf = request.headers.get("cf-connecting-ip", "").strip()
     xff = request.headers.get("x-forwarded-for", "")
-    if xff and not _xff_logged:  # once, so the deploy log shows how many proxies sit in front (count only, no IPs)
+    last = xff.split(",")[-1].strip()
+    ip, source = (cf, "cf") if cf else (last, "xff_last") if last else (
+        request.client.host if request.client else "?", "socket")
+    if not _xff_logged:  # once, so the deploy log shows which key is in use (source and hop count only, no IPs)
         _xff_logged = True
-        log.info("xff_hops", extra={"hops": len(xff.split(","))})
-    hop = xff.split(",")[-1].strip()
-    return hop or (request.client.host if request.client else "?")
+        log.info("client_ip_source", extra={"source": source, "hops": len(xff.split(",")) if xff else 0})
+    return ip
 
 
 @app.middleware("http")
@@ -109,7 +115,9 @@ async def rate_limit(request: Request, call_next):
             q.popleft()
         cost = FRESH_COST if request.query_params.get("fresh", "").lower() in ("1", "true", "yes", "on") else 1
         if len(q) + cost > RATE_LIMIT:
-            return JSONResponse({"detail": "Rate limit exceeded, try again in a minute"}, status_code=429)
+            wait = max(1, math.ceil(60 - (now - q[0]))) if q else 60  # q is empty only if cost > RATE_LIMIT
+            return JSONResponse({"detail": "Rate limit exceeded, try again in a minute"}, status_code=429,
+                                headers={"Retry-After": str(wait)})
         q.extend([now] * cost)
     return await call_next(request)
 
@@ -125,7 +133,14 @@ async def access_log(request: Request, call_next):
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "coingecko_key": bool(os.getenv("CG_API_KEY", "").strip()), "coingecko_plan": coingecko.plan()}
+    key, plan = bool(os.getenv("CG_API_KEY", "").strip()), coingecko.plan()
+    degraded = []
+    if key and os.getenv("CG_PLAN", "demo").lower() == "pro" and plan != "pro":
+        degraded.append("coingecko_pro_rejected")
+    if plan is None:
+        degraded.append("coingecko_no_key")
+    # ok stays True: Render's health check must not restart the service over a CoinGecko key problem.
+    return {"ok": True, "coingecko_key": key, "coingecko_plan": plan, "degraded": degraded}
 
 
 @app.get("/version")

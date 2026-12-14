@@ -8,6 +8,7 @@ from . import net
 
 log = logging.getLogger("bag-autopsy.rpc")
 
+PUBLIC_MAINNET = "https://api.mainnet-beta.solana.com"
 TOKEN_PROGRAMS = {
     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": "spl-token",
     "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb": "token-2022",
@@ -17,7 +18,15 @@ TOKEN_PROGRAMS = {
 def rpc_url(network: str) -> str:
     if network == "devnet":
         return os.getenv("DEVNET_RPC_URL", "https://api.devnet.solana.com")
-    return os.getenv("RPC_URL", "https://api.mainnet-beta.solana.com")
+    return os.getenv("RPC_URL", PUBLIC_MAINNET)
+
+
+def fallback_url(network: str) -> str | None:
+    """A second mainnet RPC, tried once when the primary fails; None when it would be the same URL."""
+    if network != "mainnet":
+        return None
+    url = os.getenv("RPC_FALLBACK_URL", PUBLIC_MAINNET).strip()
+    return url if url and url != rpc_url(network) else None
 
 
 async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -> tuple[list[dict], list[str]]:
@@ -38,18 +47,24 @@ async def token_accounts(client: httpx.AsyncClient, wallet: str, network: str) -
 async def _program(client: httpx.AsyncClient, wallet: str, network: str, program_id: str,
                    label: str) -> tuple[list[dict] | None, list[str]]:
     """(accounts, warnings) for one token program; accounts is None if the call failed."""
-    try:
-        r = await net.request(client, "POST", rpc_url(network), json={
-            "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
-            "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
-        })
-        r.raise_for_status()
-        body = r.json()
-        if "error" in body:
-            raise RuntimeError(f"RPC error: {body['error']}")
-        values = body["result"]["value"]
-    except (httpx.HTTPError, RuntimeError, ValueError, KeyError, TypeError) as e:
-        log.warning("token accounts call failed", extra={"program": label, "error": net.redact(repr(e))})
+    values = None
+    for i, url in enumerate(u for u in (rpc_url(network), fallback_url(network)) if u):
+        if i:
+            log.warning("rpc fallback used", extra={"program": label})
+        try:
+            r = await net.request(client, "POST", url, json={
+                "jsonrpc": "2.0", "id": 1, "method": "getTokenAccountsByOwner",
+                "params": [wallet, {"programId": program_id}, {"encoding": "jsonParsed"}],
+            })
+            r.raise_for_status()
+            body = r.json()
+            if "error" in body:
+                raise RuntimeError(f"RPC error: {body['error']}")
+            values = body["result"]["value"]
+            break
+        except (httpx.HTTPError, RuntimeError, ValueError, KeyError, TypeError) as e:
+            log.warning("token accounts call failed", extra={"program": label, "error": net.redact(repr(e))})
+    if values is None:
         return None, [f"Could not read {label} accounts from Solana RPC; they are missing from this report."]
     out, bad = [], 0
     for acc in values:

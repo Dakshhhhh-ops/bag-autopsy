@@ -93,7 +93,7 @@ async def get(client: httpx.AsyncClient, path: str, params: dict | None = None, 
                 # A pro-only endpoint can be outside this plan; that says nothing about the key itself.
                 break
             _pro_rejected_until = time.time() + PRO_REJECT_TTL
-            log.warning("pro key rejected, using demo key if set", extra={"status": r.status_code})
+            log.error("pro key rejected, using demo key if set", extra={"status": r.status_code})
             continue
         r.raise_for_status()
         return r.json()

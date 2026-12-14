@@ -44,8 +44,8 @@ def is_major(mint: str) -> bool:
 def exit_math(v: float | None, reserve: float | None) -> tuple[float | None, float | None]:
     """(exit_value, impact_pct) for selling a bag worth v at spot into a pool holding reserve.
 
-    shortcut: assumes a 50/50 constant-product pool (quote side = R/2); CLMM depth differs. Upgrade with a
-    real quote (e.g. Jupiter) if verdicts need exact numbers.
+    shortcut: assumes a 50/50 constant-product pool (quote side = R/2); CLMM depth differs. This is now only
+    the fallback: with JUP_API_KEY set, the top rows use a real Jupiter quote (positions.build).
     """
     if v is None or reserve is None:
         return v, None
@@ -161,7 +161,10 @@ def decide(
 
     # Majors are protected before any market check: missing or odd data must never burn USDC.
     if is_major(mint):
-        return "KEEP", [f"Major token ({MAJOR_MINTS[mint]})"], None
+        reasons = [f"Major token ({MAJOR_MINTS[mint]})"]
+        if unrealized_pnl_usd is not None and unrealized_pnl_usd <= -100:
+            reasons.append(f"Down {_usd(-unrealized_pnl_usd)} vs your buys; majors are never auto-sold")
+        return "KEEP", reasons, None
 
     if not market_checked:
         return "REVIEW", ["Market data unavailable right now, so no call is made"], "Refresh in a minute"

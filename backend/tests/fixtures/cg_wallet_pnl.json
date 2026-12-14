@@ -28,9 +28,9 @@
      "average_sell_price_usd": null,
      "total_buy_count": 2,
      "total_sell_count": 0,
-     "total_buy_token_amount": "1",
+     "total_buy_token_amount": "69000000",
      "total_sell_token_amount": "0",
-     "total_buy_usd": "1",
+     "total_buy_usd": "34500",
      "total_sell_usd": "0"
     },
     {
@@ -45,9 +45,9 @@
      "average_sell_price_usd": null,
      "total_buy_count": 2,
      "total_sell_count": 0,
-     "total_buy_token_amount": "1",
+     "total_buy_token_amount": "100000000",
      "total_sell_token_amount": "0",
-     "total_buy_usd": "1",
+     "total_buy_usd": "100",
      "total_sell_usd": "0"
     }
    ]

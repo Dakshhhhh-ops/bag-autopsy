@@ -703,3 +703,148 @@ def test_token_info_lookups_are_capped(up, api, monkeypatch):
     up.markets = {m: attrs(m) for m in mints}
     get(api)
     assert len([u for u in up.cg_urls() if u.endswith("/info")]) == 2
+
+
+# ---------------------------------------------------------------- basis on bought tokens only, exit cost
+
+W = "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ"
+
+
+def test_basis_covers_only_bought_tokens(up, api):
+    up.spl = [acct("A1", W, amount="367146000000", decimals=6)]  # 367,146 W held
+    up.markets = {W: attrs(W, price="0.05", reserve="10000000")}
+    up.pnl = {W: {"average_buy_price_usd": "0.146", "total_buy_count": 4,
+                  "total_buy_token_amount": "66101", "total_sell_token_amount": "0"}}
+    d = get(api)
+    p = rows(d)["A1"]
+    assert p["cost_basis_usd"] == pytest.approx(66101 * 0.146) and round(p["cost_basis_usd"]) == 9651
+    assert p["basis_note"] == "partly_received" and p["basis_source"] == "coingecko_wallet_pnl"
+    assert p["unrealized_pnl_usd"] == pytest.approx(p["value_usd"] * 66101 / 367146 - 66101 * 0.146)
+    assert d["summary"]["cost_basis_usd"] == pytest.approx(p["cost_basis_usd"])
+
+
+def test_basis_raw_unit_counts_are_scaled(up, api):
+    up.spl = [acct("A1", W, amount="367146000000", decimals=6)]
+    up.markets = {W: attrs(W, price="0.05", reserve="10000000")}
+    up.pnl = {W: {"average_buy_price_usd": "0.146", "total_buy_count": 4,
+                  "total_buy_token_amount": "66101000000", "total_sell_token_amount": "0"}}  # raw units
+    assert rows(get(api))["A1"]["cost_basis_usd"] == pytest.approx(66101 * 0.146)
+
+
+def test_basis_all_bought_tokens_sold_is_unknown(up, api):
+    up.spl = [acct("A1", W, amount="1000000000", decimals=6)]
+    up.markets = {W: attrs(W)}
+    up.pnl = {W: {"average_buy_price_usd": "2", "total_buy_count": 2,
+                  "total_buy_token_amount": "500", "total_sell_token_amount": "500"}}
+    p = rows(get(api))["A1"]
+    assert p["cost_basis_usd"] is None and p["basis_note"] == "bought_tokens_sold"
+    assert p["unrealized_pnl_usd"] is None and p["verdict"] == "REVIEW" and p["basis_source"] == "unknown"
+
+
+def test_basis_without_amount_fields_is_unchanged(up, api):
+    up.spl = [acct("A1", W, amount="1000000000", decimals=6)]  # 1000 tokens
+    up.markets = {W: attrs(W, price="1.0", reserve="100000.0")}
+    up.pnl = {W: {"average_buy_price_usd": "2", "total_buy_count": 2}}
+    p = rows(get(api))["A1"]
+    assert p["cost_basis_usd"] == pytest.approx(2000.0) and p["basis_note"] is None
+    assert p["unrealized_pnl_usd"] == pytest.approx(p["value_usd"] - 2000.0)
+
+
+def test_exit_cost_on_rows_and_summary(up, api):
+    up.spl = [acct("A1", "M1", amount="1000000000"), acct("A2", "M2", amount="1000000000")]
+    up.markets = {"M1": attrs("M1", price="10", reserve="2000"), "M2": attrs("M2", price=None, reserve="2000")}
+    up.pnl = {"M1": {"average_buy_price_usd": "20", "total_buy_count": 3}}
+    d = get(api)
+    p, q = rows(d)["A1"], rows(d)["A2"]
+    assert p["exit_cost_usd"] == pytest.approx(10000 - 1000 * 10000 / 11000)
+    assert p["exit_source"] == "pool_estimate"
+    assert q["exit_cost_usd"] is None  # price unknown
+    assert d["summary"]["exit_cost_usd"] == pytest.approx(p["exit_cost_usd"])
+
+
+# ---------------------------------------------------------------- Jupiter quotes
+
+def _jup(out="900000000", status=200):
+    def cg(request):
+        if "api.jup.ag" in str(request.url):
+            return httpx.Response(status, json={"outAmount": out} if status == 200 else {})
+        return None
+    return cg
+
+
+def _bags(up, n=1):
+    up.spl = [acct(f"A{i}", f"M{i}", amount=str((1000 + i) * 10**6)) for i in range(n)]  # ~$1000 each
+    up.markets = {f"M{i}": attrs(f"M{i}") for i in range(n)}
+
+
+def jup_calls(up):
+    return [r for r in up.requests if "api.jup.ag" in str(r.url)]
+
+
+def test_jupiter_quote_sets_the_exit_value(up, api, monkeypatch):
+    monkeypatch.setenv("JUP_API_KEY", "test-placeholder")
+    _bags(up)
+    up.cg = _jup()
+    p = rows(get(api))["A0"]
+    assert p["exit_source"] == "jupiter_quote" and p["value_usd"] == pytest.approx(900.0)
+    assert p["exit_impact_pct"] == pytest.approx((1 - 900 / 1000) * 100)
+    assert p["exit_cost_usd"] == pytest.approx(100.0)
+    (c,) = jup_calls(up)
+    assert c.headers["x-api-key"] == "test-placeholder" and c.url.params["outputMint"] == USDC
+    assert c.url.params["amount"] == "1000000000" and c.url.params["slippageBps"] == "100"
+
+
+def test_no_jupiter_key_makes_no_calls(up, api):
+    _bags(up)
+    up.cg = _jup()
+    p = rows(get(api))["A0"]
+    assert not jup_calls(up) and p["exit_source"] == "pool_estimate"
+
+
+@pytest.mark.parametrize("status", [429, 500])
+def test_jupiter_error_keeps_the_estimate(up, api, monkeypatch, status):
+    monkeypatch.setenv("JUP_API_KEY", "test-placeholder")
+    _bags(up)
+    up.cg = _jup(status=status)
+    p = rows(get(api))["A0"]
+    assert p["exit_source"] == "pool_estimate" and p["value_usd"] == pytest.approx(exit_math(1000.0, 100000.0)[0])
+
+
+def test_jupiter_timeout_keeps_the_estimate(up, api, monkeypatch):
+    import asyncio
+    from app import positions
+    monkeypatch.setenv("JUP_API_KEY", "test-placeholder")
+    monkeypatch.setattr(positions, "QUOTE_TIMEOUT", 0.05)
+    _bags(up)
+
+    async def slow():
+        await asyncio.sleep(1)
+        return httpx.Response(200, json={"outAmount": "900000000"})
+    up.cg = lambda r: slow() if "api.jup.ag" in str(r.url) else None
+    r = api.get(f"/positions/{WALLET}")
+    assert r.status_code == 200 and rows(r.json())["A0"]["exit_source"] == "pool_estimate"
+
+
+def test_jupiter_quotes_capped_and_cached(up, api, monkeypatch):
+    monkeypatch.setenv("JUP_API_KEY", "test-placeholder")
+    _bags(up, n=8)
+    up.cg = _jup()
+    d = get(api)
+    assert len(jup_calls(up)) == 5  # MAX_QUOTES
+    quoted = {p["mint"] for p in d["positions"] if p["exit_source"] == "jupiter_quote"}
+    assert quoted == {f"M{i}" for i in range(3, 8)}  # the 5 biggest by spot value
+    up.requests.clear()
+    assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
+    assert not jup_calls(up)  # within 120 s: served from the quote cache
+
+
+# ---------------------------------------------------------------- majors at a loss
+
+def test_major_at_a_big_loss_says_so_and_stays_keep():
+    verdict, reasons, _ = decide(mint=USDC, raw_amount="5", frozen=False, market_checked=True, indexed=True,
+                                 reserve_usd=1e9, unrealized_pnl_usd=-6512.0)
+    assert verdict == "KEEP" and reasons == ["Major token (USDC)",
+                                             "Down $6,512 vs your buys; majors are never auto-sold"]
+    verdict, reasons, _ = decide(mint=USDC, raw_amount="5", frozen=False, market_checked=True, indexed=True,
+                                 reserve_usd=1e9, unrealized_pnl_usd=-50.0)
+    assert verdict == "KEEP" and reasons == ["Major token (USDC)"]
