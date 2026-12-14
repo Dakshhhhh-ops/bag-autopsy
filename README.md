@@ -63,6 +63,7 @@ What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm 
 - The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
 - 17 rows are marked to burn, with about 0.0341 SOL of rent to reclaim.
 - Net across rows with a known cost: -$32,421 (6 bags at a loss, -$32,610; 3 in profit).
+- Of that loss, about $12,075 is the cost of selling into thin pools (`summary.exit_cost_usd`): each bag counts only the part of its own loss its pool causes, so NOAH ($3,776) and MOSHI ($8,290) count in full and bags in profit add nothing. The demo headline shows it as "Includes ~$12,075 lost to selling into thin pools".
 
 The in-app demo always shows this snapshot. A live X-ray of the same address gives different numbers: the wallet keeps trading and received about 301k more W after the capture, and its live total moves by thousands of dollars a day.
 

@@ -26,7 +26,7 @@ Bag Autopsy shows what your Solana bags cost you, how much of the loss the pools
 
 ## What role does CoinGecko API play?
 
-CoinGecko data is the autopsy: wallet PnL says what you paid, transfers plus pool OHLCV say what each airdrop was worth when it landed, and tokens/multi pool reserves say how much of that you can still get out. For tokens the wallet never bought, transfers find when they landed and OHLCV prices them at that minute. `tokens/multi` with `top_pools` gives price, reserve and 24 h volume: the exit value and market health. Token info adds rug signals. Real mainnet wallet snapshot (11 Dec 2026 21:27 UTC): NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost, but their pools would pay out about $1,507. 6 bags at a loss, 1 marked to sell, 17 dead accounts, about 0.0341 SOL rent. Nothing was sold or burned on mainnet.
+CoinGecko data is the autopsy: wallet PnL says what you paid, transfers plus pool OHLCV say what each airdrop was worth when it landed, and tokens/multi pool reserves say how much of that you can still get out. For tokens the wallet never bought, transfers find when they landed and OHLCV prices them at that minute. `tokens/multi` with `top_pools` gives price, reserve and 24 h volume: the exit value and market health. Token info adds rug signals. Real mainnet wallet snapshot (11 Dec 2026 21:27 UTC): NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost, but their pools would pay out about $1,507. Of the wallet's $32,610 loss, about $12,075 is the cost of selling into those thin pools. 6 bags at a loss, 1 marked to sell, 17 dead accounts, about 0.0341 SOL rent. Nothing was sold or burned on mainnet.
 
 ## How does your app use Solana (MWA or Seeker Connect)?
 
