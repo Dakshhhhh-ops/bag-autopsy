@@ -6,12 +6,14 @@ import {
   base64ToBytes,
   outUi,
   quoteSwap,
-  quoteToUsdc,
   swapTransaction,
   usdcOut,
   JupQuote,
 } from '@/lib/jupiter'
 import { SKR_MINT } from '@/lib/seeker'
+
+// quoteToUsdc was a one-line wrapper with no app caller; the tests keep its shape
+const quoteToUsdc = (mint: string, raw: bigint, slippageBps?: number) => quoteSwap(mint, USDC_MINT, raw, slippageBps)
 
 const realFetch = global.fetch
 let fetchMock: jest.Mock<typeof fetch>

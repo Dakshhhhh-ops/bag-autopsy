@@ -67,6 +67,13 @@ export function pnlHero(
   return { big, label, tone, a11y: `Net ${tone === 'loss' ? 'loss' : 'profit and loss'} ${big}. ${label}` }
 }
 
+/** Hero line naming how much of the loss is the cost of selling into thin pools; null when not sent or under $1. */
+export function exitCostLine(s: { exit_cost_usd?: number | null }): string | null {
+  return s.exit_cost_usd != null && s.exit_cost_usd > 1
+    ? `Includes ~${formatUsd(s.exit_cost_usd)} lost to selling into thin pools`
+    : null
+}
+
 /** Rent line under the P&L hero. */
 export function rentHeroLine(s: { rent_reclaimable_sol: number; dead_count: number }): string {
   if (!(s.rent_reclaimable_sol > 0)) return 'Nothing to reclaim'
@@ -82,10 +89,18 @@ export function costCoverage(positions: Position[]): { held: number; unknown: nu
 /**
  * Rows the burn & close action may touch. Frozen accounts cannot be burned or closed, and majors are
  * only selectable when empty (wrapped SOL is fine: closing it unwraps, nothing is burned).
+ * A REVIEW row worth $1 or more (spot or exit) is never burnable: only the backend's BURN verdict may destroy value.
  */
 export function isBurnable(p: Position): boolean {
   const heldMajor = isMajorMint(p.mint) && !isNative(p) && Number(p.raw_amount) !== 0
-  return (p.verdict === 'BURN' || p.verdict === 'REVIEW') && !p.frozen && !p.close_blocked_reason && !heldMajor
+  const valuableReview = p.verdict === 'REVIEW' && ((p.value_usd ?? 0) >= 1 || (p.value_uncapped_usd ?? 0) >= 1)
+  return (
+    (p.verdict === 'BURN' || p.verdict === 'REVIEW') &&
+    !p.frozen &&
+    !p.close_blocked_reason &&
+    !heldMajor &&
+    !valuableReview
+  )
 }
 
 /** Anything but a BURN verdict, or any market value at all, needs an explicit per-row confirm. */
@@ -296,4 +311,72 @@ export function shareText(data: PositionsResponse, rows: Position[], own: boolea
     'Estimate from CoinGecko data, not tax or financial advice.',
     SITE_URL,
   ].join('\n')
+}
+
+const isLoser = (p: Position) =>
+  Number.isFinite(p.cost_basis_usd) &&
+  (p.cost_basis_usd as number) > 0 &&
+  p.value_usd != null &&
+  p.value_usd < (p.cost_basis_usd as number) &&
+  p.raw_amount !== '0'
+
+/** Held bags worth less than they cost, and how many of those the backend says can still be sold. */
+export function exitReality(rows: Position[]): { losers: number; sellable: number } {
+  const losers = rows.filter(isLoser)
+  return { losers: losers.length, sellable: losers.filter((p) => p.verdict === 'SELL').length }
+}
+
+/** A REVIEW bag at a known loss whose pool is too thin (or drained) to sell into. Unknown-cost spam is not "stuck". */
+export function isStuck(p: Position): boolean {
+  return p.verdict === 'REVIEW' && (p.health === 'thin_exit' || p.health === 'likely_rug') && isLoser(p)
+}
+
+const TAG_ORDER = [
+  ['SELL', (p: Position) => p.verdict === 'SELL'],
+  ['STUCK', isStuck],
+  ['BURN', (p: Position) => p.verdict === 'BURN'],
+  ['KEEP', (p: Position) => p.verdict === 'KEEP'],
+  ['LOOK', (p: Position) => p.verdict === 'REVIEW' && !isStuck(p)],
+] as const
+
+/** What the toe-tag card says, from the rows on screen. */
+export function toeTagLines(
+  data: PositionsResponse,
+  rows: Position[],
+): { hero: string; lines: string[]; chips: { verdict: string; n: number }[] } {
+  const { losers, sellable } = exitReality(rows)
+  const ledger = airdropLedger(rows)
+  const dead = data.summary.dead_count
+  const lines = [
+    ...(losers ? [`${sellable} of ${losers} can still be sold`] : []),
+    ...(ledger ? [airdropLedgerText(ledger)] : []),
+    ...(dead > 0
+      ? [`${dead} dead account${dead === 1 ? '' : 's'} · ~${formatSol(data.summary.rent_reclaimable_sol)} SOL rent back`]
+      : []),
+  ]
+  const chips = TAG_ORDER.map(([verdict, match]) => ({ verdict, n: rows.filter(match).length })).filter((c) => c.n)
+  return { hero: pnlText(pnlBreakdown(rows)) ?? 'Profit/loss: unknown', lines, chips }
+}
+
+/** The plain text the wallet signs: readable in the wallet, the same every time for the same report. */
+export function autopsyMessage(data: PositionsResponse, rows: Position[]): string {
+  const losers = rows.filter(isLoser)
+  const loss = losers.reduce((s, p) => s + ((p.value_usd as number) - (p.cost_basis_usd as number)), 0)
+  return [
+    'Bag Autopsy report',
+    `Wallet: ${data.wallet}`,
+    `Network: ${data.network}`,
+    `Report time: ${data.generated_at}`,
+    `Bags at a loss: ${losers.length} (${formatUsd(loss)})`,
+    `Can be sold: ${exitReality(rows).sellable}`,
+    `Dead accounts: ${data.summary.dead_count}`,
+    'Signing this is free. It is not a transaction and moves no funds.',
+  ].join('\n')
+}
+
+/** The 64-byte ed25519 signature from what MWA signMessages returned (message + signature, or the signature). */
+export function signatureFrom(signed: Uint8Array, messageLength: number): Uint8Array {
+  if (signed.length === messageLength + 64) return signed.slice(messageLength)
+  if (signed.length === 64) return signed
+  throw new Error('Unexpected signature length')
 }

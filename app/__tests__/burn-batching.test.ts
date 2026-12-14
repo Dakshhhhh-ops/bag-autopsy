@@ -1,15 +1,20 @@
 import { describe, expect, test } from '@jest/globals'
-import { Keypair } from '@solana/web3.js'
+import { Keypair, PublicKey } from '@solana/web3.js'
 import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token'
 import {
   MAX_BURN_SELECTION,
   MAX_TX_BYTES,
   PAIRS_PER_TX,
-  buildBurnCloseTransactions,
+  batchTransactions,
+  chunk,
   burnAndCloseInstructions,
   txSize,
   CloseTarget,
 } from '@/lib/burn'
+
+// buildBurnCloseTransactions had no app caller; the app path is batchTransactions(chunk(...))
+const buildBurnCloseTransactions = (ts: CloseTarget[], o: PublicKey, bh: string, perTx = PAIRS_PER_TX) =>
+  batchTransactions(chunk(ts, perTx), o, bh)
 
 const owner = Keypair.generate().publicKey
 const blockhash = Keypair.generate().publicKey.toBase58()
@@ -169,4 +174,11 @@ test('worst case selection: 32 Token-2022 accounts with balances, every tx fits 
     expect(wire).toBe(txSize(tx))
     expect(wire).toBeLessThanOrEqual(MAX_TX_BYTES)
   }
+})
+
+test('a transaction over 1232 bytes throws before anything is signed', () => {
+  const ts = targets(20, { rawAmount: U64_MAX, programId: TOKEN_2022_PROGRAM_ID })
+  expect(() => batchTransactions([ts], owner, blockhash)).toThrow(
+    'Burn transaction too large, nothing sent; select fewer accounts',
+  )
 })

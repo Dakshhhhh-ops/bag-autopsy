@@ -37,8 +37,12 @@ export type Position = {
   volume_24h_usd?: number | null
   last_trade_at?: string | null
   next_step?: string | null
-  // why an airdrop cost lookup did not settle (backend): found, no_receipt, timed_out, lookup_failed, not_tried
+  // why an airdrop cost lookup did not settle (backend): found, no_receipt, timed_out, lookup_failed, not_tried;
+  // or partly_received / bought_tokens_sold when cost covers only the bought tokens
   basis_note?: string | null
+  // spot value minus exit value: what selling into the pool costs (backend 03)
+  exit_cost_usd?: number | null
+  exit_source?: 'jupiter_quote' | 'pool_estimate'
 }
 
 export type Summary = {
@@ -56,6 +60,8 @@ export type Summary = {
   unpriced_mints?: number
   // rows per basis_source
   basis_counts?: Record<string, number>
+  // spot value minus exit value over all rows (backend 03)
+  exit_cost_usd?: number | null
 }
 
 export type PositionsResponse = {

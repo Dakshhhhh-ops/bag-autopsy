@@ -5,7 +5,7 @@ import { TOKEN_PROGRAM_ID } from '@solana/spl-token'
 import { CloseTarget, recoveredLamports } from '@/lib/burn'
 import { loadCloseTargets } from '@/lib/chain'
 import { Receipt, receiptLabel, receiptsToCsv } from '@/lib/csv'
-import { JupQuote, USDC_MINT, assertSwapSimulates, quoteToUsdc, swapTransaction } from '@/lib/jupiter'
+import { JupQuote, USDC_MINT, assertSwapSimulates, quoteSwap, swapTransaction } from '@/lib/jupiter'
 import { MAX_RECEIPTS, addReceipts, loadReceipts } from '@/lib/receipts'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -134,11 +134,11 @@ const quote: JupQuote = {
 
 test('quote falls back to api.jup.ag on 429 and still checks the quote matches', async () => {
   fetchMock.mockResolvedValueOnce(reply(429, {})).mockResolvedValueOnce(reply(200, quote))
-  expect(await quoteToUsdc(MINT, 1n)).toEqual(quote)
+  expect(await quoteSwap(MINT, USDC_MINT, 1n)).toEqual(quote)
   expect(fetchMock.mock.calls.map((c) => new URL(c[0] as string).host)).toEqual(['lite-api.jup.ag', 'api.jup.ag'])
   fetchMock.mockReset()
   fetchMock.mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce(reply(200, { ...quote, inAmount: '2' }))
-  await expect(quoteToUsdc(MINT, 1n)).rejects.toThrow('does not match the requested sell')
+  await expect(quoteSwap(MINT, USDC_MINT, 1n)).rejects.toThrow('does not match the requested sell')
 })
 
 test('swap falls back on 429, sends a priority fee and returns lastValidBlockHeight', async () => {

@@ -84,6 +84,18 @@ test('majors with a balance are never selectable or burnable; empty ones close o
   expect(burnBlocker(target({ mint: new PublicKey(NATIVE_MINT), native: true }), false)).toBeNull()
 })
 
+test('a REVIEW row worth $1 or more is never burnable; BURN rows keep their rule', () => {
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 695 }))).toBe(false)
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 0.5, value_uncapped_usd: 695 }))).toBe(false)
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 1 }))).toBe(false)
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 0.99, value_uncapped_usd: 0.99 }))).toBe(true)
+  expect(isBurnable(row({ verdict: 'REVIEW' }))).toBe(true) // unindexed spam stays selectable, behind the confirm
+  expect(needsValueConfirm(row({ verdict: 'REVIEW' }))).toBe(true)
+  expect(isBurnable(row({ verdict: 'REVIEW', raw_amount: '0' }))).toBe(true)
+  expect(isBurnable(row({ verdict: 'BURN', value_usd: 5 }))).toBe(true)
+  expect(isBurnable(row({ verdict: 'SELL', value_usd: 0 }))).toBe(false)
+})
+
 test('chain data on mainnet (allowBurn=false) is close-only', () => {
   expect(burnBlocker(target(), false)).toBe('no market data, only empty accounts can be closed')
   expect(burnBlocker(target({ rawAmount: 0n }), false)).toBeNull()

@@ -93,10 +93,6 @@ export async function quoteSwap(
   return body
 }
 
-export function quoteToUsdc(inputMint: string, rawAmount: bigint, slippageBps = 100): Promise<JupQuote> {
-  return quoteSwap(inputMint, USDC_MINT, rawAmount, slippageBps)
-}
-
 export async function swapTransaction(
   quote: JupQuote,
   userPublicKey: string,

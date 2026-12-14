@@ -34,7 +34,11 @@ async function getJson(path: string, timeoutMs = 25000): Promise<PositionsRespon
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
     const res = await fetch(`${API_URL}${path}`, { signal: ctrl.signal })
-    if (!res.ok) throw new Error(`Backend ${res.status}`)
+    if (!res.ok) {
+      // a 429 says how long to wait; withRetry honours it
+      const after = Number(res.headers?.get?.('retry-after'))
+      throw Object.assign(new Error(`Backend ${res.status}`), Number.isFinite(after) && after > 0 ? { retryAfter: after } : {})
+    }
     return assertShape(await res.json())
   } finally {
     clearTimeout(timer)
@@ -51,16 +55,20 @@ export function fetchDemo(timeoutMs?: number) {
   return getJson('/demo', timeoutMs)
 }
 
-/** Errors a retry cannot fix: a 4xx answer, a bad body, no backend set, or our own timeout. */
+/** Errors a retry cannot fix: a 4xx answer other than 429, a bad body, no backend set, or our own timeout. */
 export function isTransient(e: unknown): boolean {
   const msg = e instanceof Error ? e.message : String(e)
   if ((e as { name?: string })?.name === 'AbortError') return false
-  return !/^Backend 4\d\d$|unexpected response|is not set/.test(msg)
+  return !/^Backend 4(?!29)\d\d$|unexpected response|is not set/.test(msg)
 }
+
+/** The server said it is busy (HTTP 429). */
+export const isBusy = (e: unknown) => e instanceof Error && e.message === 'Backend 429'
 
 /**
  * Runs fn up to `tries` times, waiting 1s, 2s, ... between tries, for transient failures only. Android kills
  * an app's sockets while the wallet app is in front, so the first call after coming back can fail.
+ * A 429 waits its Retry-After (5 s if none), capped at 10 s.
  */
 export async function withRetry<T>(fn: () => Promise<T>, tries = 3, baseMs = 1000): Promise<T> {
   for (let i = 1; ; i++) {
@@ -68,7 +76,10 @@ export async function withRetry<T>(fn: () => Promise<T>, tries = 3, baseMs = 100
       return await fn()
     } catch (e) {
       if (i >= tries || !isTransient(e)) throw e
-      await new Promise((r) => setTimeout(r, baseMs * i))
+      const wait = isBusy(e)
+        ? Math.min(((e as { retryAfter?: number }).retryAfter ?? 5) * 1000, 10_000)
+        : baseMs * i
+      await new Promise((r) => setTimeout(r, wait))
     }
   }
 }

@@ -79,15 +79,6 @@ export function packTransactions(
   })
 }
 
-export function buildBurnCloseTransactions(
-  targets: CloseTarget[],
-  owner: PublicKey,
-  recentBlockhash: string,
-  perTx = PAIRS_PER_TX,
-): Transaction[] {
-  return batchTransactions(chunk(targets, perTx), owner, recentBlockhash)
-}
-
 /** Index into batch of the target that owns instruction ixIndex of its transaction. */
 export function targetAtInstruction(batch: CloseTarget[], owner: PublicKey, ixIndex: number): number {
   let seen = 0
@@ -98,12 +89,16 @@ export function targetAtInstruction(batch: CloseTarget[], owner: PublicKey, ixIn
   return -1
 }
 
+/** One transaction per batch. planBurn and the send path both build through here, so nothing oversized is signed. */
 export function batchTransactions(batches: CloseTarget[][], owner: PublicKey, recentBlockhash: string): Transaction[] {
-  return packTransactions(
+  const txs = packTransactions(
     batches.map((b) => b.flatMap((t) => burnAndCloseInstructions(t, owner))),
     owner,
     recentBlockhash,
   )
+  if (txs.some((tx) => txSize(tx) > MAX_TX_BYTES))
+    throw new Error('Burn transaction too large, nothing sent; select fewer accounts')
+  return txs
 }
 
 /** Wire size of a transaction signed only by its fee payer. */

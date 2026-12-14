@@ -36,7 +36,8 @@ export function paidLine(p: Position): string {
   if (p.cost_basis_usd == null) return 'Paid: unknown'
   if (p.basis_source === 'no_buy_on_record') return `Paid: ${basisTag(p)}` // $0 on record is not a real price
   const tag = p.basis_source === 'coingecko_wallet_pnl' ? 'est.' : basisTag(p)
-  return `Paid ~${formatUsd(p.cost_basis_usd)} · ${tag}`
+  const part = p.basis_note === 'partly_received' ? ' · cost covers the bought part only' : ''
+  return `Paid ~${formatUsd(p.cost_basis_usd)} · ${tag}${part}`
 }
 
 /** Reasons worth a line: P&L is already on the value line. */

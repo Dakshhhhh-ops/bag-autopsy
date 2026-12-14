@@ -63,6 +63,18 @@ test.each([400, 404, 422, 429, 500, 502, 503])('HTTP %i rejects with the status'
   await expect(api.fetchPositions(WALLET, 'mainnet')).rejects.toThrow(`Backend ${status}`)
 })
 
+test('a 429 carries Retry-After as retryAfter (seconds); none when the header is missing', async () => {
+  const api = loadApi('https://api.test')
+  const withHeader = (h: string | null) =>
+    ({ ...json(429, {}), headers: { get: (k: string) => (k.toLowerCase() === 'retry-after' ? h : null) } }) as unknown as Response
+  fetchMock.mockResolvedValueOnce(withHeader('7'))
+  await expect(api.fetchDemo()).rejects.toMatchObject({ message: 'Backend 429', retryAfter: 7 })
+  fetchMock.mockResolvedValueOnce(withHeader(null))
+  const e = await api.fetchDemo().catch((x: unknown) => x)
+  expect(e).toMatchObject({ message: 'Backend 429' })
+  expect((e as { retryAfter?: number }).retryAfter).toBeUndefined()
+})
+
 test.each([
   ['null', null],
   ['array', []],

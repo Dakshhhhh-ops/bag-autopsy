@@ -10,7 +10,6 @@ import {
 import {
   MAX_TX_BYTES,
   PAIRS_PER_TX,
-  buildBurnCloseTransactions,
   burnAndCloseInstructions,
   chunk,
   programIdFor,
@@ -18,6 +17,10 @@ import {
   CloseTarget,
   batchTransactions,
 } from '@/lib/burn'
+
+// buildBurnCloseTransactions had no app caller; the app path is batchTransactions(chunk(...))
+const buildBurnCloseTransactions = (ts: CloseTarget[], o: PublicKey, bh: string, perTx = PAIRS_PER_TX) =>
+  batchTransactions(chunk(ts, perTx), o, bh)
 
 const owner = Keypair.generate().publicKey
 const blockhash = Keypair.generate().publicKey.toBase58()

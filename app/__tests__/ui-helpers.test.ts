@@ -11,7 +11,7 @@ import {
   showFrozenLine,
 } from '@/lib/ui'
 import { NATIVE_MINT } from '@/lib/majors'
-import { formatSol } from '@/lib/summary'
+import { exitCostLine, formatSol } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -152,4 +152,20 @@ test('rowLines over the demo fixture: every row has at most one detail line and 
     for (const r of rowReasons(p)) expect([detail, ...more]).toContain(r)
     if (p.next_step) expect([detail, ...more]).toContain(`Next: ${p.next_step[0].toUpperCase()}${p.next_step.slice(1)}`)
   }
+})
+
+test('partly received cost says it covers the bought part only; exit-cost hero line needs > $1', () => {
+  const r = row({ cost_basis_usd: 9656, basis_source: 'coingecko_wallet_pnl' })
+  expect(paidLine({ ...r, basis_note: 'partly_received' })).toBe('Paid ~$9,656 · est. · cost covers the bought part only')
+  expect(paidLine(r)).toBe('Paid ~$9,656 · est.')
+  expect(exitCostLine({ exit_cost_usd: 812.4 })).toBe('Includes ~$812.40 lost to selling into thin pools')
+  expect(exitCostLine({ exit_cost_usd: 1 })).toBeNull()
+  expect(exitCostLine({ exit_cost_usd: null })).toBeNull()
+  expect(exitCostLine({})).toBeNull()
+})
+
+test('old payloads without the 03 fields render as before (bundled sample)', () => {
+  const data = sample as PositionsResponse
+  expect(exitCostLine(data.summary)).toBeNull()
+  for (const p of data.positions) expect(paidLine(p)).not.toContain('bought part')
 })

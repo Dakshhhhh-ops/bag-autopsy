@@ -1,8 +1,9 @@
-import { ReactNode, useEffect, useMemo, useState } from 'react'
+import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
   AppState,
   Linking,
+  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -14,8 +15,10 @@ import {
 import { Image } from 'expo-image'
 import Clipboard from '@react-native-clipboard/clipboard'
 import * as Haptics from 'expo-haptics'
+import * as Sharing from 'expo-sharing'
+import { captureRef } from 'react-native-view-shot'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js'
 import { MINT_SIZE } from '@solana/spl-token'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
@@ -23,14 +26,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { appStyles, colors, elevation, fonts, radii, space, type, verdictColor } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
 import { Attribution, Banner, Btn, Chip, Dot, Link, StatusLine, useAction } from '@/components/ui'
-import { fetchDemo, fetchPositions, SAMPLE, withRetry } from '@/lib/api'
+import { SAMPLE } from '@/lib/api'
+import { load } from '@/lib/load'
 import {
   closedAccounts,
   confirmSignatures,
   landedBurnSignatures,
   loadCloseTargets,
   planBurn,
-  positionsFromChain,
   TxResult,
 } from '@/lib/chain'
 import { MAX_BURN_SELECTION, batchTransactions, packTransactions, recoveredLamports } from '@/lib/burn'
@@ -50,6 +53,7 @@ import {
 } from '@/lib/jupiter'
 import { markSeekerAssets } from '@/lib/seeker'
 import { SeekerBadge, useSgtMints } from '@/components/seeker-badge'
+import { ToeTagCard } from '@/components/toe-tag-card'
 import { addReceipts } from '@/lib/receipts'
 import { Receipt, solscanTxUrl } from '@/lib/csv'
 import { walletErrorMessage } from '@/lib/wallet-errors'
@@ -58,23 +62,27 @@ import {
   airdropLedger,
   accountsText,
   airdropLedgerText,
+  autopsyMessage,
   burnBatchText,
   canAddToSelection,
   costCoverage,
   demoBanner,
+  exitCostLine,
   formatSol,
   formatUsd,
   isBurnable,
+  isStuck,
   needsValueConfirm,
   pnlBreakdown,
   pnlHero,
   rentHeroLine,
   shareText,
+  signatureFrom,
   sinceLanded,
   valueConfirmTitle,
 } from '@/lib/summary'
 import { LOADING_LINES, burnResultLine, deadBagsToSelect, deadRentLamports, rentLamports, rowLines } from '@/lib/ui'
-import { DataSource, Network, Position, PositionsResponse } from '@/lib/types'
+import { Network, Position } from '@/lib/types'
 import { ellipsify } from '@/utils/ellipsify'
 
 const sol = (lamports: number) => formatSol(lamports / LAMPORTS_PER_SOL)
@@ -82,26 +90,40 @@ type BurnResult = { lamports: number; closed: number; txs: TxResult[]; network: 
 
 export default function PositionsScreen() {
   const { mode, address } = useLocalSearchParams<{ mode: 'wallet' | 'xray' | 'demo'; address?: string }>()
-  const { account, connection, signAndSendTransactions } = useMobileWallet()
+  const { account, connection, signAndSendTransactions, signMessages } = useMobileWallet()
   const { network } = useNetwork()
   const wallet =
     mode === 'demo' ? null : mode === 'wallet' ? (account?.publicKey.toBase58() ?? null) : (address ?? null)
 
-  const qc = useQueryClient()
   const queryKey = ['positions', mode, wallet, network]
+  // fresh=1 skips the backend cache and costs more rate limit: only a pull or the reload after a sell, burn or mint
+  // sets it; automatic retries never do
+  const freshNext = useRef(false)
   const q = useQuery({
     queryKey,
-    // Any reload of a report already on screen (pull, or after a sell or burn) must not get the cached copy.
-    queryFn: () => load(wallet, network, connection, qc.getQueryData(queryKey) !== undefined),
+    queryFn: () => {
+      const fresh = freshNext.current
+      freshNext.current = false
+      return load(wallet, network, connection, fresh)
+    },
     // the demo shows its bundled copy at once, then swaps in /demo when it answers
     placeholderData: mode === 'demo' ? { data: SAMPLE, source: 'sample' as const } : undefined,
     // a wallet or X-ray report never loads the demo just because no address is known yet
     enabled: mode === 'demo' || !!wallet,
   })
+  const refetchFresh = () => {
+    freshNext.current = true
+    return q.refetch()
+  }
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const { busy, status, setStatus, run } = useAction(network)
   const [burnResult, setBurnResult] = useState<BurnResult | null>(null)
+  // toe tag: the share card, optionally signed by the connected wallet
+  const [tagOpen, setTagOpen] = useState(false)
+  const [signedLine, setSignedLine] = useState<string | null>(null)
+  const [cardWidth, setCardWidth] = useState(0)
+  const cardRef = useRef<ComponentRef<typeof View>>(null)
   const router = useRouter()
   const insets = useSafeAreaInsets()
   // loading copy moves on every 4s and stops on the last line
@@ -117,6 +139,7 @@ export default function PositionsScreen() {
 
   const data = q.data?.data
   const source = q.data?.source
+  const busy429 = q.data?.reason === 'busy'
   // A wallet report that fell back to the demo (network down right after the wallet app): try again by
   // itself once the app is in front, and once after a few seconds. Pull to refresh still works.
   const fellBack = mode !== 'demo' && !!wallet && (source === 'sample' || source === 'chain')
@@ -131,6 +154,18 @@ export default function PositionsScreen() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fellBack])
+  // First tap on a big wallet: airdrop values that timed out are filled in by the backend's background lookups,
+  // so reload once (not fresh) after 6 s. At most once per wallet and network on this screen.
+  const refilled = useRef<string | null>(null)
+  const timedOut = source === 'api' && !!data?.positions.some((p) => p.basis_note === 'timed_out')
+  useEffect(() => {
+    const key = `${wallet}:${network}`
+    if (!timedOut || refilled.current === key) return
+    refilled.current = key
+    const timer = setTimeout(() => void q.refetch(), 6000)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timedOut, wallet, network])
   // SKR and SGTs are KEEP whatever the market data says; SKR is marked even if the SGT lookup fails.
   const sgtMints = useSgtMints(wallet, network).data
   const rows = useMemo(
@@ -279,7 +314,7 @@ export default function PositionsScreen() {
     )
     setHidden((h) => new Set([...h, ...closed]))
     setSelected(new Set())
-    void q.refetch()
+    void refetchFresh()
     const back = recoveredLamports(targets, closed, results.length)
     if (closed.size) {
       setBurnResult({ lamports: back, closed: closed.size, txs: results, network })
@@ -361,7 +396,7 @@ export default function PositionsScreen() {
       { blockhash: tx.message.recentBlockhash, lastValidBlockHeight },
       [{ to, wallet: owner.toBase58() }],
     )
-    void q.refetch()
+    void refetchFresh()
     if (failed) throw new Error(`Swap did not go through (${failed.error}). Signature ${ellipsify(sig, 6)}`)
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     const left = await connection
@@ -375,6 +410,41 @@ export default function PositionsScreen() {
         { text: 'Close it', onPress: () => void run('Burn & close', () => doBurn([{ ...p, raw_amount: '0' }])) },
       ])
     return `Sold ${p.symbol} for ${to}. Signature ${ellipsify(sig, 6)}`
+  }
+
+  function openTag() {
+    setSignedLine(null) // a signature belongs to the report it was made for
+    setTagOpen(true)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
+  }
+
+  async function signTag() {
+    if (!data) return
+    const bytes = new TextEncoder().encode(autopsyMessage(data, rows))
+    let signed: Uint8Array
+    try {
+      signed = await signMessages(bytes)
+    } catch {
+      setStatus({ ok: false, text: 'Not signed. You can still share it unsigned.', action: 'Sign' })
+      return
+    }
+    const sig = signatureFrom(signed, bytes.length)
+    setSignedLine(`Signed by ${ellipsify(data.wallet, 4)} · sig ${btoa(String.fromCharCode(...sig)).slice(0, 6)}…`)
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    return 'Signed by your wallet. Nothing was sent and no SOL was spent.'
+  }
+
+  async function shareTag() {
+    if (!data) return
+    const text = () => Share.share({ message: shareText(data, rows, mode === 'wallet') })
+    try {
+      const uri = await captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile' })
+      if (await Sharing.isAvailableAsync())
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share your bag autopsy' })
+      else await text()
+    } catch {
+      await text() // no image (capture or share sheet failed): the text version still goes out
+    }
   }
 
   async function mintTestBags() {
@@ -392,6 +462,7 @@ export default function PositionsScreen() {
       groups.map((g) => g.length),
       bh,
     )
+    freshNext.current = true
     await q.refetch()
     if (failed.length)
       throw new Error(`${failed.length} of ${sigs.length} mint transactions failed. Refresh and check.`)
@@ -421,6 +492,8 @@ export default function PositionsScreen() {
   }
 
   const isDemo = mode === 'demo' || source === 'sample'
+  // only the connected wallet's own report can be signed (the demo and an X-ray are not yours)
+  const ownReport = mode === 'wallet' && !isDemo && !!data && account?.publicKey.toBase58() === data.wallet
   const deadToSelect = deadBagsToSelect(rows, selected)
   const byVerdict = (v: Position['verdict']) => rows.filter((p) => p.verdict === v)
   const rowProps = (p: Position) => ({
@@ -450,7 +523,7 @@ export default function PositionsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={q.isFetching}
-            onRefresh={() => void q.refetch()}
+            onRefresh={() => void refetchFresh()}
             tintColor={colors.lamp}
             colors={[colors.tagInk]}
             progressBackgroundColor={colors.lamp}
@@ -459,11 +532,21 @@ export default function PositionsScreen() {
       >
         {data && isDemo ? (
           <Banner>
-            {mode === 'demo' ? '' : 'Could not read this wallet. Showing the demo report instead: '}
+            {mode === 'demo'
+              ? ''
+              : busy429
+                ? 'Server busy. Showing the demo report instead: '
+                : 'Could not read this wallet. Showing the demo report instead: '}
             {demoBanner(data, source === 'sample')}
           </Banner>
         ) : null}
-        {source === 'chain' ? <Banner>Backend unreachable: read straight from chain, no market data.</Banner> : null}
+        {source === 'chain' ? (
+          <Banner>
+            {busy429
+              ? 'Server busy, showing on-chain data only. Pull to try again.'
+              : 'Backend unreachable: read straight from chain, no market data.'}
+          </Banner>
+        ) : null}
         {mode === 'wallet' && !account ? (
           <Banner tone="danger">Wallet not connected. Go back and connect.</Banner>
         ) : null}
@@ -556,6 +639,9 @@ export default function PositionsScreen() {
                     {hero.big}
                   </Text>
                   <Text style={appStyles.text}>{hero.label}</Text>
+                  {exitCostLine(data.summary) ? (
+                    <Text style={appStyles.muted}>{exitCostLine(data.summary)}</Text>
+                  ) : null}
                   {ledger ? <Text style={appStyles.muted}>{airdropLedgerText(ledger)}</Text> : null}
                   <View style={[appStyles.divider, { marginVertical: space.xs }]} />
                   <Text style={[appStyles.text, { fontFamily: fonts.sansSemi }]}>{rentHeroLine(data.summary)}</Text>
@@ -631,10 +717,17 @@ export default function PositionsScreen() {
                   render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
                 />
                 <Section
-                  title="Needs review"
+                  title="Stuck: pool too thin to sell"
                   verdict="REVIEW"
-                  collapsedHint="Cost unknown, so we will not guess. Tap to see them."
-                  rows={byVerdict('REVIEW')}
+                  collapsedHint="At a loss, and the pool is too thin to sell into. Tap to see them."
+                  rows={byVerdict('REVIEW').filter(isStuck)}
+                  render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
+                />
+                <Section
+                  title="Needs a look"
+                  verdict="REVIEW"
+                  collapsedHint="Some data is missing, so we will not guess. Tap to see them."
+                  rows={byVerdict('REVIEW').filter((p) => !isStuck(p))}
                   render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
                 />
                 <Section
@@ -675,22 +768,56 @@ export default function PositionsScreen() {
                 {kitStatus ? <StatusLine status={status} /> : null}
               </View>
             ) : null}
-            {source !== 'sample' && mode !== 'demo' ? (
-              <Btn
-                title={mode === 'wallet' ? 'Share my autopsy' : 'Share this autopsy'}
-                kind="ghost"
-                onPress={() =>
-                  void run('Share', async () => {
-                    await Share.share({ message: shareText(data, rows, mode === 'wallet') })
-                  })
-                }
-              />
-            ) : null}
+            <Btn
+              title="Toe tag"
+              label="Toe tag: share this autopsy as an image card"
+              kind="ghost"
+              onPress={openTag}
+            />
             {source === 'api' || data.snapshot ? <Attribution /> : null}
           </>
         ) : null}
       </ScrollView>
 
+      {data ? (
+        <Modal animationType="slide" transparent={false} visible={tagOpen} onRequestClose={() => setTagOpen(false)}>
+          <ScrollView
+            style={appStyles.screen}
+            contentContainerStyle={[
+              appStyles.scroll,
+              { paddingTop: space.m + insets.top, paddingBottom: space.xl + insets.bottom, gap: space.s },
+            ]}
+          >
+            <Text style={appStyles.label} accessibilityRole="header">
+              Toe tag
+            </Text>
+            <View onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}>
+              {cardWidth ? (
+                <ToeTagCard
+                  ref={cardRef}
+                  data={data}
+                  rows={rows}
+                  width={cardWidth}
+                  label={demoBanner(data, source === 'sample')}
+                  signedLine={signedLine}
+                />
+              ) : null}
+            </View>
+            {status?.action === 'Sign' || status?.action === 'Share' ? <StatusLine status={status} /> : null}
+            {ownReport && !signedLine ? (
+              <Btn
+                title="Sign with your wallet (free)"
+                label="Sign this autopsy with your wallet. Free, not a transaction."
+                kind="ghost"
+                busy={busy === 'Sign'}
+                onPress={() => void run('Sign', signTag)}
+              />
+            ) : null}
+            <Btn title="Share" label="Share the toe tag image" busy={busy === 'Share'} onPress={() => void run('Share', shareTag)} />
+            <Btn title="Close" kind="ghost" onPress={() => setTagOpen(false)} />
+          </ScrollView>
+        </Modal>
+      ) : null}
       {canAct && selectedRows.length ? (
         <View style={[styles.dock, { paddingBottom: space.xl + insets.bottom }]}>
           <Btn
@@ -946,30 +1073,3 @@ const styles = StyleSheet.create({
     ...elevation.bar,
   },
 })
-
-/** api -> chain (wallets only) -> bundled sample, each labelled by source. */
-async function load(
-  wallet: string | null,
-  network: Network,
-  connection: import('@solana/web3.js').Connection,
-  fresh = false,
-): Promise<{ data: PositionsResponse; source: DataSource }> {
-  if (!wallet) {
-    try {
-      const data = await fetchDemo(60_000)
-      return { data, source: data.sample_data ? 'sample' : 'api' }
-    } catch {
-      return { data: SAMPLE, source: 'sample' }
-    }
-  }
-  try {
-    return { data: await withRetry(() => fetchPositions(wallet, network, fresh)), source: 'api' }
-  } catch {
-    try {
-      const owner = new PublicKey(wallet)
-      return { data: await withRetry(() => positionsFromChain(connection, owner, network)), source: 'chain' }
-    } catch {
-      return { data: SAMPLE, source: 'sample' }
-    }
-  }
-}

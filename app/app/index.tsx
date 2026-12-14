@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -13,6 +13,7 @@ import { Btn, Dot, StatusLine, useAction } from '@/components/ui'
 import { ToeTag } from '@/components/toe-tag'
 import { ellipsify } from '@/utils/ellipsify'
 import { PositionsResponse } from '@/lib/types'
+import { API_URL } from '@/lib/api'
 import sample from '@/fixtures/sample.json'
 
 // "real" only when the bundled demo is a dated snapshot; the made-up example says so
@@ -30,6 +31,10 @@ export default function HomeScreen() {
     setAddressError('')
   }
   const { busy, status, run } = useAction(network)
+  // Render's free tier sleeps; this wakes it while the user reads the home screen. /health is not rate limited.
+  useEffect(() => {
+    if (API_URL) fetch(`${API_URL}/health`).catch(() => {})
+  }, [])
 
   function xray() {
     const a = address.trim()
@@ -63,11 +68,11 @@ export default function HomeScreen() {
 
         <View style={[appStyles.hero, { gap: space.m, paddingBottom: space.xl }]}>
           <Text style={styles.headline}>
-            Find the dead bags in your wallet. <Text style={{ color: colors.lamp }}>Get your SOL back.</Text>
+            What your bags cost you. <Text style={{ color: colors.lamp }}>What you can still get back.</Text>
           </Text>
           <Text style={appStyles.text}>
-            We price every token, show what you paid, and close the dead ones for rent. Airdrops are priced the day they
-            landed. You approve every transaction.
+            We price every token against what you paid, show which losses the pool can actually take, and close the dead
+            ones for rent. You approve every transaction.
           </Text>
           <View style={appStyles.divider} />
           <ToeTag text={REAL_DEMO ? 'Real mainnet wallet' : 'Example data'} ring={colors.lamp} />

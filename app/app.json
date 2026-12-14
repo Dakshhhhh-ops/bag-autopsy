@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bag Autopsy",
     "slug": "bag-autopsy",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bagautopsy",
@@ -22,7 +22,7 @@
       ],
       "predictiveBackGestureEnabled": false,
       "package": "com.dakshwadhwa.bagautopsy",
-      "versionCode": 8
+      "versionCode": 9
     },
     "web": {
       "output": "static",
@@ -51,7 +51,8 @@
         }
       ],
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-sharing"
     ],
     "experiments": {
       "reactCompiler": true,
