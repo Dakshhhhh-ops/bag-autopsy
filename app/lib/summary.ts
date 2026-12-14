@@ -320,7 +320,7 @@ const isLoser = (p: Position) =>
   p.value_usd < (p.cost_basis_usd as number) &&
   p.raw_amount !== '0'
 
-/** Held bags worth less than they cost, and how many of those the backend says can still be sold. */
+/** Held bags worth less than they cost, and how many of those the backend marks SELL. */
 export function exitReality(rows: Position[]): { losers: number; sellable: number } {
   const losers = rows.filter(isLoser)
   return { losers: losers.length, sellable: losers.filter((p) => p.verdict === 'SELL').length }
@@ -348,7 +348,7 @@ export function toeTagLines(
   const ledger = airdropLedger(rows)
   const dead = data.summary.dead_count
   const lines = [
-    ...(losers ? [`${sellable} of ${losers} can still be sold`] : []),
+    ...(losers ? [`${sellable} of ${losers} worth selling`] : []),
     ...(ledger ? [airdropLedgerText(ledger)] : []),
     ...(dead > 0
       ? [`${dead} dead account${dead === 1 ? '' : 's'} · ~${formatSol(data.summary.rent_reclaimable_sol)} SOL rent back`]

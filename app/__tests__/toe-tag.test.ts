@@ -41,7 +41,7 @@ test('the Stuck / Needs a look split does not change which rows are burnable', (
 test('toe tag lines on the demo', () => {
   const t = toeTagLines(data, rows)
   expect(t.hero).toBe(pnlText(pnlBreakdown(rows)))
-  expect(t.lines[0]).toBe('1 of 6 can still be sold')
+  expect(t.lines[0]).toBe('1 of 6 worth selling')
   expect(t.lines.at(-1)).toMatch(/^17 dead accounts · ~[\d.]+ SOL rent back$/)
   expect(t.chips.every((c) => c.n > 0)).toBe(true)
   const order = ['SELL', 'STUCK', 'BURN', 'KEEP', 'LOOK']

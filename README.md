@@ -2,7 +2,7 @@
 
 The post-mortem for your Solana bags, on your phone. For every memecoin and airdrop in your wallet it shows what you paid (CoinGecko wallet PnL), what it was worth the day it landed (pool OHLCV at that minute), and what the pool will really pay you now (CoinGecko pool reserve, not the paper price).
 
-**On a real mainnet wallet, NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost. Their pools would pay out about $1,507. Bag Autopsy prices the exit, not the paper: on that wallet 6 bags are down $32,610, only one (W) can still be sold, 4 are stuck in pools too thin to sell into, and 17 dead accounts hold about 0.0341 SOL of rent.**
+**On a real mainnet wallet, NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost. Their pools would pay out about $1,507. Bag Autopsy prices the exit, not the paper: on that wallet 6 bags are down $32,610, only one (W) is worth selling, 4 are stuck in pools too thin to sell into, and 17 dead accounts hold about 0.0341 SOL of rent.**
 
 Then act on it: sell what can be sold through Jupiter (to USDC or SKR), and burn and close the dead accounts for their rent. Every step is signed in your own wallet over Mobile Wallet Adapter (Seed Vault on Seeker). Not tax or financial advice.
 
