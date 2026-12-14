@@ -1,6 +1,6 @@
 # Solana dApp Store: submission checklist
 
-Everything for the listing is in `dapp-store/` (`config.yaml` holds every text field, `media/` holds the images). Nothing has been published, minted or paid for. Checked 12 Dec 2026; versions updated 14 Dec 2026 for the v1.0.5 release (`version` 1.0.5, `versionCode` 6).
+Everything for the listing is in `dapp-store/` (`config.yaml` holds every text field, `media/` holds the images). Nothing has been published, minted or paid for. Checked 12 Dec 2026; versions updated 14 Dec 2026 for the v1.0.6 release (`version` 1.0.6, `versionCode` 7).
 
 Sources:
 - Submit a New App: https://docs.solanamobile.com/dapp-store/submit-new-app
@@ -36,14 +36,14 @@ Fund the publisher wallet with **0.05 SOL** for the first app plus release. Add 
   - https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html
   - https://dakshhhhh-ops.github.io/bag-autopsy/terms.html
 - [x] `python dapp-store/check_media.py` prints `OK` (14 Dec 2026) (icon 512x512 opaque, banner 1200x600, feature graphic 1200x1200, 4 to 8 screenshots, same size, 9:16, at least 1080 px, under 3 MB).
-- [ ] Re-check the 6 screenshots against the v1.0.5 build. If any screen changed, retake it, then rebuild the padded copy (see "Screenshots" below).
+- [ ] Re-check the 6 screenshots against the v1.0.6 build. If any screen changed, retake it, then rebuild the padded copy (see "Screenshots" below).
 
 ## 2. The APK
 
 - [ ] Build: `cd app && eas build --platform android --profile dapp-store` (EAS Cloud; Windows can't build locally). Profile gives an APK, not an AAB.
-- [x] `app/app.json`: `version` 1.0.5, `android.versionCode` 6 (matches `dapp-store/config.yaml`). Every later upload needs a higher `versionCode` and `version`.
-- [ ] `apksigner verify --print-certs bag-autopsy-v1.0.5.apk`. The cert must not be "Android Debug". Write the `Signer #1 certificate SHA-256 digest` here: `TODO_CERT_SHA256`. Every future release must use this same key (EAS keeps it: `eas credentials -p android`; download a backup and keep it outside the repo).
-- [ ] Contains `arm64-v8a` (`unzip -l bag-autopsy-v1.0.5.apk | grep arm64-v8a`). Under 2 GB.
+- [x] `app/app.json`: `version` 1.0.6, `android.versionCode` 7 (matches `dapp-store/config.yaml`). Every later upload needs a higher `versionCode` and `version`.
+- [ ] `apksigner verify --print-certs bag-autopsy-v1.0.6.apk`. The cert must not be "Android Debug". Write the `Signer #1 certificate SHA-256 digest` here: `TODO_CERT_SHA256`. Every future release must use this same key (EAS keeps it: `eas credentials -p android`; download a backup and keep it outside the repo).
+- [ ] Contains `arm64-v8a` (`unzip -l bag-autopsy-v1.0.6.apk | grep arm64-v8a`). Under 2 GB.
 - [ ] Android levels (Expo SDK 58 / React Native 0.88 defaults): minSdk 24, targetSdk 36. The dApp Store docs set no targetSdk rule.
 - [ ] Install the exact APK on a phone and run the testing steps in `config.yaml` (`testing_instructions`) once.
 

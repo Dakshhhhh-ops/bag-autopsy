@@ -30,8 +30,8 @@ app:
 
 release:
   address: ""                                # Release NFT mint; filled on submit
-  version_name: 1.0.5                        # app/app.json expo.version
-  version_code: 6                            # app/app.json android.versionCode; bump for every upload
+  version_name: 1.0.6                        # app/app.json expo.version
+  version_code: 7                            # app/app.json android.versionCode; bump for every upload
   media:
     - purpose: icon
       uri: media/icon-512.png                # 512 x 512, opaque
@@ -55,7 +55,7 @@ release:
       uri: media/screenshot-6-receipts.png
   files:
     - purpose: install
-      uri: "../../ba-apk/bag-autopsy-v1.0.5.apk"  # signed release APK kept outside the repo
+      uri: "../../ba-apk/bag-autopsy-v1.0.6.apk"  # signed release APK kept outside the repo
   catalog:
     en-US:
       name: >-
