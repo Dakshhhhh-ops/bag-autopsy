@@ -63,7 +63,7 @@ export function Btn({
 }
 
 /** The verdict as a manila toe tag: punched hole ringed in the verdict colour, mono ink. */
-export function Chip({ verdict }: { verdict: Verdict }) {
+export function Chip({ verdict }: { verdict: Verdict | 'STUCK' }) {
   return (
     <View
       style={{

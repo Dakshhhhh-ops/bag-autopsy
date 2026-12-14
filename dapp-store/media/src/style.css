@@ -1,0 +1,24 @@
+@font-face { font-family: IS; src: url("../../../app/assets/fonts/InstrumentSans-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: IS; src: url("../../../app/assets/fonts/InstrumentSans-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: Mono; src: url("../../../app/assets/fonts/IBMPlexMono-Medium.ttf"); font-weight: 500; }
+html, body { margin: 0; overflow: hidden; background: #07090C; }
+.room { position: absolute; inset: 0; }
+.cone { position: absolute; background: linear-gradient(180deg, rgba(244,233,207,.20), rgba(244,233,207,.03) 85%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(8px); }
+.lamp { position: absolute; width: 120px; height: 44px; border-radius: 0 0 60px 60px;
+  background: linear-gradient(#232931, #8E98A2); box-shadow: 0 18px 50px rgba(244,233,207,.6); }
+.string { position: absolute; width: 3px; background: #E6D9B8; transform-origin: top; }
+.tag { position: absolute; width: 520px; height: 300px; transform: rotate(-5deg);
+  background: linear-gradient(160deg, #EFE4C6, #E6D9B8 55%, #D4C59F);
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 82%, 0 18%);
+  box-shadow: 0 30px 60px rgba(0,0,0,.6); color: #1B1813; font-family: Mono, monospace; }
+.hole { position: absolute; left: 28px; top: 132px; width: 34px; height: 34px; border-radius: 50%;
+  background: #07090C; box-shadow: 0 0 0 8px #C9B98F; }
+.sym { position: absolute; left: 104px; top: 14px; font-family: IS; font-weight: 600; font-size: 110px; line-height: 1; letter-spacing: -2px; }
+.rule { position: absolute; left: 104px; right: 28px; top: 134px; border-top: 3px solid #1B1813; }
+.row { position: absolute; left: 104px; font-size: 50px; letter-spacing: 1px; }
+.paid { top: 150px; } .worth { top: 220px; color: #B3261E; }
+.label { font-family: Mono; font-weight: 500; font-size: 22px; letter-spacing: 4px; color: #AEB7C0; text-transform: uppercase; }
+.title { font-family: IS; font-weight: 600; color: #ECEEF0; letter-spacing: -3px; line-height: .95; }
+.sub { font-family: IS; font-weight: 400; color: #939DA8; line-height: 1.2; }
+.sub b { font-weight: 400; color: #F4E9CF; }

@@ -36,7 +36,7 @@ Fund the publisher wallet with **0.05 SOL** for the first app plus release. Add 
   - https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html
   - https://dakshhhhh-ops.github.io/bag-autopsy/terms.html
 - [x] `python dapp-store/check_media.py` prints `OK` (14 Dec 2026) (icon 512x512 opaque, banner 1200x600, feature graphic 1200x1200, 4 to 8 screenshots, same size, 9:16, at least 1080 px, under 3 MB).
-- [ ] Re-check the 6 screenshots against the v1.0.8 build. If any screen changed, retake it, then rebuild the padded copy (see "Screenshots" below).
+- [x] Re-check the 6 screenshots against the v1.0.8 build (15 Dec 2026): the UI was redesigned, so all 6 were replaced with v1.0.8 emulator captures, and the banner and feature graphic were redrawn in the new design. `check_media.py` prints `OK` (15 Dec 2026).
 
 ## 2. The APK
 
@@ -82,7 +82,9 @@ UNCERTAIN: the docs don't say the CLI `--keypair` must be the publisher wallet, 
 
 ## Screenshots
 
-`dapp-store/media/screenshot-1..6` are `docs/img/` 01-home, 02-demo-report, 03-xray, 05-test-bags, 06-burn-confirm and 08-receipts (1080 x 2424 phone captures), centred on the app background colour to 1368 x 2432, exactly 9:16. The guidelines say the first preview must be 9:16 or 16:9 and the rest must match it; the phone's own 1080 x 2424 is about 20:9. UNCERTAIN whether the portal rejects 20:9; the padded copies avoid the question. Optional: a preview video, .mp4 up to 30 MB.
+`dapp-store/media/screenshot-1..6` are `video/qa/v108/` 01-home, 02-demo-top, 03-demo-stuck, 05-demo-toetag, 14-burn-result and 15-receipts (1080 x 2424 emulator captures of the v1.0.8 build, 15 Dec 2026; status bar as captured, not demo mode), centred on the app background colour `#07090C` to 1368 x 2432, exactly 9:16. The guidelines say the first preview must be 9:16 or 16:9 and the rest must match it; the phone's own 1080 x 2424 is about 20:9. UNCERTAIN whether the portal rejects 20:9; the padded copies avoid the question. Optional: a preview video, .mp4 up to 30 MB.
+
+The banner and feature graphic are rendered from `dapp-store/media/src/banner.html` and `feature.html` (fonts from `app/assets/fonts`): from `video/`, `npx --no-install playwright screenshot --channel msedge --viewport-size=1200,600 file:///C:/dev/bag-autopsy/dapp-store/media/src/banner.html ../dapp-store/media/banner-1200x600.png` (use 1200,1200 and `feature-graphic-1200x1200.png` for the other). The command writes the PNG and then may not exit; stop it after "Capturing screenshot".
 
 ## Review risks (Publisher Policy)
 

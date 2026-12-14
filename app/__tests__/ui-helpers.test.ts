@@ -11,7 +11,7 @@ import {
   showFrozenLine,
 } from '@/lib/ui'
 import { NATIVE_MINT } from '@/lib/majors'
-import { exitCostLine, formatSol } from '@/lib/summary'
+import { exitCostLine, formatSol, stuckNextStep } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -150,7 +150,9 @@ test('rowLines over the demo fixture: every row has at most one detail line and 
     expect(more).not.toContain(detail)
     expect([detail, ...more]).toContain(paidLine(p))
     for (const r of rowReasons(p)) expect([detail, ...more]).toContain(r)
-    if (p.next_step) expect([detail, ...more]).toContain(`Next: ${p.next_step[0].toUpperCase()}${p.next_step.slice(1)}`)
+    // a stuck row's step is what selling costs (v1.0.9); every other row keeps the backend's step
+    const step = stuckNextStep(p) ?? p.next_step
+    if (step) expect([detail, ...more]).toContain(`Next: ${step[0].toUpperCase()}${step.slice(1)}`)
   }
 })
 
@@ -166,6 +168,8 @@ test('partly received cost says it covers the bought part only; exit-cost hero l
 
 test('old payloads without the 03 fields render as before (bundled sample)', () => {
   const data = sample as PositionsResponse
-  expect(exitCostLine(data.summary)).toBeNull()
+  expect(exitCostLine({ ...data.summary, exit_cost_usd: undefined })).toBeNull()
+  // the demo now carries the backend's exit cost (v1.0.9)
+  expect(exitCostLine(data.summary)).toBe('Includes ~$12,075 lost to selling into thin pools')
   for (const p of data.positions) expect(paidLine(p)).not.toContain('bought part')
 })

@@ -3,14 +3,22 @@ import { Keypair } from '@solana/web3.js'
 import { ed25519 } from '@noble/curves/ed25519'
 import {
   autopsyMessage,
+  chipVerdict,
   exitReality,
   isBurnable,
   isStuck,
   pnlBreakdown,
-  pnlText,
+  shareText,
   signatureFrom,
+  signatureText,
+  signedByLine,
+  signedShareText,
+  stuckNextStep,
+  toeTagA11y,
+  toeTagHero,
   toeTagLines,
 } from '@/lib/summary'
+import { rowLines } from '@/lib/ui'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -40,8 +48,10 @@ test('the Stuck / Needs a look split does not change which rows are burnable', (
 
 test('toe tag lines on the demo', () => {
   const t = toeTagLines(data, rows)
-  expect(t.hero).toBe(pnlText(pnlBreakdown(rows)))
-  expect(t.lines[0]).toBe('1 of 6 worth selling')
+  expect(t.hero).toBe('-$32,610 on 6 bags')
+  expect(t.lines[0]).toBe('Net -$32,421 with 3 in profit')
+  expect(t.lines[1]).toBe('1 of 6 worth selling')
+  for (const l of [t.hero, ...t.lines]) expect(l).not.toMatch(/^\s*·|·\s*$/)
   expect(t.lines.at(-1)).toMatch(/^17 dead accounts · ~[\d.]+ SOL rent back$/)
   expect(t.chips.every((c) => c.n > 0)).toBe(true)
   const order = ['SELL', 'STUCK', 'BURN', 'KEEP', 'LOOK']
@@ -94,4 +104,75 @@ test('round trip: a wallet-style signed payload verifies against the wallet key'
   const sig = ed25519.sign(msg, kp.secretKey.slice(0, 32))
   const sigOut = signatureFrom(new Uint8Array([...msg, ...sig]), msg.length)
   expect(ed25519.verify(sigOut, msg, kp.publicKey.toBytes())).toBe(true)
+})
+
+test('toe tag hero is one short line; net and profit go below it', () => {
+  const b = (losers: number, loss: number, winners: number, net: number) => ({ losers, loss, winners, net })
+  expect(toeTagHero(b(2, -15, 0, -15))).toEqual({ hero: '-$15.00 on 2 bags', detail: null })
+  expect(toeTagHero(b(1, -15, 2, 5))).toEqual({ hero: '-$15.00 on 1 bag', detail: 'Net $5.00 with 2 in profit' })
+  expect(toeTagHero(b(0, 0, 1, 20))).toEqual({ hero: 'Up $20.00 on 1 bag', detail: null })
+  expect(toeTagHero(null)).toEqual({ hero: 'Profit/loss: unknown', detail: null })
+  expect(toeTagHero(b(1, -0.3, 1, -0.1))).toEqual({ hero: 'Profit/loss: unknown', detail: null }) // under $1: no claim
+  expect(toeTagHero(pnlBreakdown(rows)).hero).not.toContain('·')
+})
+
+test('stuck rows show a STUCK chip; the verdict data and burnability stay the same', () => {
+  const before = rows.map((p) => ({ v: p.verdict, b: isBurnable(p) }))
+  expect(rows.filter((p) => chipVerdict(p) === 'STUCK').map((p) => p.symbol)).toEqual(rows.filter(isStuck).map((p) => p.symbol))
+  expect(chipVerdict(bySymbol('NOAH'))).toBe('STUCK')
+  expect(bySymbol('NOAH').verdict).toBe('REVIEW')
+  expect(chipVerdict(bySymbol('GG'))).toBe('REVIEW')
+  expect(chipVerdict(bySymbol('W'))).toBe('SELL')
+  expect(rows.map((p) => ({ v: p.verdict, b: isBurnable(p) }))).toEqual(before)
+})
+
+test('stuck Next line names what selling costs, from the row\'s own exit impact', () => {
+  expect(stuckNextStep(bySymbol('NOAH'))).toBe('Selling now would cost about 99% to the pool')
+  expect(stuckNextStep(bySymbol('PERRY'))).toBe('Selling now would cost about 5% to the pool')
+  const all = (p: Position) => [rowLines(p).detail, ...rowLines(p).more]
+  expect(all(bySymbol('NOAH'))).toContain('Next: Selling now would cost about 99% to the pool')
+  expect(all(bySymbol('PERRY'))).toContain('Next: Selling now would cost about 5% to the pool')
+  for (const p of rows.filter(isStuck)) expect(all(p).join('\n')).not.toContain('check again before selling')
+  expect(stuckNextStep({ ...bySymbol('NOAH'), exit_impact_pct: 99.7 })).toBe('Selling now would cost over 99% to the pool')
+  expect(stuckNextStep({ ...bySymbol('NOAH'), exit_impact_pct: 0.2 })).toBe('Selling now would cost under 1% to the pool')
+  // no impact: the backend's step stays
+  const noImpact = { ...bySymbol('NOAH'), exit_impact_pct: null }
+  expect(stuckNextStep(noImpact)).toBeNull()
+  expect(all(noImpact)).toContain('Next: No one traded it today; check again before selling')
+  // not stuck: unchanged
+  expect(stuckNextStep(bySymbol('GG'))).toBeNull()
+  expect(all(bySymbol('GG'))).toContain('Next: No one traded it today; check again before selling')
+})
+
+test('toe tag a11y label: hero, lines, chip counts and footer, no double periods', () => {
+  const t = toeTagLines(data, rows)
+  const label = toeTagA11y(t, 'Signed by ' + data.wallet)
+  expect(label.startsWith('-$32,610 on 6 bags. Net -$32,421 with 3 in profit. 1 of 6 worth selling. ')).toBe(true)
+  expect(label).toContain('. SELL 1, STUCK 4, BURN 17, KEEP 4, LOOK 15. ')
+  expect(label.endsWith(`Signed by ${data.wallet}`)).toBe(true)
+  expect(label).not.toMatch(/\.\./)
+  expect(toeTagA11y({ hero: 'A.', lines: ['b.', 'c'], chips: [] }, 'Footer.')).toBe('A. b. c. Footer')
+})
+
+test('signature text is the full base64 signature; share text carries what a verifier needs', () => {
+  const kp = Keypair.generate()
+  const msg = autopsyMessage(data, rows)
+  const sig = ed25519.sign(new TextEncoder().encode(msg), kp.secretKey.slice(0, 32))
+  const text = signatureText(sig)
+  expect(text).toHaveLength(88)
+  expect(Uint8Array.from(atob(text), (c) => c.charCodeAt(0))).toEqual(sig)
+  expect(signedByLine(data.wallet)).toBe(`Signed by ${data.wallet}`)
+
+  const share = signedShareText(data, rows, true, { by: data.wallet, sig: text })
+  expect(share.startsWith(shareText(data, rows, true))).toBe(true)
+  expect(share).toContain(`Signed by ${data.wallet}`)
+  expect(share).toContain(msg)
+  expect(share).toContain(text)
+  expect(share).toContain('Nothing was sent and no SOL was spent.')
+  expect(signedShareText(data, rows, true, null)).toBe(shareText(data, rows, true))
+  // a verifier can rebuild the bytes from the share text alone
+  const shared = share.split('Signed message:\n')[1].split('\nSignature (ed25519, base64): ')
+  expect(shared[0]).toBe(msg)
+  const sigBack = Uint8Array.from(atob(shared[1].split('\n')[0]), (c) => c.charCodeAt(0))
+  expect(ed25519.verify(sigBack, new TextEncoder().encode(shared[0]), kp.publicKey.toBytes())).toBe(true)
 })

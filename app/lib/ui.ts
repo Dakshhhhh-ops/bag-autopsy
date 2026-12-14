@@ -1,5 +1,14 @@
 import { NATIVE_MINT } from './majors'
-import { accountsText, basisTag, formatUsd, isBurnable, marketLine, needsValueConfirm, reserveLine } from './summary'
+import {
+  accountsText,
+  basisTag,
+  formatUsd,
+  isBurnable,
+  marketLine,
+  needsValueConfirm,
+  reserveLine,
+  stuckNextStep,
+} from './summary'
 import { Position } from './types'
 
 // rent-exempt minimum of a plain 165-byte token account
@@ -66,7 +75,9 @@ export function marketDetail(p: Position): string | null {
  * they cannot be closed; SELL leads with the next step; BURN and REVIEW with the first reason.
  */
 export function rowLines(p: Position): { detail: string | null; more: string[] } {
-  const next = p.next_step ? `Next: ${p.next_step[0].toUpperCase()}${p.next_step.slice(1)}` : null
+  // a stuck row says what selling would cost instead of the generic "check again" step
+  const step = stuckNextStep(p) ?? p.next_step
+  const next = step ? `Next: ${step[0].toUpperCase()}${step.slice(1)}` : null
   const frozen = showFrozenLine(p) ? 'Frozen by issuer: cannot be burned or closed.' : null
   const blocked = p.close_blocked_reason ? `Cannot close yet: ${p.close_blocked_reason}.` : null
   const reasons = rowReasons(p)

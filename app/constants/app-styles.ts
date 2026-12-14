@@ -31,6 +31,8 @@ export const verdictColor = {
   BURN: colors.danger,
   KEEP: colors.success,
   REVIEW: colors.review,
+  // display-only chip for a REVIEW bag stuck in a thin pool; amber like SELL (no separate token in DESIGN.md)
+  STUCK: colors.warn,
 } as const
 
 /** Family names match the keys loaded in app/_layout.tsx; weight lives in the name, so never set fontWeight. */

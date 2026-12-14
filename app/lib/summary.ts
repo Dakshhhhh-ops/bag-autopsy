@@ -296,7 +296,7 @@ export function demoBanner(data: PositionsResponse, offline: boolean): string {
 
 /**
  * Text for the share sheet, from the rows on screen. own=false (an X-rayed address) is not "My".
- * Only a shortened wallet address ever leaves the app.
+ * Only a shortened wallet address leaves the app here; signedShareText adds the full one after the user signs.
  */
 export function shareText(data: PositionsResponse, rows: Position[], own: boolean): string {
   const pnl = pnlText(pnlBreakdown(rows))
@@ -339,6 +339,32 @@ const TAG_ORDER = [
   ['LOOK', (p: Position) => p.verdict === 'REVIEW' && !isStuck(p)],
 ] as const
 
+/** The verdict chip a row shows: STUCK for a stuck bag (display only, the verdict itself stays REVIEW). */
+export function chipVerdict(p: Position): Position['verdict'] | 'STUCK' {
+  return isStuck(p) ? 'STUCK' : p.verdict
+}
+
+/** "Selling now would cost about 99% to the pool" for a stuck row; null when not stuck or the cost is unknown. */
+export function stuckNextStep(p: Position): string | null {
+  const pct = p.exit_impact_pct
+  if (!isStuck(p) || pct == null || !Number.isFinite(pct)) return null
+  const n = Math.round(pct)
+  // never round a real cost to "100%" or "0%"
+  const about = n >= 100 && pct < 100 ? 'over 99%' : n < 1 ? 'under 1%' : `about ${n}%`
+  return `Selling now would cost ${about} to the pool`
+}
+
+/** The card's one-line red/green hero and the net/profit detail under it (null when the hero says it all). */
+export function toeTagHero(b: ReturnType<typeof pnlBreakdown>): { hero: string; detail: string | null } {
+  if (!pnlText(b) || !b) return { hero: 'Profit/loss: unknown', detail: null }
+  const bags = (n: number) => `${n} bag${n === 1 ? '' : 's'}`
+  if (!b.losers) return { hero: `Up ${formatUsd(b.net)} on ${bags(b.winners)}`, detail: null }
+  return {
+    hero: `${formatUsd(b.loss)} on ${bags(b.losers)}`,
+    detail: b.winners ? `Net ${formatUsd(b.net)} with ${b.winners} in profit` : null,
+  }
+}
+
 /** What the toe-tag card says, from the rows on screen. */
 export function toeTagLines(
   data: PositionsResponse,
@@ -347,7 +373,9 @@ export function toeTagLines(
   const { losers, sellable } = exitReality(rows)
   const ledger = airdropLedger(rows)
   const dead = data.summary.dead_count
+  const { hero, detail } = toeTagHero(pnlBreakdown(rows))
   const lines = [
+    ...(detail ? [detail] : []),
     ...(losers ? [`${sellable} of ${losers} worth selling`] : []),
     ...(ledger ? [airdropLedgerText(ledger)] : []),
     ...(dead > 0
@@ -355,7 +383,16 @@ export function toeTagLines(
       : []),
   ]
   const chips = TAG_ORDER.map(([verdict, match]) => ({ verdict, n: rows.filter(match).length })).filter((c) => c.n)
-  return { hero: pnlText(pnlBreakdown(rows)) ?? 'Profit/loss: unknown', lines, chips }
+  return { hero, lines, chips }
+}
+
+/** The card's screen-reader label: hero, lines, chip counts and the footer, joined with ". " and no double periods. */
+export function toeTagA11y(t: ReturnType<typeof toeTagLines>, footer: string): string {
+  const chips = t.chips.map((c) => `${c.verdict} ${c.n}`).join(', ')
+  return [t.hero, ...t.lines, chips, footer]
+    .map((s) => s.trim().replace(/[.\s]+$/, ''))
+    .filter(Boolean)
+    .join('. ')
 }
 
 /** The plain text the wallet signs: readable in the wallet, the same every time for the same report. */
@@ -379,4 +416,34 @@ export function signatureFrom(signed: Uint8Array, messageLength: number): Uint8A
   if (signed.length === messageLength + 64) return signed.slice(messageLength)
   if (signed.length === 64) return signed
   throw new Error('Unexpected signature length')
+}
+
+/** A signature as base64 (no extra dependency; wallets and verifiers accept the raw bytes either way). */
+export function signatureText(sig: Uint8Array): string {
+  return btoa(String.fromCharCode(...sig))
+}
+
+export const signedByLine = (wallet: string) => `Signed by ${wallet}`
+
+/**
+ * Share text for a signed toe tag: the report text plus everything needed to verify the claim
+ * (full signer address, the exact signed message, the signature). Signing already names the full address.
+ */
+export function signedShareText(
+  data: PositionsResponse,
+  rows: Position[],
+  own: boolean,
+  signed: { by: string; sig: string } | null,
+): string {
+  const text = shareText(data, rows, own)
+  if (!signed) return text
+  return [
+    text,
+    '',
+    signedByLine(signed.by),
+    'Signed message:',
+    autopsyMessage(data, rows),
+    `Signature (ed25519, base64): ${signed.sig}`,
+    'Nothing was sent and no SOL was spent.',
+  ].join('\n')
 }

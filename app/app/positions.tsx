@@ -65,6 +65,7 @@ import {
   autopsyMessage,
   burnBatchText,
   canAddToSelection,
+  chipVerdict,
   costCoverage,
   demoBanner,
   exitCostLine,
@@ -76,8 +77,9 @@ import {
   pnlBreakdown,
   pnlHero,
   rentHeroLine,
-  shareText,
   signatureFrom,
+  signatureText,
+  signedShareText,
   sinceLanded,
   valueConfirmTitle,
 } from '@/lib/summary'
@@ -121,7 +123,7 @@ export default function PositionsScreen() {
   const [burnResult, setBurnResult] = useState<BurnResult | null>(null)
   // toe tag: the share card, optionally signed by the connected wallet
   const [tagOpen, setTagOpen] = useState(false)
-  const [signedLine, setSignedLine] = useState<string | null>(null)
+  const [signed, setSigned] = useState<{ by: string; sig: string } | null>(null)
   const [cardWidth, setCardWidth] = useState(0)
   const cardRef = useRef<ComponentRef<typeof View>>(null)
   const router = useRouter()
@@ -413,7 +415,7 @@ export default function PositionsScreen() {
   }
 
   function openTag() {
-    setSignedLine(null) // a signature belongs to the report it was made for
+    setSigned(null) // a signature belongs to the report it was made for
     setTagOpen(true)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
   }
@@ -429,14 +431,14 @@ export default function PositionsScreen() {
       return
     }
     const sig = signatureFrom(signed, bytes.length)
-    setSignedLine(`Signed by ${ellipsify(data.wallet, 4)} · sig ${btoa(String.fromCharCode(...sig)).slice(0, 6)}…`)
+    setSigned({ by: data.wallet, sig: signatureText(sig) })
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     return 'Signed by your wallet. Nothing was sent and no SOL was spent.'
   }
 
   async function shareTag() {
     if (!data) return
-    const text = () => Share.share({ message: shareText(data, rows, mode === 'wallet') })
+    const text = () => Share.share({ message: signedShareText(data, rows, mode === 'wallet', signed) })
     try {
       const uri = await captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile' })
       if (await Sharing.isAvailableAsync())
@@ -799,12 +801,23 @@ export default function PositionsScreen() {
                   rows={rows}
                   width={cardWidth}
                   label={demoBanner(data, source === 'sample')}
-                  signedLine={signedLine}
+                  signed={signed}
                 />
               ) : null}
             </View>
             {status?.action === 'Sign' || status?.action === 'Share' ? <StatusLine status={status} /> : null}
-            {ownReport && !signedLine ? (
+            {signed ? (
+              <Btn
+                title="Copy signature"
+                label="Copy the full wallet signature to the clipboard"
+                kind="ghost"
+                onPress={() => {
+                  Clipboard.setString(signed.sig)
+                  setStatus({ ok: true, text: 'Signature copied. Nothing was sent and no SOL was spent.', action: 'Sign' })
+                }}
+              />
+            ) : null}
+            {ownReport && !signed ? (
               <Btn
                 title="Sign with your wallet (free)"
                 label="Sign this autopsy with your wallet. Free, not a transaction."
@@ -927,7 +940,7 @@ function PositionRow({
     <Pressable
       accessibilityRole={selectable ? 'checkbox' : undefined}
       accessibilityState={selectable ? { checked: selected } : undefined}
-      accessibilityLabel={`${p.symbol}, ${p.verdict}, worth ${formatUsd(p.value_usd)}${sinceLanded(p) ? `, ${sinceLanded(p)}` : ''}${
+      accessibilityLabel={`${p.symbol}, ${chipVerdict(p)}, worth ${formatUsd(p.value_usd)}${sinceLanded(p) ? `, ${sinceLanded(p)}` : ''}${
         selectable ? (selected ? ', selected' : ', not selected') : ''
       }`}
       disabled={!selectable}
@@ -959,7 +972,7 @@ function PositionRow({
             </Text>
           ) : null}
         </View>
-        <Chip verdict={p.verdict} />
+        <Chip verdict={chipVerdict(p)} />
         {selectable ? (
           <View style={[styles.check, selected && { borderColor: colors.danger, backgroundColor: colors.danger }]}>
             {selected ? <Text style={[type.button, { color: colors.tagInk, lineHeight: 18 }]}>✓</Text> : null}

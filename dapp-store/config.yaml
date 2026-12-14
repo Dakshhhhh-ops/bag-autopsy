@@ -30,8 +30,8 @@ app:
 
 release:
   address: ""                                # Release NFT mint; filled on submit
-  version_name: 1.0.8                        # app/app.json expo.version
-  version_code: 9                            # app/app.json android.versionCode; bump for every upload
+  version_name: 1.0.9                        # app/app.json expo.version
+  version_code: 10                           # app/app.json android.versionCode; bump for every upload
   media:
     - purpose: icon
       uri: media/icon-512.png                # 512 x 512, opaque
@@ -39,23 +39,23 @@ release:
       uri: media/banner-1200x600.png         # 1200 x 600
     - purpose: featureGraphic
       uri: media/feature-graphic-1200x1200.png  # 1200 x 1200, optional
-    # Screenshots: 1368 x 2432 (exact 9:16), the 1080 x 2424 originals from docs/img
+    # Screenshots: 1368 x 2432 (exact 9:16), the 1080 x 2424 v1.0.8 captures from video/qa/v108
     # centred on the app background colour. Upload in this order.
     - purpose: screenshot
       uri: media/screenshot-1-home.png
     - purpose: screenshot
       uri: media/screenshot-2-demo-report.png
     - purpose: screenshot
-      uri: media/screenshot-3-xray.png
+      uri: media/screenshot-3-stuck.png
     - purpose: screenshot
-      uri: media/screenshot-4-test-bags.png
+      uri: media/screenshot-4-toe-tag.png
     - purpose: screenshot
-      uri: media/screenshot-5-burn-confirm.png
+      uri: media/screenshot-5-burn-result.png
     - purpose: screenshot
       uri: media/screenshot-6-receipts.png
   files:
     - purpose: install
-      uri: "../../ba-apk/bag-autopsy-v1.0.8.apk"  # signed release APK kept outside the repo
+      uri: "../../ba-apk/bag-autopsy-v1.0.9.apk"  # signed release APK kept outside the repo
   catalog:
     en-US:
       name: >-

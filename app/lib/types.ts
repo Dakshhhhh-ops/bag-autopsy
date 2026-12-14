@@ -42,7 +42,7 @@ export type Position = {
   basis_note?: string | null
   // spot value minus exit value: what selling into the pool costs (backend 03)
   exit_cost_usd?: number | null
-  exit_source?: 'jupiter_quote' | 'pool_estimate'
+  exit_source?: 'jupiter_quote' | 'pool_estimate' | null
 }
 
 export type Summary = {
