@@ -1,14 +1,16 @@
 # Bag Autopsy
 
+**Your wallet says $85,191. The pools would pay you $1,507.** Bag Autopsy shows the real exit value of every Solana bag from CoinGecko data, then sells or burns it through your Seeker wallet.
+
 The post-mortem for your Solana bags, on your phone. For every memecoin and airdrop in your wallet it shows what you paid (CoinGecko wallet PnL), what it was worth the day it landed (pool OHLCV at that minute), and what the pool will really pay you now (CoinGecko pool reserve, not the paper price).
 
-**On a real mainnet wallet, NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost. Their pools would pay out about $1,507. Bag Autopsy prices the exit, not the paper: on that wallet 6 bags are down $32,610, only one (W) is worth selling, 4 are stuck in pools too thin to sell into, and 17 dead accounts hold about 0.0341 SOL of rent.**
+**On a real mainnet wallet (snapshot of 11 Dec 2026), NOAH and MOSHI are worth $85,191 on paper, $71,618 more than they cost. Their pools would pay out about $1,507. Bag Autopsy prices the exit, not the paper: on that wallet 6 bags are down $32,610, one (W) is marked to sell, 4 are stuck in thin or untraded pools (two of them, NOAH and MOSHI, would lose 97-99% to the exit), and 17 dead accounts hold about 0.0341 SOL of rent.**
 
 Then act on it: sell what can be sold through Jupiter (to USDC or SKR), and burn and close the dead accounts for their rent. Every step is signed in your own wallet over Mobile Wallet Adapter (Seed Vault on Seeker). Not tax or financial advice.
 
 **[Download APK (v1.0.8)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.8/bag-autopsy-v1.0.8.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.8) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="The same report further down: W marked SELL at $465.97, down $9,190, then Stuck: pool too thin to sell, with NOAH, MOSHI and PERRY at a loss"> <img src="docs/img/09-toe-tag.png" width="200" alt="Toe tag card for the demo wallet: 6 bags at a loss, -$32,610; 1 of 6 can still be sold; 17 dead accounts, about 0.0341 SOL rent back; Share button"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
+<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="The same report further down: W marked SELL at $465.97, down $9,190, then Stuck: pool too thin to sell, with NOAH, MOSHI and PERRY at a loss"> <img src="docs/img/09-toe-tag.png" width="200" alt="Toe tag card for the demo wallet: 6 bags at a loss, -$32,610; 1 of 6 worth selling; 17 dead accounts, about 0.0341 SOL rent back; Share button"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
 
 ## Try it in 60 seconds
 
@@ -56,14 +58,14 @@ Each headline number names the endpoint behind it.
 
 What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm captured 11 Dec 2026 21:27 UTC (12 Dec 02:57 IST, which is why the app can show "Dec 12"), stored in `app/fixtures/sample.json`:
 
-- 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt and 17 where PnL shows no buy. 6 are marked unknown, not guessed.
+- 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt, and 17 where wallet PnL shows no buy, so cost counts as $0. 6 are marked unknown, not guessed.
 - 1 row is marked to sell: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact). The demo is read-only; nothing was sold.
 - NOAH and MOSHI: paper value $85,191 (price x amount) against a cost of $13,573, but their pools hold $1,644 and $1,436 and had no trades in 24 h, so selling would lose 98.7% and 96.8%. Exit value is about $1,507: both are a loss of $12,066 the paper price hides.
-- Of 6 bags at a loss, 1 is marked to sell. 4 sit in pools so thin that selling would cost 3-99% of what is left, so the app lists them under "Stuck: pool too thin to sell" instead of offering a sell it cannot back. The sixth, JUP, is a major and stays KEEP.
+- Of 6 bags at a loss, 1 is marked to sell. 4 sit in pools with no trades in 24 h, and selling would cost 3-99% of what is left (NOAH 98.7%, MOSHI 96.8%, PERRY 5.2%, Bidenomics 3.3%), so the app lists them under "Stuck: thin or quiet pool" instead of offering a sell it cannot back. The sixth, JUP, is a major and stays KEEP.
 - The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
 - 17 rows are marked to burn, with about 0.0341 SOL of rent to reclaim.
 - Net across rows with a known cost: -$32,421 (6 bags at a loss, -$32,610; 3 in profit).
-- Of that loss, about $12,075 is the cost of selling into thin pools (`summary.exit_cost_usd`): each bag counts only the part of its own loss its pool causes, so NOAH ($3,776) and MOSHI ($8,290) count in full and bags in profit add nothing. The demo headline shows it as "Includes ~$12,075 lost to selling into thin pools".
+- Of that loss, about $12,075 is the cost of selling into thin pools (`summary.exit_cost_usd`): each bag counts only the part of its own loss its pool causes, so NOAH ($3,776) and MOSHI ($8,290) count in full and bags in profit add nothing. (Each row's own `exit_cost_usd` is paper value minus exit value, before that cap, so on NOAH it is larger than the loss; only the summary is capped.) From v1.0.9 the demo headline shows it as "Includes ~$12,075 lost to selling into thin pools".
 
 The in-app demo always shows this snapshot. A live X-ray of the same address gives different numbers: the wallet keeps trading and received about 301k more W after the capture, and its live total moves by thousands of dollars a day.
 

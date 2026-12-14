@@ -2,7 +2,7 @@ import { ComponentRef, Ref } from 'react'
 import { Text, View } from 'react-native'
 import { appStyles, colors, fonts, radii, space, verdictColor } from '@/constants/app-styles'
 import { ToeTag } from '@/components/toe-tag'
-import { pnlBreakdown, signedByLine, toeTagA11y, toeTagLines } from '@/lib/summary'
+import { keepDots, pnlBreakdown, signedByLine, toeTagA11y, toeTagLines } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import { ellipsify } from '@/utils/ellipsify'
 
@@ -70,7 +70,7 @@ export function ToeTagCard({
       <View style={{ flex: 1 }} />
       <View style={appStyles.divider} />
       <Text style={appStyles.muted}>Data provided by CoinGecko · Estimate, not tax or financial advice</Text>
-      <Text style={appStyles.numSmall}>{footer}</Text>
+      <Text style={appStyles.numSmall}>{keepDots(footer)}</Text>
       {signed ? (
         <>
           <Text style={appStyles.muted}>Nothing was sent and no SOL was spent</Text>

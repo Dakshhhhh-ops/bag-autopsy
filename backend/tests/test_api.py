@@ -108,7 +108,7 @@ def test_verdicts_end_to_end(client):
     assert rug["verdict"] == "REVIEW" and rug["health"] == "thin_exit" and "~90% more" in rug["reasons"][0]
     # its pool had $0 volume: no buyer to sell parts to
     assert rug["reasons"][0].endswith("; no trades in the last 24h")
-    assert rug["next_step"] == "no one traded it today; check again before selling"
+    assert rug["next_step"] == "no trades in the last 24 hours; check again before selling"
     moon = p["mcDJJPLYuRVqfMYsdUnMK5bg1VEFi2jP97vXM6Tpump"]
     assert moon["verdict"] == "KEEP" and moon["token_program"] == "token-2022"
     # token info is fetched for indexed, non-major, non-BURN rows worth $1+; majors and dead rows skip it

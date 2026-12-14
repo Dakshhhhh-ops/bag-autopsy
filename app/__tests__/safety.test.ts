@@ -89,7 +89,9 @@ test('a REVIEW row worth $1 or more is never burnable; BURN rows keep their rule
   expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 0.5, value_uncapped_usd: 695 }))).toBe(false)
   expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 1 }))).toBe(false)
   expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 0.99, value_uncapped_usd: 0.99 }))).toBe(true)
-  expect(isBurnable(row({ verdict: 'REVIEW' }))).toBe(true) // unindexed spam stays selectable, behind the confirm
+  // unknown value with a balance (unpriced NFT / LP position, market outage) is never burnable
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: null, value_uncapped_usd: null, raw_amount: '1' }))).toBe(false)
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: null, value_uncapped_usd: null, raw_amount: '0' }))).toBe(true)
   expect(needsValueConfirm(row({ verdict: 'REVIEW' }))).toBe(true)
   expect(isBurnable(row({ verdict: 'REVIEW', raw_amount: '0' }))).toBe(true)
   expect(isBurnable(row({ verdict: 'BURN', value_usd: 5 }))).toBe(true)

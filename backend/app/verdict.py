@@ -117,7 +117,7 @@ def _selling(v: float, r: float | None, impact: str) -> str:
 
 
 NO_TRADES = "; no trades in the last 24h"
-NO_TRADES_STEP = "no one traded it today; check again before selling"
+NO_TRADES_STEP = "no trades in the last 24 hours; check again before selling"
 
 
 def _stable_like(price: float | None, symbol: str | None) -> bool:

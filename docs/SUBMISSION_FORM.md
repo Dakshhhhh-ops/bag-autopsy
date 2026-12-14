@@ -22,7 +22,7 @@ Bag Autopsy
 
 ## One-line pitch
 
-Bag Autopsy shows what your Solana bags cost you, how much of the loss the pools will actually pay back, and burns the dead ones for their rent, signed in your own wallet (Seed Vault on Seeker).
+Your wallet says $85,191; the pools would pay you $1,507. Bag Autopsy shows the real exit value of every Solana bag from CoinGecko data, then sells or burns it through your Seeker wallet.
 
 ## What role does CoinGecko API play?
 

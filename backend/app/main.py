@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
@@ -80,6 +81,14 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Bag Autopsy API", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def _bad_params(_req: Request, exc: RequestValidationError):
+    # Plain words, like the bad-address 400, never the raw validator dump.
+    bad = ", ".join(str(e["loc"][-1]) for e in exc.errors()) or "request"
+    hint = " (network must be mainnet or devnet)" if "network" in bad else ""
+    return JSONResponse({"detail": f"Bad parameter: {bad}{hint}"}, status_code=422)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 # shortcut: in-memory, per process; move to Redis if this ever runs on more than one instance.

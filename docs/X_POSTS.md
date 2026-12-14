@@ -10,7 +10,7 @@ Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github
 
 **1/5**
 
-> 6 bags down $32,610. Four of those pools are too thin to let me out.
+> 6 bags down $32,610. Four sit in pools nobody traded in 24 h; two would lose 97-99% if I sold.
 >
 > Bag Autopsy, a Seeker app: what each bag cost you, and what its pool will really pay now.
 >

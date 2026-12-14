@@ -352,7 +352,9 @@ def test_mainnet_uses_mainnet_rpc_and_token_links(up, api, monkeypatch):
 
 
 def test_unknown_network_rejected(api):
-    assert api.get(f"/positions/{WALLET}?network=testnet").status_code == 422
+    r = api.get(f"/positions/{WALLET}?network=testnet")
+    assert r.status_code == 422
+    assert r.json() == {"detail": "Bad parameter: network (network must be mainnet or devnet)"}
 
 
 # ---------------------------------------------------------------- wallet validation
@@ -819,6 +821,16 @@ def test_summary_exit_cost_counts_each_rows_own_loss_only(up, api):
     assert s["exit_cost_usd"] == pytest.approx(want)
     assert s["exit_cost_usd"] < abs(s["unrealized_pnl_usd"])  # not just the loss cap
 
+
+
+def test_summary_exit_cost_is_zero_when_the_wallet_is_in_profit(up, api):
+    # A thin pool on a bag in profit: nothing was "lost", so the headline must not claim a cost.
+    up.spl = [acct("A2", "M2", amount="1000000000")]
+    up.markets = {"M2": attrs("M2", price="10", reserve="2000")}
+    up.pnl = {"M2": {"average_buy_price_usd": "0.1", "total_buy_count": 1}}
+    s = get(api)["summary"]
+    assert s["unrealized_pnl_usd"] > 0
+    assert s["exit_cost_usd"] == 0.0
 
 @pytest.mark.parametrize("decimals", [2, 0])
 def test_basis_low_decimals_is_not_read_as_raw(up, api, decimals):

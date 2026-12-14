@@ -89,17 +89,22 @@ export function costCoverage(positions: Position[]): { held: number; unknown: nu
 /**
  * Rows the burn & close action may touch. Frozen accounts cannot be burned or closed, and majors are
  * only selectable when empty (wrapped SOL is fine: closing it unwraps, nothing is burned).
- * A REVIEW row worth $1 or more (spot or exit) is never burnable: only the backend's BURN verdict may destroy value.
+ * A REVIEW row worth $1 or more (spot or exit), or holding tokens of unknown value, is never burnable:
+ * only the backend's BURN verdict may destroy value.
  */
 export function isBurnable(p: Position): boolean {
   const heldMajor = isMajorMint(p.mint) && !isNative(p) && Number(p.raw_amount) !== 0
   const valuableReview = p.verdict === 'REVIEW' && ((p.value_usd ?? 0) >= 1 || (p.value_uncapped_usd ?? 0) >= 1)
+  // Unknown value is not "worthless": an unpriced NFT may be an LP position, and an outage leaves real tokens unpriced.
+  const unknownReview =
+    p.verdict === 'REVIEW' && p.value_usd == null && p.value_uncapped_usd == null && Number(p.raw_amount) !== 0
   return (
     (p.verdict === 'BURN' || p.verdict === 'REVIEW') &&
     !p.frozen &&
     !p.close_blocked_reason &&
     !heldMajor &&
-    !valuableReview
+    !valuableReview &&
+    !unknownReview
   )
 }
 
@@ -447,3 +452,6 @@ export function signedShareText(
     'Nothing was sent and no SOL was spent.',
   ].join('\n')
 }
+
+/** For display only: glue each " · " to its neighbours so a wrapped line never ends on a lone dot. */
+export const keepDots = (s: string) => s.replace(/ · /g, ' · ')

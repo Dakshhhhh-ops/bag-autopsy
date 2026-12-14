@@ -68,6 +68,7 @@ import {
   chipVerdict,
   costCoverage,
   demoBanner,
+  keepDots,
   exitCostLine,
   formatSol,
   formatUsd,
@@ -539,7 +540,7 @@ export default function PositionsScreen() {
               : busy429
                 ? 'Server busy. Showing the demo report instead: '
                 : 'Could not read this wallet. Showing the demo report instead: '}
-            {demoBanner(data, source === 'sample')}
+            {keepDots(demoBanner(data, source === 'sample'))}
           </Banner>
         ) : null}
         {source === 'chain' ? (
@@ -685,8 +686,10 @@ export default function PositionsScreen() {
               </Text>
               <SeekerBadge address={wallet} network={network} />
               <Text style={appStyles.numSmall}>
-                {ellipsify(data.wallet, 6)} on {data.network} · worth {formatUsd(data.summary.value_now_usd)} now
-                {data.summary.cost_basis_usd != null ? ` · cost ${formatUsd(data.summary.cost_basis_usd)}` : ''}
+                {keepDots(
+                  `${ellipsify(data.wallet, 6)} on ${data.network} · worth ${formatUsd(data.summary.value_now_usd)} now` +
+                    (data.summary.cost_basis_usd != null ? ` · cost ${formatUsd(data.summary.cost_basis_usd)}` : ''),
+                )}
               </Text>
               {data.summary.hidden_positions ? (
                 <Text style={appStyles.muted}>
@@ -719,9 +722,9 @@ export default function PositionsScreen() {
                   render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
                 />
                 <Section
-                  title="Stuck: pool too thin to sell"
+                  title="Stuck: thin or quiet pool"
                   verdict="REVIEW"
-                  collapsedHint="At a loss, and the pool is too thin to sell into. Tap to see them."
+                  collapsedHint="At a loss, in a pool too thin or too quiet to sell into safely. Tap to see them."
                   rows={byVerdict('REVIEW').filter(isStuck)}
                   render={(p) => <PositionRow key={p.token_account} {...rowProps(p)} />}
                 />
@@ -867,12 +870,17 @@ function Section({
   const heading = (
     <View style={[appStyles.row, { flexWrap: 'wrap', columnGap: space.xs, rowGap: 2 }]}>
       <View style={{ width: 6, height: 6, backgroundColor: c }} />
-      <Text style={[appStyles.label, { color: colors.text }]}>{title}{meta && !collapsedHint ? ' ·' : ''}</Text>
       {collapsedHint ? (
-        <Text style={[appStyles.label, { color: c }]}>{rows.length}</Text>
-      ) : meta ? (
-        <Text style={[appStyles.label, { color: c }]}>{meta(rows.length)}</Text>
-      ) : null}
+        <>
+          <Text style={[appStyles.label, { color: colors.text }]}>{title}</Text>
+          <Text style={[appStyles.label, { color: c }]}>{rows.length}</Text>
+        </>
+      ) : (
+        <Text style={[appStyles.label, { color: colors.text }]}>
+          {title}
+          {meta ? <Text style={{ color: c }}>{keepDots(` · ${meta(rows.length)}`)}</Text> : null}
+        </Text>
+      )}
     </View>
   )
   return (

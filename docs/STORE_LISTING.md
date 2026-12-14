@@ -32,7 +32,7 @@ Each token gets a verdict:
 - SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.
 - BURN: the token is dead or the account is empty. Burn it and close the account to get back the rent SOL the account holds.
 - KEEP: nothing to do.
-- REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. Bags at a loss in a pool too thin to sell are listed as Stuck. You decide.
+- REVIEW: data is missing or the pool is too thin, so the app never suggests burning it. Bags at a loss in a thin or untraded pool are listed as Stuck. You decide.
 
 You approve every transaction in your own wallet over Mobile Wallet Adapter, with Seed Vault on Seeker. The app never holds your funds or sees your keys. Each action gets a receipt with a Solscan link, stored on your phone, and receipts export to CSV. You can also look at any address read-only.
 

@@ -55,7 +55,7 @@ const table = new AddressLookupTableAccount({
   state: { deactivationSlot: 2n ** 64n - 1n, lastExtendedSlot: 0, lastExtendedSlotStartIndex: 0, addresses: [outAcct] },
 })
 
-function conn({ inAfter = 0n, solDrop = 10_000, outBefore = 0n as bigint, outAfter = outBefore as bigint } = {}) {
+function conn({ inAfter = 0n, solDrop = 10_000, outBefore = 0n as bigint, outAfter = (outBefore + 5n) as bigint, noOut = false } = {}) {
   const tokenAcct = (amount: bigint) => ({ lamports: 2039280, data: [tokenData(amount).toString('base64'), 'base64'] })
   const simulateTransaction = jest.fn(async (_tx: VersionedTransaction, _cfg: unknown) => ({
     value: {
@@ -64,13 +64,14 @@ function conn({ inAfter = 0n, solDrop = 10_000, outBefore = 0n as bigint, outAft
         { lamports: LAMPORTS_PER_SOL - solDrop, data: ['', 'base64'] },
         tokenAcct(inAfter),
         tokenAcct(outAfter),
+        ...(noOut ? [null] : []), // the ATA under the program the swap does not use stays empty
       ],
     },
   }))
   const c = {
     getAddressLookupTable: async () => ({ value: table }),
     getTokenAccountsByOwner: async (_o: PublicKey, f: { mint: PublicKey }) => ({
-      value: [
+      value: noOut && !f.mint.equals(MINT) ? [] : [
         {
           pubkey: f.mint.equals(MINT) ? inAcct : outAcct,
           account: { data: tokenData(f.mint.equals(MINT) ? 1000n : outBefore) },
@@ -206,4 +207,20 @@ test('quotes go stale after 30 s', () => {
   expect(quoteClock(0)(30_000)).toBe(false)
   expect(quoteClock(0)(30_001)).toBe(true)
   expect(quoteClock()()).toBe(false)
+})
+
+test('rejects a swap that does not pay you (transfer to a stranger, no output)', async () => {
+  // per-instruction checks pass, but the simulation shows nothing landing in the wallet's own USDC account
+  const { c } = conn({ outBefore: 500n, outAfter: 500n })
+  await expect(assertSwapSafe(c, swapTx(normal()), owner, quote)).rejects.toThrow('pay you less than the quote')
+  await expect(assertSwapSafe(conn({ outAfter: 4n }).c, swapTx(normal()), owner, quote)).rejects.toThrow(
+    'pay you less than the quote',
+  )
+})
+
+test('with no USDC account yet, the guard watches the ATA the swap creates and still requires the payout', async () => {
+  await expect(assertSwapSafe(conn({ noOut: true }).c, swapTx(normal()), owner, quote)).resolves.toBeUndefined()
+  await expect(
+    assertSwapSafe(conn({ noOut: true, outAfter: 0n }).c, swapTx(normal()), owner, quote),
+  ).rejects.toThrow('pay you less than the quote')
 })

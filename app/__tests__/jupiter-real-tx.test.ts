@@ -16,7 +16,11 @@ const tokenData = (amount: string) => {
   return b
 }
 
-function conn(post = fx.post) {
+// Not in the capture: the guard now also watches the SKR ATA the swap creates (under both token programs).
+// Its post-state is set to the quoted payout; the other program's ATA stays empty.
+const withPayout = (post: typeof fx.post, out = quote.outAmount) => [...post, { lamports: 2039280, amount: out }, null]
+
+function conn(post = withPayout(fx.post)) {
   const accts = (list: { pubkey: string; amount: string }[]) =>
     list.map((a) => ({ pubkey: new PublicKey(a.pubkey), account: { data: tokenData(a.amount) } }))
   const c = {
@@ -63,6 +67,12 @@ test('the same real sell is refused for any other wallet', async () => {
 })
 
 test('the same real sell is refused when simulation takes more than quoted', async () => {
-  const post = [fx.post[0], { ...fx.post[1]!, amount: '0' }]
+  const post = withPayout([fx.post[0], { ...fx.post[1]!, amount: '0' }])
   await expect(assertSwapSafe(conn(post), tx(), owner, quote)).rejects.toThrow('more tokens than the quote')
+})
+
+test('the same real sell is refused when the simulation pays out nothing', async () => {
+  await expect(assertSwapSafe(conn(withPayout(fx.post, '0')), tx(), owner, quote)).rejects.toThrow(
+    'pay you less than the quote',
+  )
 })

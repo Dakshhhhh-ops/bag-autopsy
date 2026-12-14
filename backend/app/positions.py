@@ -342,7 +342,8 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
     exit_costs = [min(p["exit_cost_usd"], max(0.0, -p["unrealized_pnl_usd"])) for p in positions
                   if p["unrealized_pnl_usd"] is not None and p["exit_cost_usd"] is not None]
     # The app says "includes ~$X lost to thin pools": X can never be more than the loss it is part of.
-    exit_cost = min(sum(exit_costs), abs(sum(pnls))) if exit_costs else None
+    # only a net loss can "include" an exit cost; a wallet in profit gets 0, not a cost capped by its profit
+    exit_cost = (min(sum(exit_costs), -sum(pnls)) if sum(pnls) < 0 else 0.0) if exit_costs else None
     return {
         "wallet": wallet,
         "network": network,

@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { basisTag, canAddToSelection, demoBanner, formatSol, marketLine, pnlBreakdown, pnlText, reserveLine, shareText, SITE_URL } from '@/lib/summary'
+import { basisTag, canAddToSelection, demoBanner, formatSol, keepDots, marketLine, pnlBreakdown, pnlText, reserveLine, shareText, SITE_URL } from '@/lib/summary'
 import { Position, PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
 
@@ -118,4 +118,10 @@ test('demo banner is one dated line for a snapshot, and never invents a date', (
   const example = { ...base, sample_data: true }
   expect(demoBanner(example, false)).toBe('Example only: made-up rows, not a real wallet · read-only')
   expect(demoBanner(base, true)).toBe('Example only: made-up rows, not a real wallet · read-only')
+})
+
+test('keepDots glues every separator so no line ends on a lone dot', () => {
+  const t = keepDots('Real mainnet wallet · captured Dec 12, 2026 · read-only')
+  expect(t).not.toContain(' · ')
+  expect(t).toBe('Real mainnet wallet · captured Dec 12, 2026 · read-only')
 })

@@ -14,6 +14,7 @@ import {
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   TokenInstruction,
+  getAssociatedTokenAddressSync,
 } from '@solana/spl-token'
 import { USDC_MINT, isMajorMint } from './majors'
 import { SKR_MINT } from './seeker'
@@ -150,6 +151,7 @@ const TOKEN_OPS_ALLOWED = new Set<number>([
 ])
 export const MAX_SWAP_SYSTEM_LAMPORTS = 0.01 * LAMPORTS_PER_SOL
 export const MAX_SWAP_SOL_DROP = 0.02 * LAMPORTS_PER_SOL
+export const MAX_SLIPPAGE_BPS = 100
 
 /** u64 little-endian at `offset`; a token account's amount sits at 64 in both token programs. */
 export function readU64(bytes: ArrayLike<number>, offset = 64): bigint {
@@ -226,11 +228,17 @@ export async function assertSwapSafe(
   // the output token (USDC/SKR) may already sit in the wallet: the swap may only add to it
   const outList = outAccts.value
   if (!inList.length) throw new Error('Could not find your account for the token being sold, not selling')
+  // no output account yet: the swap creates the ATA, so watch where it would land under either token program
+  const outAddrs = outList.length
+    ? outList.map((a) => a.pubkey.toBase58())
+    : [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map((prog) =>
+        getAssociatedTokenAddressSync(new PublicKey(quote.outputMint), owner, true, prog).toBase58(),
+      )
   const [solBefore, post] = await Promise.all([
     connection.getBalance(owner),
-    assertSwapSimulates(connection, tx, [owner.toBase58(), ...[...inList, ...outList].map((a) => a.pubkey.toBase58())]),
+    assertSwapSimulates(connection, tx, [owner.toBase58(), ...inList.map((a) => a.pubkey.toBase58()), ...outAddrs]),
   ])
-  if (!post || post.length !== inList.length + outList.length + 1)
+  if (!post || post.length !== inList.length + outAddrs.length + 1)
     throw new Error('Swap simulation did not report balances, not selling')
   const sum = (list: typeof post) => list.reduce((s, a) => s + (a ? readU64(base64ToBytes(a.data[0])) : 0n), 0n)
   const inBefore = inList.reduce((s, a) => s + readU64(a.account.data), 0n)
@@ -238,8 +246,12 @@ export async function assertSwapSafe(
   if (inBefore - inAfter > BigInt(quote.inAmount))
     throw new Error('Swap would take more tokens than the quote says, not selling')
   const outBefore = outList.reduce((s, a) => s + readU64(a.account.data), 0n)
-  if (sum(post.slice(1 + inList.length)) < outBefore)
+  const outAfter = sum(post.slice(1 + inList.length))
+  if (outAfter < outBefore)
     throw new Error('Swap would take tokens out of the account it pays into, not selling')
+  // the swap must actually pay you: at least the quote minus max slippage lands in your own account
+  if ((outAfter - outBefore) * 10_000n < BigInt(quote.outAmount) * BigInt(10_000 - MAX_SLIPPAGE_BPS))
+    throw new Error('Swap would pay you less than the quote, not selling')
   if (solBefore - (post[0]?.lamports ?? 0) > MAX_SWAP_SOL_DROP)
     throw new Error('Swap would cost more than 0.02 SOL in fees and rent, not selling')
 }

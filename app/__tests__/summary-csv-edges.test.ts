@@ -71,7 +71,8 @@ test('summarize of no rows', () => {
 
 test('isBurnable / needsValueConfirm per verdict and value', () => {
   expect(isBurnable(row({ verdict: 'BURN' }))).toBe(true)
-  expect(isBurnable(row({ verdict: 'REVIEW' }))).toBe(true)
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: 0 }))).toBe(true)
+  expect(isBurnable(row({ verdict: 'REVIEW', value_usd: null, value_uncapped_usd: null, raw_amount: '1' }))).toBe(false)
   expect(isBurnable(row({ verdict: 'KEEP' }))).toBe(false)
   expect(isBurnable(row({ verdict: 'SELL' }))).toBe(false)
   expect(isBurnable(row({ verdict: 'BURN', frozen: true }))).toBe(false)

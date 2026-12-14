@@ -138,10 +138,10 @@ test('stuck Next line names what selling costs, from the row\'s own exit impact'
   // no impact: the backend's step stays
   const noImpact = { ...bySymbol('NOAH'), exit_impact_pct: null }
   expect(stuckNextStep(noImpact)).toBeNull()
-  expect(all(noImpact)).toContain('Next: No one traded it today; check again before selling')
+  expect(all(noImpact)).toContain('Next: No trades in the last 24 hours; check again before selling')
   // not stuck: unchanged
   expect(stuckNextStep(bySymbol('GG'))).toBeNull()
-  expect(all(bySymbol('GG'))).toContain('Next: No one traded it today; check again before selling')
+  expect(all(bySymbol('GG'))).toContain('Next: No trades in the last 24 hours; check again before selling')
 })
 
 test('toe tag a11y label: hero, lines, chip counts and footer, no double periods', () => {
