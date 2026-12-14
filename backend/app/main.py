@@ -115,7 +115,10 @@ async def rate_limit(request: Request, call_next):
             q.popleft()
         cost = FRESH_COST if request.query_params.get("fresh", "").lower() in ("1", "true", "yes", "on") else 1
         if len(q) + cost > RATE_LIMIT:
-            wait = max(1, math.ceil(60 - (now - q[0]))) if q else 60  # q is empty only if cost > RATE_LIMIT
+            # The request fits once the oldest len(q)+cost-RATE_LIMIT hits expire, not just q[0]: a fresh call
+            # needs 5 free slots. Hit i expires once now - 60 > q[i] (strict), so floor + 1, not ceil.
+            i = len(q) + cost - RATE_LIMIT - 1
+            wait = max(1, math.floor(q[i] + 60 - now) + 1) if i < len(q) else 60  # i >= len(q): cost > RATE_LIMIT
             return JSONResponse({"detail": "Rate limit exceeded, try again in a minute"}, status_code=429,
                                 headers={"Retry-After": str(wait)})
         q.extend([now] * cost)

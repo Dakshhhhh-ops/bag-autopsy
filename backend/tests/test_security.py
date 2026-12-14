@@ -32,6 +32,44 @@ def test_fresh_costs_five_hits(up, api, frozen_clock):
     assert codes == [200] * 12 + [429]  # 12 x 5 = the 60/min budget
 
 
+def test_fresh_retry_after_is_when_five_slots_free(up, api, monkeypatch):
+    # Old bug: Retry-After counted down to the oldest hit only, which frees 1 slot; a fresh call needs 5.
+    clock = Clock()
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=clock, perf_counter=time.perf_counter))
+    up.spl = [acct("Held", "M1")]
+    up.markets = {"M1": attrs("M1")}
+    for _ in range(5):  # 5 normal hits, one a second
+        assert api.get("/demo").status_code == 200
+        clock.t += 1
+    for _ in range(11):  # 11 fresh = 55 more: the bucket is full
+        assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
+    r = api.get(f"/positions/{WALLET}?fresh=1")
+    wait = int(r.headers["retry-after"])
+    assert r.status_code == 429 and wait == 60  # the 5th-oldest hit leaves after 59 s (strictly), the oldest after 55
+    clock.t += wait - 1
+    r = api.get(f"/positions/{WALLET}?fresh=1")
+    assert r.status_code == 429 and r.headers["retry-after"] == "1"
+    clock.t += 1
+    assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
+
+
+def test_fresh_only_retry_after_is_honest(up, api, monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(main, "time", SimpleNamespace(time=clock, perf_counter=time.perf_counter))
+    up.spl = [acct("Held", "M1")]
+    up.markets = {"M1": attrs("M1")}
+    for _ in range(12):  # 12 x 5 = the whole budget, 2.5 s apart
+        assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
+        clock.t += 2.5
+    r = api.get(f"/positions/{WALLET}?fresh=1")
+    wait = int(r.headers["retry-after"])
+    assert r.status_code == 429 and wait >= 1
+    clock.t += wait - 1
+    assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 429
+    clock.t += 1
+    assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
+
+
 def test_normal_calls_still_get_the_full_budget(up, api, frozen_clock):
     codes = [api.get("/demo").status_code for _ in range(main.RATE_LIMIT + 1)]
     assert codes == [200] * main.RATE_LIMIT + [429]
@@ -120,7 +158,11 @@ def test_429_carries_retry_after(api, monkeypatch):
         api.get("/demo")
     clock.t += 20
     r = api.get("/demo")
-    assert r.status_code == 429 and r.headers["retry-after"] == "40"
+    # 41, not 40: a hit still counts at exactly 60 s (test_rate_limit_window_resets), so a retry at 40 s was refused
+    assert r.status_code == 429 and r.headers["retry-after"] == "41"
+    clock.t += 40
+    assert api.get("/demo").status_code == 429
+    clock.t -= 40
     clock.t += 39.5
     assert 1 <= int(api.get("/demo").headers["retry-after"]) <= 60
 

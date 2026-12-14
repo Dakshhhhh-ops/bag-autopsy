@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from . import coingecko, jupiter, solana
+from . import coingecko, jupiter, net, solana
 from .verdict import days_since, decide, exit_math, health, is_major, parse_ts
 
 log = logging.getLogger("bag-autopsy")
@@ -30,8 +30,18 @@ MIN_INFO_VALUE_USD = 1.0
 MAX_QUOTES = int(os.getenv("MAX_QUOTES", "3"))
 QUOTE_TIMEOUT = float(os.getenv("QUOTE_TIMEOUT_S", "4"))  # unfinished quotes keep the pool estimate
 MIN_QUOTE_VALUE_USD = 10.0
-# Strong refs to airdrop lookups that outlived their report; asyncio only keeps weak refs to tasks.
-_background: set[asyncio.Task] = set()
+# Airdrop lookups in flight, by (wallet, mint, raw_amount). A lookup outlives its report's deadline and fills the
+# 24 h cache; a follow-up report awaits the same task instead of starting a duplicate that would time out again.
+# Also the strong ref: asyncio only keeps weak refs to tasks.
+_background: dict[tuple, asyncio.Task] = {}
+
+
+def _lookup_done(key: tuple, t: asyncio.Task):
+    if _background.get(key) is t:
+        del _background[key]
+    # Retrieving the exception here means nothing reaches the loop's "never retrieved" handler.
+    if not t.cancelled() and (e := t.exception()) is not None:
+        log.warning("background airdrop lookup failed", extra={"mint": key[1], "error": net.redact(repr(e))})
 ATTRIBUTION = {"text": "Data provided by CoinGecko API", "url": "https://www.coingecko.com/en/api"}
 
 
@@ -217,10 +227,21 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
         candidates = candidates[:MAX_AIRDROP_LOOKUPS]
         sem = asyncio.Semaphore(8)
 
-        async def lookup(row: dict, a: dict):  # only calls CoinGecko: rows are changed by this report, below
+        async def basis(row: dict, a: dict):  # only calls CoinGecko: rows are changed by this report, below
             async with sem:
                 return await coingecko.airdrop_basis(client, wallet, row["mint"], int(a["raw_amount"]),
                                                      a["decimals"], found[row["mint"]].get("top_pool_address"))
+
+        async def lookup(row: dict, a: dict):
+            key = (wallet, row["mint"], int(a["raw_amount"]))
+            t = _background.get(key)
+            if t is None or t.get_loop() is not asyncio.get_running_loop():
+                t = _background[key] = asyncio.create_task(basis(row, a))
+                t.add_done_callback(lambda done, key=key: _lookup_done(key, done))
+            # wait, not shield: cancelling this report's wait never cancels the shared lookup, and unlike shield
+            # it never hands the lookup's late exception to the loop's handler (_lookup_done logs it instead).
+            await asyncio.wait({t})
+            return t.result()
 
         # Token info feeds market health only; a failed or slow call leaves health computed without it.
         info_rows = [row for row, a, indexed in visible
@@ -242,12 +263,17 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
                 log.info("token info timed out", extra={"rows": len(info_rows)})
 
         async def run_airdrops():
-            # The timeout keeps a slow upstream from holding the report, but nothing is cancelled: unfinished
-            # lookups run on in the background and their airdrop_basis result fills the cache for the next tap.
+            # The timeout keeps a slow upstream from holding the report, but no lookup is cancelled: unfinished
+            # ones run on in _background, fill the cache, and the next tap awaits them (see lookup).
             tasks = {asyncio.create_task(lookup(row, a)): row for row, a in candidates}
             if not tasks:
                 return set()
-            done, pending = await asyncio.wait(tasks, timeout=AIRDROP_TIMEOUT)
+            try:
+                done, pending = await asyncio.wait(tasks, timeout=AIRDROP_TIMEOUT)
+            except BaseException:  # report deadline hit: drop the wrappers so none can fail unobserved
+                for t in tasks:
+                    t.cancel()
+                raise
             for t in done:
                 row = tasks[t]
                 if t.exception() is not None:  # one failed lookup leaves that basis unknown
@@ -260,8 +286,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
                     shares[row["mint"], row["token_account"]] = 1.0
             for t in pending:
                 tasks[t]["basis_note"] = "timed_out"
-                _background.add(t)
-                t.add_done_callback(_background.discard)
+                t.cancel()  # only this report's wait; the shared lookup in _background runs on
             return pending
 
         # Real exit value from Jupiter's router for the top sellable rows; the pool estimate stays the fallback.

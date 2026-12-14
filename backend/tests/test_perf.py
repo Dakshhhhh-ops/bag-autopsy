@@ -220,6 +220,52 @@ def test_airdrop_timeout_keeps_background_work(slow, monkeypatch):
         assert transfers() == called  # served from the cache the background lookup filled
 
 
+def test_second_tap_joins_a_still_running_airdrop_lookup(slow, monkeypatch):
+    # Old bug: tap 2 started its own lookup while tap 1's was still running, so it timed out again.
+    monkeypatch.setattr(positions, "AIRDROP_TIMEOUT", 0.3)
+    slow.paths = {"/transfers": 0.45}  # one lookup outlasts one deadline but not two
+    slow.up.pools = {"M1": "PooL1"}
+    slow.up.transfers = [{"direction": "in", "token_address": "M1", "amount_raw": "1000000",
+                          "block_timestamp": "2026-11-26T07:20:30Z"}]
+    transfers = lambda: sum("/transfers" in str(r.url) for r in slow.up.requests)  # noqa: E731
+    with TestClient(main.app) as c:
+        row = c.get(f"/positions/{WALLET}").json()["positions"][0]
+        assert row["basis_note"] == "timed_out" and row["cost_basis_usd"] is None and row["verdict"] != "BURN"
+        assert positions._background  # still running past the response
+        d = c.get(f"/positions/{WALLET}").json()  # straight away, well inside the cache TTL
+        row = d["positions"][0]
+        assert row["basis_source"] == "airdrop_value_at_receipt" and row["cost_basis_usd"] == pytest.approx(0.5)
+        assert not any("timed out" in w for w in d["warnings"])
+        assert transfers() == 3  # one lookup's 3 transfer windows: tap 2 joined tap 1's, no duplicate
+        assert not positions._background
+
+
+def test_background_lookup_failure_is_logged_not_raised(slow, monkeypatch, caplog):
+    import gc
+    monkeypatch.setattr(positions, "AIRDROP_TIMEOUT", 0.05)
+    slow.up.pools = {"M1": "PooL1"}
+
+    async def boom(*_a, **_k):
+        await asyncio.sleep(0.15)
+        raise RuntimeError("upstream exploded")
+    monkeypatch.setattr(coingecko, "airdrop_basis", boom)
+    loop_errors = []
+    with caplog.at_level("WARNING"), TestClient(main.app) as c:
+        c.portal.call(lambda: asyncio.get_running_loop().set_exception_handler(
+            lambda _loop, ctx: loop_errors.append(ctx)))
+        r = c.get(f"/positions/{WALLET}")
+        assert r.status_code == 200 and r.json()["positions"][0]["basis_note"] == "timed_out"
+        deadline = time.time() + 2
+        while positions._background and time.time() < deadline:
+            time.sleep(0.02)
+        assert not positions._background
+        gc.collect()
+        c.portal.call(asyncio.sleep, 0.05)
+    assert loop_errors == []  # nothing reached the loop's "exception was never retrieved" handler
+    failed = [rec for rec in caplog.records if rec.getMessage() == "background airdrop lookup failed"]
+    assert len(failed) == 1 and "upstream exploded" in failed[0].error
+
+
 def test_load_five_wallets(slow, monkeypatch):
     monkeypatch.setattr(coingecko, "batch_size", lambda: 2)  # 30 chunks per wallet, 150 CoinGecko calls in all
     slow.cg = 0.2
