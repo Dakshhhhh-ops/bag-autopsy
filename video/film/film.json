@@ -1,0 +1,782 @@
+{
+  "_note": "Bag Autopsy film. src/timeline.json (copied by tools/sync.mjs) then times every cue. Numbers: app/fixtures/sample.json (F2vLK snapshot 11 Dec 2026 21:27 UTC), video/proof/refusal.json, pass.json.",
+  "title": "Bag Autopsy",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "theme": {
+    "fontsOffline": true
+  },
+  "captions": false,
+  "lampPass": [
+    "S03",
+    "S04",
+    "S05",
+    "S08"
+  ],
+  "scenes": [
+    {
+      "id": "S00",
+      "type": "coldopen",
+      "duration": 14.9,
+      "min": 10,
+      "tag": {
+        "title": "W · Wormhole",
+        "paid": "~$9,656 (est.)",
+        "found": "$466",
+        "cause": "bought high"
+      },
+      "matchStill": "stills/s00_wrow.png",
+      "matchBox": [
+        45,
+        880,
+        990,
+        658
+      ],
+      "sfx": [
+        {
+          "at": 0.0,
+          "sfx": "room_tone",
+          "db": -30,
+          "align": "start"
+        },
+        {
+          "at": 1.4,
+          "sfx": "lamp_click_on",
+          "db": -8,
+          "align": "peak"
+        },
+        {
+          "at": 13.767,
+          "sfx": "tag_flip",
+          "db": -16,
+          "align": "peak"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "type": "hero",
+      "duration": 11.7,
+      "min": 9,
+      "matchStill": "stills/s00_wrow.png",
+      "matchBox": [
+        45,
+        880,
+        990,
+        658
+      ],
+      "provenance": [
+        "Real mainnet wallet · snapshot 12 Dec 2026, 02:57 IST · read-only"
+      ],
+      "segs": [
+        {
+          "from": 8.0,
+          "to": 27.4,
+          "rate": 1
+        }
+      ],
+      "sfx": []
+    },
+    {
+      "id": "S02",
+      "type": "split",
+      "duration": 11.233,
+      "min": 10,
+      "rows": [
+        {
+          "sym": "JUP",
+          "name": "Jupiter",
+          "amount": "10,977.68",
+          "value": "$2,114",
+          "paid": "$8,693"
+        },
+        {
+          "sym": "NOAH",
+          "name": "NOAH",
+          "amount": "27.69M",
+          "value": "$812",
+          "paid": "$4,588"
+        },
+        {
+          "sym": "MOSHI",
+          "name": "Moshi",
+          "amount": "73.86M",
+          "value": "$695",
+          "paid": "$8,985"
+        },
+        {
+          "sym": "W",
+          "name": "Wormhole",
+          "amount": "66,101.47",
+          "value": "$466",
+          "paid": "$9,656"
+        }
+      ],
+      "dead": 17,
+      "sfx": []
+    },
+    {
+      "id": "S03",
+      "type": "product",
+      "duration": 44.033,
+      "min": 40,
+      "provenance": [
+        "Real mainnet wallet · snapshot 12 Dec 2026, 02:57 IST · read-only"
+      ],
+      "callouts": [
+        {
+          "at": "n03a+0.6",
+          "box": [
+            42,
+            540,
+            996,
+            290
+          ],
+          "title": "The verdict · 6 at a loss · 3 in profit",
+          "note": "-$32,610.41 in losses + $189.90 in gains = -$32,420.50"
+        },
+        {
+          "at": "n03c",
+          "box": [
+            42,
+            1315,
+            996,
+            115
+          ],
+          "title": "Attribution, in the app"
+        },
+        {
+          "at": "n03d",
+          "box": [
+            42,
+            855,
+            996,
+            110
+          ],
+          "title": "Airdrops, priced at receipt",
+          "until": "n03d+4"
+        },
+        {
+          "at": "n03e",
+          "until": "n03e@loser",
+          "still": "stills/s00_wrow.png",
+          "box": [
+            45,
+            880,
+            990,
+            658
+          ],
+          "title": "Exit check · the W row, next in the report"
+        },
+        {
+          "at": "n03e@loser",
+          "box": [
+            42,
+            815,
+            996,
+            475
+          ],
+          "title": "W · verdict",
+          "until": "n03e@for",
+          "chips": [
+            {
+              "text": "SELL",
+              "tone": "sell"
+            }
+          ]
+        },
+        {
+          "at": "n03e@0.2%",
+          "box": [
+            42,
+            1395,
+            996,
+            160
+          ],
+          "title": "Exit check",
+          "count": {
+            "to": 0.2,
+            "decimals": 1,
+            "prefix": "~",
+            "suffix": "% impact",
+            "tone": "fg"
+          },
+          "until": "n03e@Verdict:"
+        },
+        {
+          "at": "n03e@Verdict:",
+          "box": [
+            42,
+            940,
+            996,
+            660
+          ],
+          "title": "W · verdict: sell, to USDC or SKR",
+          "chips": [
+            {
+              "text": "SELL → USDC",
+              "tone": "sell"
+            },
+            {
+              "text": "SKR",
+              "tone": "sell"
+            }
+          ]
+        }
+      ],
+      "pills": [
+        {
+          "label": "wallet PnL",
+          "on": "n03c@PnL",
+          "off": "n03d"
+        },
+        {
+          "label": "wallet transfers",
+          "on": "n03d@transfers",
+          "off": "n03e"
+        },
+        {
+          "label": "pool OHLCV",
+          "on": "n03d@candles",
+          "off": "n03e"
+        },
+        {
+          "label": "tokens/multi + top_pools",
+          "on": "n03e@depth",
+          "off": "n03e@W"
+        }
+      ],
+      "bin": {
+        "at": "n03f",
+        "count": 17,
+        "sol": 0.03411692
+      },
+      "_capture": "captures/s03_scroll.mp4 (new UI v1.0.6, as S03.mp4): hero 0-3.5 s, DEAD header 8.6 s, LOSERS + W 24.4 s, More 26.9 s, Paid/Exit 29.4-34.4 s",
+      "remap": [
+        {
+          "cap": [
+            1.0,
+            1.0
+          ],
+          "at": "0"
+        },
+        {
+          "cap": [
+            3.5,
+            24.4
+          ],
+          "at": "n03e"
+        },
+        {
+          "cap": [
+            24.4,
+            24.4
+          ],
+          "at": "n03e@loser"
+        },
+        {
+          "cap": [
+            26.6,
+            29.4
+          ],
+          "at": "n03e@for"
+        },
+        {
+          "cap": [
+            29.6,
+            29.6
+          ],
+          "at": "n03e@0.2%"
+        },
+        {
+          "cap": [
+            8.6,
+            8.6
+          ],
+          "at": "n03f"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.0,
+          "sfx": "lamp_pass",
+          "db": -14,
+          "align": "peak"
+        },
+        {
+          "at": 14.833,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 20.167,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 22.233,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 27.2,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 31.091,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 38.267,
+          "sfx": "tags_bin",
+          "db": -14,
+          "align": "start"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "product",
+      "duration": 29.3,
+      "min": 20,
+      "provenance": [
+        "Devnet · Fake Wallet (MWA test) · APK v1.0.6 · debug text trimmed"
+      ],
+      "callouts": [
+        {
+          "at": "n04a+0.3",
+          "box": [
+            20,
+            190,
+            1040,
+            120
+          ],
+          "title": "Devnet",
+          "until": "n04b"
+        },
+        {
+          "at": "n04b@Mobile",
+          "box": [
+            0,
+            425,
+            1080,
+            410
+          ],
+          "title": "Mobile Wallet Adapter",
+          "until": "end:n04b",
+          "sub": "On a Seeker, this request goes to Seed Vault."
+        },
+        {
+          "at": "n04c@dead",
+          "until": "n04c@exactly",
+          "box": [
+            20,
+            400,
+            1040,
+            600
+          ],
+          "title": "Pick the dead bags · 2 selected"
+        },
+        {
+          "at": "n04c@exactly",
+          "box": [
+            70,
+            900,
+            940,
+            700
+          ],
+          "title": "What burns, what comes back",
+          "until": "end:n04c+0.2"
+        },
+        {
+          "at": "n04d@signature.",
+          "box": [
+            0,
+            300,
+            1080,
+            450
+          ],
+          "title": "One signature",
+          "until": "n04d@simulated"
+        },
+        {
+          "at": "n04d@simulated",
+          "until": "end:n04d",
+          "box": [
+            0,
+            300,
+            1080,
+            680
+          ],
+          "title": "Simulated first, then sent to devnet"
+        },
+        {
+          "at": "end:n04d",
+          "box": [
+            40,
+            360,
+            1000,
+            460
+          ],
+          "title": "Rent back",
+          "note": "0.00151 rent − 0.000005 fee"
+        },
+        {
+          "at": "n04e@and",
+          "box": [
+            42,
+            1000,
+            996,
+            290
+          ],
+          "title": "Receipt → Solscan",
+          "note": "solscan.io/tx/3pFH9A4vn5T5StpfvbA4JCDPjQgsTwwJTbRckRSE4S5ZuTyAdLdTFin3w3JBtAEzQQTMxcrprrCm8CnUBeduUjqB?cluster=devnet"
+        }
+      ],
+      "_capture": "captures/s04_flow.mp4 (new UI v1.0.6, as S04.mp4): Connect 12.45 s, MWA sheet ~15.5-23.1 s, report 37 s, dead bags 45 s, ticks 53.8/55.0 s, Burn & close 60.2 s, dialog 61-72 s, sign sheet ~79-84.7 s, send sheet ~86-90.5 s, result clean 110-118 s, Receipts 151 s on; tx 3pFH9A4vn5...BeduUjqB",
+      "remap": [
+        {
+          "cap": [
+            11.0,
+            11.0
+          ],
+          "at": "0"
+        },
+        {
+          "cap": [
+            11.0,
+            17.0
+          ],
+          "at": "n04b"
+        },
+        {
+          "cap": [
+            17.0,
+            17.0
+          ],
+          "at": "n04b@Mobile"
+        },
+        {
+          "cap": [
+            22.6,
+            40.0
+          ],
+          "at": "end:n04b"
+        },
+        {
+          "cap": [
+            41.8,
+            45.6
+          ],
+          "at": "n04c"
+        },
+        {
+          "cap": [
+            53.4,
+            56.0
+          ],
+          "at": "n04c@dead"
+        },
+        {
+          "cap": [
+            59.8,
+            62.0
+          ],
+          "at": "n04c@app"
+        },
+        {
+          "cap": [
+            66.0,
+            66.0
+          ],
+          "at": "n04c@exactly"
+        },
+        {
+          "cap": [
+            71.6,
+            79.5
+          ],
+          "at": "end:n04c+0.2"
+        },
+        {
+          "cap": [
+            81.0,
+            81.0
+          ],
+          "at": "n04d@signature."
+        },
+        {
+          "cap": [
+            84.4,
+            88.0
+          ],
+          "at": "n04d@simulated"
+        },
+        {
+          "cap": [
+            90.2,
+            96.0
+          ],
+          "at": "n04d@sent."
+        },
+        {
+          "cap": [
+            114.0,
+            114.0
+          ],
+          "at": "end:n04d"
+        },
+        {
+          "cap": [
+            156.0,
+            156.0
+          ],
+          "at": "n04e@and"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.0,
+          "sfx": "lamp_pass",
+          "db": -14,
+          "align": "peak"
+        },
+        {
+          "at": 6.544,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 13.588,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 15.003,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 15.538,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 16.073,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 19.314,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 22.233,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 23.399,
+          "sfx": "click",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 23.933,
+          "sfx": "ding_sol",
+          "db": -15,
+          "align": "peak"
+        }
+      ],
+      "hold": 0.8,
+      "masks": [
+        {
+          "cap": [
+            15.0,
+            23.4
+          ],
+          "box": [
+            30,
+            425,
+            110,
+            110
+          ]
+        },
+        {
+          "cap": [
+            15.0,
+            23.4
+          ],
+          "box": [
+            0,
+            835,
+            1080,
+            80
+          ]
+        },
+        {
+          "cap": [
+            15.0,
+            23.4
+          ],
+          "box": [
+            0,
+            1250,
+            1080,
+            580
+          ]
+        },
+        {
+          "cap": [
+            78.0,
+            84.9
+          ],
+          "box": [
+            0,
+            850,
+            1080,
+            840
+          ]
+        },
+        {
+          "cap": [
+            85.0,
+            90.8
+          ],
+          "box": [
+            0,
+            550,
+            1080,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "type": "refusal",
+      "duration": 18.4,
+      "min": 12,
+      "sfx": [
+        {
+          "at": 0.0,
+          "sfx": "lamp_pass",
+          "db": -14,
+          "align": "peak"
+        },
+        {
+          "at": 5.167,
+          "sfx": "stamp_hit",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 11.267,
+          "sfx": "stamp_hit",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 13.667,
+          "sfx": "stamp_hit",
+          "db": -18,
+          "align": "peak"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "type": "cabinet",
+      "duration": 11.167,
+      "min": 10,
+      "sfx": []
+    },
+    {
+      "id": "S07",
+      "type": "recap",
+      "duration": 15.1,
+      "min": 11,
+      "sfx": [
+        {
+          "at": -0.067,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 1.4,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 2.933,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 4.6,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 6.733,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 7.867,
+          "sfx": "tick",
+          "db": -20,
+          "align": "peak"
+        },
+        {
+          "at": 9.967,
+          "sfx": "tick",
+          "db": -18,
+          "align": "peak"
+        },
+        {
+          "at": 14.633,
+          "sfx": "lamp_click_off",
+          "db": -9,
+          "align": "peak"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "type": "endcard",
+      "duration": 8.0,
+      "min": 6.5,
+      "hold": 5,
+      "sfx": [
+        {
+          "at": 0.0,
+          "sfx": "lamp_pass",
+          "db": -14,
+          "align": "peak"
+        }
+      ]
+    }
+  ]
+}

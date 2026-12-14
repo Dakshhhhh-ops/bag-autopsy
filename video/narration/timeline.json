@@ -1,0 +1,236 @@
+{
+ "duration": 163.833,
+ "scenes": [
+  {
+   "id": "S00",
+   "start": 0.0,
+   "duration": 14.9,
+   "voice": true
+  },
+  {
+   "id": "S01",
+   "start": 14.9,
+   "duration": 11.7,
+   "voice": true
+  },
+  {
+   "id": "S02",
+   "start": 26.6,
+   "duration": 11.233,
+   "voice": true
+  },
+  {
+   "id": "S03",
+   "start": 37.833,
+   "duration": 44.033,
+   "voice": true
+  },
+  {
+   "id": "S04",
+   "start": 81.867,
+   "duration": 29.3,
+   "voice": true
+  },
+  {
+   "id": "S05",
+   "start": 111.167,
+   "duration": 18.4,
+   "voice": true
+  },
+  {
+   "id": "S06",
+   "start": 129.567,
+   "duration": 11.167,
+   "voice": true
+  },
+  {
+   "id": "S07",
+   "start": 140.733,
+   "duration": 15.1,
+   "voice": true
+  },
+  {
+   "id": "S08",
+   "start": 155.833,
+   "duration": 8.0,
+   "voice": true
+  }
+ ],
+ "lines": [
+  {
+   "id": "n00a",
+   "scene": "S00",
+   "start": 1.7,
+   "end": 3.78,
+   "caption": "Every wallet has a body count."
+  },
+  {
+   "id": "n00b",
+   "scene": "S00",
+   "start": 4.33,
+   "end": 5.89,
+   "caption": "Most people never look."
+  },
+  {
+   "id": "n00c",
+   "scene": "S00",
+   "start": 6.864,
+   "end": 14.344,
+   "caption": "This is W. Paid about $9,656. Worth $466 now."
+  },
+  {
+   "id": "n01a",
+   "scene": "S01",
+   "start": 15.2,
+   "end": 19.96,
+   "caption": "Bag Autopsy is a Seeker app that opens your Solana wallet token by token."
+  },
+  {
+   "id": "n01b",
+   "scene": "S01",
+   "start": 20.981,
+   "end": 26.021,
+   "caption": "What each bag cost you, what it's worth now, and what to do with the remains."
+  },
+  {
+   "id": "n02a",
+   "scene": "S02",
+   "start": 26.9,
+   "end": 29.94,
+   "caption": "Most wallets show what you hold, not what you paid."
+  },
+  {
+   "id": "n02b",
+   "scene": "S02",
+   "start": 30.508,
+   "end": 37.188,
+   "caption": "And the dead ones, empty or worthless, still lock up rent. Most cleaners only judge what a token is worth today."
+  },
+  {
+   "id": "n03a",
+   "scene": "S03",
+   "start": 38.133,
+   "end": 41.173,
+   "caption": "This is a real mainnet wallet, read-only."
+  },
+  {
+   "id": "n03b",
+   "scene": "S03",
+   "start": 41.789,
+   "end": 49.029,
+   "caption": "The verdict comes first: down $32,421. Six bags at a loss, three in profit."
+  },
+  {
+   "id": "n03c",
+   "scene": "S03",
+   "start": 49.767,
+   "end": 55.247,
+   "caption": "Every cost comes from CoinGecko. Wallet PnL gives the average buy price."
+  },
+  {
+   "id": "n03d",
+   "scene": "S03",
+   "start": 55.91,
+   "end": 62.23,
+   "caption": "For tokens it never bought, transfers show when they landed, and pool candles price them at that time."
+  },
+  {
+   "id": "n03e",
+   "scene": "S03",
+   "start": 62.816,
+   "end": 74.576,
+   "caption": "Then the exit check: pool depth and volume decide if a loser can still be sold. W can, for about 0.2%. Verdict: sell, to USDC or SKR."
+  },
+  {
+   "id": "n03f",
+   "scene": "S03",
+   "start": 75.285,
+   "end": 81.285,
+   "caption": "Seventeen accounts are dead. Close them, and about 0.034 SOL comes back."
+  },
+  {
+   "id": "n04a",
+   "scene": "S04",
+   "start": 82.767,
+   "end": 87.687,
+   "caption": "Now the part that moves money. This is devnet, with a test wallet."
+  },
+  {
+   "id": "n04b",
+   "scene": "S04",
+   "start": 88.243,
+   "end": 95.443,
+   "caption": "Connect through Mobile Wallet Adapter. Here, a test wallet; on a Seeker, this request would go to the Seed Vault."
+  },
+  {
+   "id": "n04c",
+   "scene": "S04",
+   "start": 96.124,
+   "end": 100.924,
+   "caption": "Pick the dead bags. The app says exactly what burns and what comes back."
+  },
+  {
+   "id": "n04d",
+   "scene": "S04",
+   "start": 101.528,
+   "end": 105.808,
+   "caption": "One signature. Burn and close, simulated first, then sent."
+  },
+  {
+   "id": "n04e",
+   "scene": "S04",
+   "start": 106.535,
+   "end": 110.215,
+   "caption": "The rent is back, with a receipt and an explorer link."
+  },
+  {
+   "id": "n05a",
+   "scene": "S05",
+   "start": 111.467,
+   "end": 113.867,
+   "caption": "And when it shouldn't act, it doesn't."
+  },
+  {
+   "id": "n05b",
+   "scene": "S05",
+   "start": 114.441,
+   "end": 121.401,
+   "caption": "This live mainnet quote would lose 9.9% to price impact. Refused, before anything is signed."
+  },
+  {
+   "id": "n05c",
+   "scene": "S05",
+   "start": 122.1,
+   "end": 128.98,
+   "caption": "Missing data never means burn. SKR and Seeker Genesis Tokens are never burned or sold."
+  },
+  {
+   "id": "n06a",
+   "scene": "S06",
+   "start": 129.867,
+   "end": 140.027,
+   "caption": "Under the hood: the phone signs. Our backend holds the CoinGecko key and asks five onchain endpoints. The sale goes through Jupiter, and Solana settles it."
+  },
+  {
+   "id": "n07a",
+   "scene": "S07",
+   "start": 141.033,
+   "end": 150.513,
+   "caption": "Forty-one accounts. Eighteen costs found, seventeen never bought. Two airdrops priced when they landed. One to sell. Seventeen to burn."
+  },
+  {
+   "id": "n07b",
+   "scene": "S07",
+   "start": 151.483,
+   "end": 155.283,
+   "caption": "Know what it cost you. Then let it go."
+  },
+  {
+   "id": "n08a",
+   "scene": "S08",
+   "start": 156.133,
+   "end": 158.613,
+   "caption": "Bag Autopsy. On Seeker."
+  }
+ ]
+}

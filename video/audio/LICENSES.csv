@@ -1,0 +1,3 @@
+file,what,source,licence,attribution_required,url,notes
+refs/narrator.wav,Narrator voice reference (Chatterbox clone ref),Chatterbox built-in voice take (same base as Holdfast/Ulysses refs/narrator.wav) pitch-shifted down 2 semitones with ffmpeg rubberband for a deeper timbre,Chatterbox chatterbox-tts MIT; derived from own prior film's reference,False,https://github.com/resemble-ai/chatterbox,voice-samples library not on this machine; candidates in refs/candidates/
+narration/vo_full.wav,Bag Autopsy narration (Chatterbox TTS takes),Bag Autopsy project,generated locally with chatterbox-tts (MIT),False,https://github.com/resemble-ai/chatterbox,narration.json + tts_takes.py

@@ -1,0 +1,85 @@
+{
+  "captured_at_utc": "2026-12-14T10:57:30.153Z",
+  "token": {
+    "symbol": "W",
+    "mint": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ"
+  },
+  "input_amount": {
+    "ui": 66101.47346,
+    "raw": "66101473460",
+    "decimals": 6
+  },
+  "output_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "output_symbol": "USDC",
+  "out_amount_usdc": 463.570014,
+  "quote_route_labels": [
+    "Whirlpool",
+    "BisonFi"
+  ],
+  "priceImpactPct": "0.0035534822632416715393684493",
+  "impact_percent": 0.3553482263241672,
+  "guard": "assertPriceImpact (app/lib/jupiter.ts, MAX_PRICE_IMPACT 0.05)",
+  "result": "PASS",
+  "quote_endpoint": "https://lite-api.jup.ag/swap/v1/quote?inputMint=85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=66101473460&slippageBps=100",
+  "quote_context_slot": 481384151,
+  "signed": false,
+  "sent": false,
+  "quote_raw": {
+    "inputMint": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
+    "inAmount": "66101473460",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "outAmount": "463570014",
+    "otherAmountThreshold": "458934314",
+    "swapMode": "ExactIn",
+    "slippageBps": 100,
+    "platformFee": null,
+    "priceImpactPct": "0.0035534822632416715393684493",
+    "routePlan": [
+      {
+        "swapInfo": {
+          "ammKey": "CwHuXNNkj5inuj2ZXaU1DtjA5Nxfoiy4nNoc1PQQJxTR",
+          "label": "Whirlpool",
+          "inputMint": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "66101473460",
+          "outAmount": "8101989062",
+          "updateContextSlot": "481384023"
+        },
+        "percent": 100,
+        "bps": null
+      },
+      {
+        "swapInfo": {
+          "ammKey": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+          "label": "BisonFi",
+          "inputMint": "So11111111111111111111111111111111111111112",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "8101989062",
+          "outAmount": "463570014",
+          "updateContextSlot": "481384151"
+        },
+        "percent": 100,
+        "bps": null
+      }
+    ],
+    "contextSlot": 481384151,
+    "timeTaken": 0.001181411,
+    "swapUsdValue": "463.461369645826607291256",
+    "mostReliableAmmsQuoteReport": {
+      "info": {
+        "So11111111111111111111111111111111111111112": "No MRP",
+        "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ": "No MRP",
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "No MRP"
+      }
+    },
+    "longtailMarketQuoteReport": null,
+    "useIncurredSlippageForQuoting": null,
+    "useRewards": null,
+    "loadedLongtailToken": false,
+    "instructionVersion": null,
+    "transactionVersion": 0,
+    "additionalIntermediateTokens": [
+      "FpjbE8g6n11QzgfokQDEgu12D3PN74gu12WiaB34nApq"
+    ]
+  }
+}

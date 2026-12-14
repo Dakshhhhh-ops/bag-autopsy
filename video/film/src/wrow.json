@@ -1,0 +1,242 @@
+{
+ "image": "s00_wrow.png",
+ "size": [
+  1080,
+  2424
+ ],
+ "box_format": "[x1,y1,x2,y2] px",
+ "card": [
+  45,
+  880,
+  1035,
+  1538
+ ],
+ "symbol": {
+  "text": "W",
+  "box": [
+   213,
+   922,
+   810,
+   980
+  ],
+  "glyph_box": [
+   214,
+   935,
+   260,
+   967
+  ]
+ },
+ "name": {
+  "text": "Wormhole Token",
+  "box": [
+   213,
+   980,
+   810,
+   1030
+  ],
+  "glyph_box": [
+   215,
+   992,
+   486,
+   1018
+  ]
+ },
+ "value": {
+  "text": "Worth $465.97",
+  "box": [
+   213,
+   1051,
+   798,
+   1104
+  ],
+  "glyph_box": [
+   214,
+   1060,
+   516,
+   1097
+  ]
+ },
+ "pnl": {
+  "text": "-$9,190",
+  "box": [
+   828,
+   1051,
+   993,
+   1104
+  ],
+  "glyph_box": [
+   834,
+   1060,
+   990,
+   1098
+  ]
+ },
+ "paid": {
+  "text": "Paid ~$9,656 \u00b7 est.",
+  "box": [
+   244,
+   1364,
+   962,
+   1409
+  ],
+  "glyph_box": [
+   246,
+   1373,
+   601,
+   1403
+  ]
+ },
+ "all_text": [
+  {
+   "text": "W",
+   "box": [
+    213,
+    922,
+    810,
+    980
+   ],
+   "glyph_box": [
+    214,
+    935,
+    260,
+    967
+   ]
+  },
+  {
+   "text": "Wormhole Token",
+   "box": [
+    213,
+    980,
+    810,
+    1030
+   ],
+   "glyph_box": [
+    215,
+    992,
+    486,
+    1018
+   ]
+  },
+  {
+   "text": "SELL",
+   "box": [
+    892,
+    958,
+    972,
+    995
+   ],
+   "glyph_box": [
+    893,
+    967,
+    969,
+    988
+   ]
+  },
+  {
+   "text": "Worth $465.97",
+   "box": [
+    213,
+    1051,
+    798,
+    1104
+   ],
+   "glyph_box": [
+    214,
+    1060,
+    516,
+    1097
+   ]
+  },
+  {
+   "text": "-$9,190",
+   "box": [
+    828,
+    1051,
+    993,
+    1104
+   ],
+   "glyph_box": [
+    834,
+    1060,
+    990,
+    1098
+   ]
+  },
+  {
+   "text": "Next: Sell; the pool can take it",
+   "box": [
+    87,
+    1125,
+    995,
+    1175
+   ],
+   "glyph_box": [
+    216,
+    1137,
+    679,
+    1170
+   ]
+  },
+  {
+   "text": "LESS \u25b4",
+   "box": [
+    213,
+    1235,
+    327,
+    1272
+   ],
+   "glyph_box": [
+    216,
+    1244,
+    324,
+    1265
+   ]
+  },
+  {
+   "text": "Paid ~$9,656 \u00b7 est.",
+   "box": [
+    244,
+    1364,
+    962,
+    1409
+   ],
+   "glyph_box": [
+    246,
+    1373,
+    601,
+    1403
+   ]
+  },
+  {
+   "text": "Exit ~0.2% impact, $30,238 24h volume",
+   "box": [
+    244,
+    1420,
+    962,
+    1465
+   ],
+   "glyph_box": [
+    246,
+    1429,
+    952,
+    1461
+   ]
+  }
+ ],
+ "exit": {
+  "text": "Exit ~0.2% impact, $30,238 24h volume",
+  "box": [
+   244,
+   1420,
+   962,
+   1465
+  ],
+  "glyph_box": [
+   246,
+   1429,
+   952,
+   1461
+  ]
+ },
+ "note": "box = Android view bounds (full row width); glyph_box = tight pixel bounds of the rendered text in s00_wrow.png. Card centre y=1209 (W row is the last card; list cannot scroll further). New UI v1.0.6."
+}

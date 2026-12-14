@@ -1,0 +1,20 @@
+# rendered media and working files: kept locally, too large for git
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.flac
+film/out/
+film/public/captures/
+film/public/audio/
+film/public/proof/
+narration/takes/
+narration/audition/
+narration/cache/
+narration/takes/cache/
+captures/
+qa/
+refs/
+audio/sfx/
+node_modules/
+.remotion/
