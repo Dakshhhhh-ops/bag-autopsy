@@ -41,9 +41,13 @@ def test_demo_without_wallet_is_the_stored_report_and_starts_nothing(up, monkeyp
     assert d == snap() and main._demo["task"] is None and not up.requests
 
 
-def test_refresh_replaces_stored_report_with_live_copy(up, monkeypatch):
-    # a wallet other than the stored snapshot's, so the coverage rule does not keep the richer snapshot
-    monkeypatch.setenv("DEMO_WALLET", WALLET[:-1] + ("A" if WALLET[-1] != "A" else "B"))
+def test_refresh_replaces_stored_report_with_live_copy(up, monkeypatch, tmp_path):
+    # stored report for the same wallet but not a snapshot, so the coverage rule does not keep the richer snapshot
+    wallet = WALLET[:-1] + ("A" if WALLET[-1] != "A" else "B")
+    stored = tmp_path / "demo_fixture.json"
+    stored.write_text(json.dumps({**snap(), "wallet": wallet, "snapshot": False}), encoding="utf-8")
+    monkeypatch.setattr(main, "DEMO_FIXTURE", stored)
+    monkeypatch.setenv("DEMO_WALLET", wallet)
     up.spl = [acct("A1", "M1")]
     up.markets = {"M1": attrs("M1")}
     with TestClient(main.app) as c:  # startup warm-up starts the refresh
@@ -56,8 +60,25 @@ def test_refresh_replaces_stored_report_with_live_copy(up, monkeypatch):
         assert len(up.requests) == n  # live copy is fresh: no second refresh
 
 
+def test_stale_demo_wallet_env_never_replaces_the_snapshot_wallet(up, monkeypatch, caplog):
+    # Render once kept an old DEMO_WALLET: /demo must still show the wallet the README and video show.
+    monkeypatch.setenv("DEMO_WALLET", WALLET[:-1] + ("A" if WALLET[-1] != "A" else "B"))
+    assert main.os.getenv("DEMO_WALLET") != snap()["wallet"]
+    up.spl = [acct("A1", "M1")]
+    up.markets = {"M1": attrs("M1")}
+    with TestClient(main.app) as c:
+        settle(c)
+        d = c.get("/demo").json()
+    assert d == snap() and main._demo["live"] is None and main._demo["task"] is None and not up.requests
+    assert any(r.getMessage() == "demo wallet mismatch, live refresh skipped" for r in caplog.records)
+
+
 @pytest.mark.parametrize("case", ["partial", "unpriced", "rpc_down"])
-def test_bad_refresh_never_replaces_stored_report(up, monkeypatch, case):
+def test_bad_refresh_never_replaces_stored_report(up, monkeypatch, case, tmp_path):
+    # stored as a non-snapshot of the same wallet, so only the bad-refresh rules (not coverage) can reject
+    stored = tmp_path / "demo_fixture.json"
+    stored.write_text(json.dumps({**snap(), "wallet": WALLET, "snapshot": False}), encoding="utf-8")
+    monkeypatch.setattr(main, "DEMO_FIXTURE", stored)
     monkeypatch.setenv("DEMO_WALLET", WALLET)
     up.spl = [acct("A1", "M1")]
     if case == "partial":
@@ -68,7 +89,7 @@ def test_bad_refresh_never_replaces_stored_report(up, monkeypatch, case):
     with TestClient(main.app) as c:
         settle(c)
         d = c.get("/demo").json()
-    assert d == snap() and main._demo["live"] is None
+    assert d == snap() and main._demo["live"] is None and up.requests  # the refresh ran and was rejected
 
 
 def test_fixtures_are_honest():

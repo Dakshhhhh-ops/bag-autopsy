@@ -236,6 +236,10 @@ def _demo_refresh() -> None:
     if not wallet or now - _demo["live_at"] < DEMO_MAX_AGE or now - _demo["tried"] < DEMO_RETRY:
         return
     _demo["tried"] = now  # set before the task starts: this is the lock, so concurrent taps start one refresh
+    snap_wallet = json.loads(DEMO_FIXTURE.read_text(encoding="utf-8")).get("wallet")
+    if wallet != snap_wallet:  # a stale env var must never swap the wallet the README and video show
+        log.warning("demo wallet mismatch, live refresh skipped", extra={"env_wallet": wallet, "snapshot_wallet": snap_wallet})
+        return
     _demo["task"] = asyncio.create_task(_demo_build(wallet))  # kept referenced so it is not garbage-collected
 
 
