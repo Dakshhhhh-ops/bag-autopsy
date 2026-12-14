@@ -6,9 +6,9 @@ The post-mortem for your Solana bags, on your phone. For every memecoin and aird
 
 Then act on it: sell what can be sold through Jupiter (to USDC or SKR), and burn and close the dead accounts for their rent. Every step is signed in your own wallet over Mobile Wallet Adapter (Seed Vault on Seeker). Not tax or financial advice.
 
-**[Download APK (v1.0.7)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.7/bag-autopsy-v1.0.7.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.7) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
+**[Download APK (v1.0.8)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.8/bag-autopsy-v1.0.8.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.8) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="Further down the same report: empty accounts marked BURN, and W marked SELL, the one bag at a loss whose pool can take the exit: worth $465.97, down $9,190"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
+<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="The same report further down: W marked SELL at $465.97, down $9,190, then Stuck: pool too thin to sell, with NOAH, MOSHI and PERRY at a loss"> <img src="docs/img/09-toe-tag.png" width="200" alt="Toe tag card for the demo wallet: 6 bags at a loss, -$32,610; 1 of 6 can still be sold; 17 dead accounts, about 0.0341 SOL rent back; Share button"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
 
 ## Try it in 60 seconds
 
@@ -52,7 +52,7 @@ What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm 
 
 - 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt and 17 where PnL shows no buy. 6 are marked unknown, not guessed.
 - 1 row is marked to sell: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact). The demo is read-only; nothing was sold.
-- Of 6 bags at a loss, 1 is marked to sell. 4 sit in pools so thin that selling would cost 3-99% of what is left, so the app marks them for review instead of offering a sell it cannot back. The sixth, JUP, is a major and stays KEEP.
+- Of 6 bags at a loss, 1 is marked to sell. 4 sit in pools so thin that selling would cost 3-99% of what is left, so the app lists them under "Stuck: pool too thin to sell" instead of offering a sell it cannot back. The sixth, JUP, is a major and stays KEEP.
 - The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
 - 17 rows are marked to burn, with about 0.0341 SOL of rent to reclaim.
 - Net across rows with a known cost: -$32,421 (6 bags at a loss, -$32,610; 3 in profit).
@@ -79,7 +79,7 @@ Built for the Long Tail hackathon, which opened 1 December 2026 (first commit 9 
 
 <details><summary>More screenshots</summary>
 
-<img src="docs/img/01-home.png" width="200" alt="Home screen: find the dead bags in your wallet, open the demo autopsy, or connect a wallet"> <img src="docs/img/04-connect.png" width="200" alt="Home screen with a devnet wallet connected: Autopsy my wallet"> <img src="docs/img/05-test-bags.png" width="200" alt="Devnet report with 10 test bags marked BURN: 0.0075 SOL to get back"> <img src="docs/img/07-wallet-sign.png" width="200" alt="Fake Wallet asking to sign 2 transactions">
+<img src="docs/img/01-home.png" width="200" alt="Home screen: what your bags cost you and what you can still get back; open the demo autopsy or connect a wallet"> <img src="docs/img/04-connect.png" width="200" alt="Home screen with a devnet wallet connected: Autopsy my wallet"> <img src="docs/img/05-test-bags.png" width="200" alt="Devnet report with 10 test bags marked BURN: 0.0075 SOL to get back"> <img src="docs/img/07-wallet-sign.png" width="200" alt="Fake Wallet asking to sign 2 transactions">
 
 </details>
 

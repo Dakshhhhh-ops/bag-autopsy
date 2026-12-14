@@ -8,9 +8,9 @@ https://github.com/Dakshhhhh-ops/bag-autopsy
 
 ## Link to installable APK
 
-https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.7/bag-autopsy-v1.0.7.apk
+https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.8/bag-autopsy-v1.0.8.apk
 
-Release page: https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.7
+Release page: https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.8
 
 ## Demo video
 

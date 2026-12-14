@@ -6,7 +6,7 @@ Then sell the losers to USDC or SKR, or burn and close the dead ones to get the 
 
 ### What's new in v1.0.8
 
-- Toe tag: share your autopsy as an image card through the Android share sheet. On your own wallet, sign it for free with Seed Vault (a message signature, not a transaction; no SOL moves). The demo and X-rayed addresses can be shared, not signed.
+- Toe tag: share your autopsy as an image card through the Android share sheet. On your own wallet, sign it for free in your wallet, Seed Vault on Seeker (a message signature, not a transaction; no SOL moves). The demo and X-rayed addresses can be shared, not signed.
 - Stuck: bags at a loss whose pool is too thin to sell into get their own section, "Stuck: pool too thin to sell". The rest of the old "Needs review" rows are now "Needs a look".
 - A "Needs a look" row worth $1 or more can no longer be selected for burn. Only rows the backend calls BURN, or worthless ones, can be burned.
 - Every burn transaction is size-checked before you sign; an oversized one stops with "select fewer accounts" and nothing is sent.
@@ -49,5 +49,5 @@ The app talks to https://bag-autopsy-api.onrender.com. The first load can take u
 
 ### Verify
 
-- SHA-256: `<TODO>`
-- Source commit: `<TODO>`
+- SHA-256: `bac8e9fac90cc3f31e0e23032921a9fafa87d0a9823ed67c0ab3bea329338251`
+- Source commit: `1c0eb42f44d88bd17a58583589e0376aaf4bfe2b`

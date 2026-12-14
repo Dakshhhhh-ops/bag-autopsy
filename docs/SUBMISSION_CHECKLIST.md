@@ -3,7 +3,7 @@
 Track: Long Tail, Seeker Mobile Apps with CoinGecko Data (Superteam Earn).
 Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data
 Rules checked against the listing on 9 Dec 2026 (video rules again on 13 Dec, see `video/RULES.md`). Re-read it on submit day in case it changed.
-State on 14 Dec 2026: v1.0.7 is the latest release; the video is rendered but not uploaded.
+State on 14 Dec 2026: v1.0.8 is the latest release; the video is rendered but not uploaded.
 
 ## Dates (IST)
 
@@ -20,7 +20,7 @@ Plan to submit on 15 Dec IST evening, not at 05:00 on 16 Dec. The listing is mar
 ## Submission form fields (all required unless marked)
 
 - [x] Public GitHub repository: https://github.com/Dakshhhhh-ops/bag-autopsy
-- [x] Link to installable APK (a GitHub release works): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.7/bag-autopsy-v1.0.7.apk
+- [x] Link to installable APK (a GitHub release works): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.8/bag-autopsy-v1.0.8.apk
 - [ ] Demo video link, up to 3 minutes, YouTube / Loom / X, viewable by anyone with the link, showing the wallet flow: {TODO}
 - [x] Project name and one-line pitch (drafted in `SUBMISSION_FORM.md`)
 - [x] What role does CoinGecko API play in your project? (drafted)
@@ -53,7 +53,7 @@ Answers are in `docs/SUBMISSION_FORM.md` and match the root `README.md` (pitch l
 - [x] "How CoinGecko API is used" section (short)
 - [x] "How Solana Mobile is used" section
 - [x] 2 to 4 screenshots or GIFs
-- [x] APK link (GitHub release v1.0.7)
+- [x] APK link (GitHub release v1.0.8)
 - [x] Statement that everything was built from 1 Dec 2026 (this is a new project, so say so plainly)
 - [ ] Every claim in the README is backed by code that runs. No "uses X" without a working flow.
 
@@ -105,7 +105,7 @@ Answers are in `docs/SUBMISSION_FORM.md` and match the root `README.md` (pitch l
 
 Run this on the release APK before publishing the GitHub release. Any failed step is a NO-GO: fix, rebuild, start again from step 1.
 
-Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Wallet installed, then `adb install bag-autopsy-v1.0.7.apk`.
+Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Wallet installed, then `adb install bag-autopsy-v1.0.8.apk`.
 
 1. Opens to Home, no dev-launcher, Network = Devnet.
 2. Connect → Fake Wallet → Authorize → Autopsy.
@@ -120,16 +120,16 @@ Setup: wiped Pixel API 34 or 35 x86_64 emulator, screen PIN set, ONLY Fake Walle
 
 APK checks (all must pass):
 
-11. `apksigner verify --print-certs bag-autopsy-v1.0.7.apk`: signer is the release cert, not "Android Debug". Copy the SHA-256 into `DAPP_STORE.md`.
-12. `aapt dump badging bag-autopsy-v1.0.7.apk`: `versionCode='8'`, no `application-debuggable`, native-code lists `arm64-v8a` and `x86_64`.
-13. `unzip -o bag-autopsy-v1.0.7.apk -d apk-out && grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key" apk-out`: no output.
+11. `apksigner verify --print-certs bag-autopsy-v1.0.8.apk`: signer is the release cert, not "Android Debug". Copy the SHA-256 into `DAPP_STORE.md`.
+12. `aapt dump badging bag-autopsy-v1.0.8.apk`: `versionCode='9'`, no `application-debuggable`, native-code lists `arm64-v8a` and `x86_64`.
+13. `unzip -o bag-autopsy-v1.0.8.apk -d apk-out && grep -r -E "CG-[A-Za-z0-9]{10,}|x-cg-|api_key" apk-out`: no output.
 14. `grep -c "bag-autopsy-api.onrender.com" apk-out/assets/index.android.bundle`: 1 or more.
 
 GO only when 1 to 14 all pass.
 
 ## Owner release steps (v1.0.0, historical)
 
-Done. v1.0.0 was released on 11 Dec 2026 and the same steps were repeated up to v1.0.7 (14 Dec 2026, SHA-256 and source commit in `docs/RELEASE_NOTES_v1.0.7.md`). Kept as the recipe for any later release; replace the version in the file names.
+Done. v1.0.0 was released on 11 Dec 2026 and the same steps were repeated up to v1.0.8 (14 Dec 2026, SHA-256 and source commit in `docs/RELEASE_NOTES_v1.0.8.md`). Kept as the recipe for any later release; replace the version in the file names.
 
 - [x] a. `git add -A && git commit && git push` (as Dakshhhhh-ops). Wait until https://bag-autopsy-api.onrender.com/version shows the new sha.
 - [x] b. Render → bag-autopsy-api → Environment → `DEMO_WALLET=<wallet>` → save (redeploys). Check `GET /demo` shows `"snapshot": true`, or `"snapshot": false` with a recent `generated_at`.
@@ -138,7 +138,7 @@ Done. v1.0.0 was released on 11 Dec 2026 and the same steps were repeated up to 
 - [x] e. Go/no-go on a wiped emulator with only Fake Wallet: open → demo autopsy shows "Real mainnet wallet · captured …" → Connect → airdrop → Mint 10 → Burn & close → result card "+X SOL back" → Receipts → force-stop and reopen.
 - [x] f. `certutil -hashfile bag-autopsy-v1.0.0.apk SHA256` → paste into `docs/RELEASE_NOTES_v1.0.0.md` (`{TODO sha256}`), with the source commit (`{TODO sha}`) and the demo capture date.
 - [x] g. `gh release create v1.0.0 bag-autopsy-v1.0.0.apk --title "Bag Autopsy v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md`
-- [x] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.7/bag-autopsy-v1.0.7.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
+- [x] h. Replace `<!-- TODO APK_URL -->` in README with https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.8/bag-autopsy-v1.0.8.apk; retake `docs/img/02-demo-report.png` from the real snapshot; commit + push.
 - [ ] i. Video: rendered (`video/bag-autopsy-demo.mp4`), not uploaded yet. Upload with `video/publish/YOUTUBE.md`, then put the link in every place listed in `video/publish/FORM_SNIPPET.md`, then submit the form from `docs/SUBMISSION_FORM.md`.
 
 ## Final 30 minutes

@@ -1,6 +1,6 @@
-# Solana dApp Store listing: Bag Autopsy v1.0.7
+# Solana dApp Store listing: Bag Autopsy v1.0.8
 
-Final copy for the Publisher Portal, for the v1.0.7 APK (`version` 1.0.7, `versionCode` 8). The same text is in `dapp-store/config.yaml`; if they ever differ, `config.yaml` wins. Not submitted yet. Limits checked on 9 Dec 2026 against:
+Final copy for the Publisher Portal, for the v1.0.8 APK (`version` 1.0.8, `versionCode` 9). The same text is in `dapp-store/config.yaml`; if they ever differ, `config.yaml` wins. Not submitted yet. Limits checked on 9 Dec 2026 against:
 - Listing Page Guidelines: https://docs.solanamobile.com/dapp-store/listing-page-guidelines
 - Submit a New App: https://docs.solanamobile.com/dapp-store/submit-new-app
 - Publisher Policy: https://legal.solanamobile.com/publisher-policy-web
@@ -48,7 +48,7 @@ Pick the closest finance or DeFi tools category the portal offers. Bag Autopsy i
 
 solana, wallet cleanup, token burn, rent, portfolio, memecoins, jupiter, coingecko
 
-## What's New (v1.0.7)
+## What's New (v1.0.8)
 
 First dApp Store release.
 - Reads SPL and Token-2022 accounts for a connected wallet or any address (read-only).
