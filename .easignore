@@ -1,0 +1,59 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# node / expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.apk
+*.aab
+android/
+ios/
+# misc
+.DS_Store
+*.log
+# Solana keypairs (dApp Store publisher wallet) and signing keys: never commit
+*keypair*.json
+id.json
+*.keystore
+*.jks
+.design-refs/
+
+# --- EAS only: the APK is built from app/; nothing else is needed, and video/ alone is several GB
+video/
+docs/
+site/
+backend/
+dapp-store/
+.design-refs/
+.github/
+# from app/.gitignore
+app/node_modules/
+app/.expo/
+app/dist/
+app/web-build/
+app/expo-env.d.ts
+app/.kotlin/
+app/*.orig.*
+app/*.jks
+app/*.p8
+app/*.p12
+app/*.key
+app/*.mobileprovision
+app/.metro-health-check*
+app/npm-debug.*
+app/yarn-debug.*
+app/yarn-error.*
+app/*.pem
+app/.env*.local
+app/*.tsbuildinfo
+app/app-example
+app/android/
+app/ios/
