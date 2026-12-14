@@ -727,11 +727,11 @@ function Section({
   const heading = (
     <View style={[appStyles.row, { flexWrap: 'wrap', columnGap: space.xs, rowGap: 2 }]}>
       <View style={{ width: 6, height: 6, backgroundColor: c }} />
-      <Text style={[appStyles.label, { color: colors.text }]}>{title}</Text>
+      <Text style={[appStyles.label, { color: colors.text }]}>{title}{meta && !collapsedHint ? ' ·' : ''}</Text>
       {collapsedHint ? (
         <Text style={[appStyles.label, { color: c }]}>{rows.length}</Text>
       ) : meta ? (
-        <Text style={[appStyles.label, { color: c }]}>· {meta(rows.length)}</Text>
+        <Text style={[appStyles.label, { color: c }]}>{meta(rows.length)}</Text>
       ) : null}
     </View>
   )

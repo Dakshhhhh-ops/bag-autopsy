@@ -62,7 +62,6 @@ export default function HomeScreen() {
         </View>
 
         <View style={[appStyles.hero, { gap: space.m, paddingBottom: space.xl }]}>
-          <ToeTag text={REAL_DEMO ? 'Real mainnet wallet' : 'Example data'} ring={colors.lamp} />
           <Text style={styles.headline}>
             Find the dead bags in your wallet. <Text style={{ color: colors.lamp }}>Get your SOL back.</Text>
           </Text>
@@ -71,6 +70,7 @@ export default function HomeScreen() {
             landed. You approve every transaction.
           </Text>
           <View style={appStyles.divider} />
+          <ToeTag text={REAL_DEMO ? 'Real mainnet wallet' : 'Example data'} ring={colors.lamp} />
           <View style={{ gap: space.xxs }}>
             <Text style={appStyles.h2}>{REAL_DEMO ? 'See a real autopsy' : 'See an example autopsy'}</Text>
             <Text style={appStyles.muted}>
