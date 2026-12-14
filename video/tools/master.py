@@ -7,7 +7,7 @@
 """
 import json, os, re, subprocess, sys
 
-MIX = os.path.expanduser("~/.claude/skills/hackathon-video/scripts/mix.py")
+MIX = os.environ["MIX_PY"]  # path to the mix script (voice + ducked music + SFX, loudnorm)
 
 
 def run(cmd):
