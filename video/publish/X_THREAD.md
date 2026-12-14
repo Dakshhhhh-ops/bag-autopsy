@@ -20,4 +20,4 @@ Real mainnet wallet, 11 Dec 2026 snapshot: W, paid $9,656, worth $466.
 Signing goes through Mobile Wallet Adapter (Seed Vault on Seeker). Burns are simulated, then one signature returns the rent. Sells over 5% impact are refused; a live 9.9% quote was stopped. @solanamobile
 
 Film money flow: devnet, test wallet.
-APK (v1.0.7): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.7
+APK (v1.0.9): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.9

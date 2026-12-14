@@ -41,9 +41,9 @@ Fund the publisher wallet with **0.05 SOL** for the first app plus release. Add 
 ## 2. The APK
 
 - [ ] Build: `cd app && eas build --platform android --profile dapp-store` (EAS Cloud; Windows can't build locally). Profile gives an APK, not an AAB.
-- [x] `app/app.json`: `version` 1.0.8, `android.versionCode` 9 (matches `dapp-store/config.yaml`). Every later upload needs a higher `versionCode` and `version`.
-- [ ] `apksigner verify --print-certs bag-autopsy-v1.0.8.apk`. The cert must not be "Android Debug". Write the `Signer #1 certificate SHA-256 digest` here: `TODO_CERT_SHA256`. Every future release must use this same key (EAS keeps it: `eas credentials -p android`; download a backup and keep it outside the repo).
-- [ ] Contains `arm64-v8a` (`unzip -l bag-autopsy-v1.0.8.apk | grep arm64-v8a`). Under 2 GB.
+- [x] `app/app.json`: `version` 1.0.9, `android.versionCode` 10 (matches `dapp-store/config.yaml`). Every later upload needs a higher `versionCode` and `version`.
+- [ ] `apksigner verify --print-certs bag-autopsy-v1.0.9.apk`. The cert must not be "Android Debug". Write the `Signer #1 certificate SHA-256 digest` here: `TODO_CERT_SHA256`. Every future release must use this same key (EAS keeps it: `eas credentials -p android`; download a backup and keep it outside the repo).
+- [ ] Contains `arm64-v8a` (`unzip -l bag-autopsy-v1.0.9.apk | grep arm64-v8a`). Under 2 GB.
 - [ ] Android levels (Expo SDK 58 / React Native 0.88 defaults): minSdk 24, targetSdk 36. The dApp Store docs set no targetSdk rule.
 - [ ] Install the exact APK on a phone and run the testing steps in `config.yaml` (`testing_instructions`) once.
 
@@ -69,7 +69,7 @@ Later updates, from the CLI instead of the portal:
 ```
 npm install -g @solana-mobile/dapp-store-cli
 # API key from https://publish.solanamobile.com/dashboard/settings/api-keys, set in the shell, never in a file in the repo
-dapp-store --apk-file path\to\bag-autopsy-v1.0.8.apk --keypair %USERPROFILE%\.config\solana\bag-autopsy-publisher.json --whats-new "..."
+dapp-store --apk-file path\to\bag-autopsy-v1.0.9.apk --keypair %USERPROFILE%\.config\solana\bag-autopsy-publisher.json --whats-new "..."
 ```
 
 UNCERTAIN: the docs don't say the CLI `--keypair` must be the publisher wallet, but the release NFT is tied to the app, so use the same key.
@@ -82,7 +82,7 @@ UNCERTAIN: the docs don't say the CLI `--keypair` must be the publisher wallet, 
 
 ## Screenshots
 
-`dapp-store/media/screenshot-1..6` are `video/qa/v108/` 01-home, 02-demo-top, 03-demo-stuck, 05-demo-toetag, 14-burn-result and 15-receipts (1080 x 2424 emulator captures of the v1.0.8 build, 15 Dec 2026; status bar as captured, not demo mode), centred on the app background colour `#07090C` to 1368 x 2432, exactly 9:16. The guidelines say the first preview must be 9:16 or 16:9 and the rest must match it; the phone's own 1080 x 2424 is about 20:9. UNCERTAIN whether the portal rejects 20:9; the padded copies avoid the question. Optional: a preview video, .mp4 up to 30 MB.
+`dapp-store/media/screenshot-1..6` are `video/qa/v109/store_src/` (padded copies in `video/qa/v109/store_padded/`) 01-home, 02-demo-top, 03-demo-stuck, 05-demo-toetag, 14-burn-result and 15-receipts (1080 x 2424 emulator captures of the v1.0.9 build with a clean demo-mode status bar, 15 Dec 2026; status bar as captured, not demo mode), centred on the app background colour `#07090C` to 1368 x 2432, exactly 9:16. The guidelines say the first preview must be 9:16 or 16:9 and the rest must match it; the phone's own 1080 x 2424 is about 20:9. UNCERTAIN whether the portal rejects 20:9; the padded copies avoid the question. Optional: a preview video, .mp4 up to 30 MB.
 
 The banner and feature graphic are rendered from `dapp-store/media/src/banner.html` and `feature.html` (fonts from `app/assets/fonts`): from `video/`, `npx --no-install playwright screenshot --channel msedge --viewport-size=1200,600 file:///C:/dev/bag-autopsy/dapp-store/media/src/banner.html ../dapp-store/media/banner-1200x600.png` (use 1200,1200 and `feature-graphic-1200x1200.png` for the other). The command writes the PNG and then may not exit; stop it after "Capturing screenshot".
 
