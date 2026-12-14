@@ -1,5 +1,16 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react'
-import { Alert, AppState, Linking, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
+import {
+  Alert,
+  AppState,
+  Linking,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import { Image } from 'expo-image'
 import Clipboard from '@react-native-clipboard/clipboard'
 import * as Haptics from 'expo-haptics'
@@ -8,9 +19,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js'
 import { MINT_SIZE } from '@solana/spl-token'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { appStyles, colors, verdictColor } from '@/constants/app-styles'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { appStyles, colors, elevation, fonts, radii, space, type, verdictColor } from '@/constants/app-styles'
 import { useNetwork } from '@/features/network/use-network'
-import { Attribution, Btn, Chip, Link, StatusLine, useAction } from '@/components/ui'
+import { Attribution, Banner, Btn, Chip, Dot, Link, StatusLine, useAction } from '@/components/ui'
 import { fetchDemo, fetchPositions, SAMPLE, withRetry } from '@/lib/api'
 import {
   closedAccounts,
@@ -91,6 +103,7 @@ export default function PositionsScreen() {
   const { busy, status, setStatus, run } = useAction(network)
   const [burnResult, setBurnResult] = useState<BurnResult | null>(null)
   const router = useRouter()
+  const insets = useSafeAreaInsets()
   // loading copy moves on every 4s and stops on the last line
   const [loadStep, setLoadStep] = useState(0)
   useEffect(() => {
@@ -106,7 +119,7 @@ export default function PositionsScreen() {
   const source = q.data?.source
   // A wallet report that fell back to the demo (network down right after the wallet app): try again by
   // itself once the app is in front, and once after a few seconds. Pull to refresh still works.
-  const fellBack = mode !== 'demo' && !!wallet && source === 'sample'
+  const fellBack = mode !== 'demo' && !!wallet && (source === 'sample' || source === 'chain')
   useEffect(() => {
     if (!fellBack) return
     const retry = () => void q.refetch()
@@ -433,31 +446,29 @@ export default function PositionsScreen() {
   return (
     <View style={appStyles.screen}>
       <ScrollView
-        contentContainerStyle={appStyles.scroll}
+        contentContainerStyle={[appStyles.scroll, { paddingBottom: 140 + insets.bottom }]}
         refreshControl={
-          <RefreshControl refreshing={q.isFetching} onRefresh={() => void q.refetch()} tintColor={colors.text} />
+          <RefreshControl
+            refreshing={q.isFetching}
+            onRefresh={() => void q.refetch()}
+            tintColor={colors.lamp}
+            colors={[colors.tagInk]}
+            progressBackgroundColor={colors.lamp}
+          />
         }
       >
         {data && isDemo ? (
-          <View style={appStyles.banner}>
-            <Text style={[appStyles.text, { color: colors.warn }]}>
-              {mode === 'demo' ? '' : 'Could not read this wallet. Showing the demo report instead: '}
-              {demoBanner(data, source === 'sample')}
-            </Text>
-          </View>
+          <Banner>
+            {mode === 'demo' ? '' : 'Could not read this wallet. Showing the demo report instead: '}
+            {demoBanner(data, source === 'sample')}
+          </Banner>
         ) : null}
-        {source === 'chain' ? (
-          <View style={appStyles.banner}>
-            <Text style={[appStyles.text, { color: colors.warn }]}>
-              Backend unreachable: read straight from chain, no market data.
-            </Text>
-          </View>
-        ) : null}
+        {source === 'chain' ? <Banner>Backend unreachable: read straight from chain, no market data.</Banner> : null}
         {mode === 'wallet' && !account ? (
-          <Text style={appStyles.textDanger}>Wallet not connected. Go back and connect.</Text>
+          <Banner tone="danger">Wallet not connected. Go back and connect.</Banner>
         ) : null}
         {burnResult ? (
-          <View style={[appStyles.card, { padding: 20 }]}>
+          <View style={appStyles.hero}>
             <Text
               style={[appStyles.big, { color: colors.success }]}
               accessibilityRole="header"
@@ -467,10 +478,14 @@ export default function PositionsScreen() {
               +{sol(burnResult.lamports)} SOL back
             </Text>
             <Text style={appStyles.text}>{burnResultLine(burnResult.closed, burnResult.txs)}</Text>
+            <View style={[appStyles.divider, { marginVertical: space.xxs }]} />
             {burnResult.txs.map((r) => (
-              <Link key={r.signature} url={solscanTxUrl(r.signature, burnResult.network)}>
-                {ellipsify(r.signature, 6)} · {r.error ? 'failed' : 'confirmed'}
-              </Link>
+              <View key={r.signature} style={[appStyles.row, { minHeight: 44 }]}>
+                <Dot color={r.error ? colors.danger : colors.success} />
+                <Link url={solscanTxUrl(r.signature, burnResult.network)}>
+                  {ellipsify(r.signature, 6)} · {r.error ? 'failed' : 'confirmed'}
+                </Link>
+              </View>
             ))}
             <Btn
               title="Share"
@@ -490,26 +505,39 @@ export default function PositionsScreen() {
 
         {q.isLoading ? (
           <>
-            <View style={[appStyles.card, { padding: 20, height: 180 }]} />
-            {[0, 1, 2].map((i) => (
-              <View key={i} style={[appStyles.card, { height: 88 }]} />
-            ))}
-            <Text style={appStyles.muted} accessibilityLiveRegion="polite">
+            <View style={[appStyles.hero, { height: 220 }]}>
+              <View style={{ width: '62%', height: 48, borderRadius: radii.s, backgroundColor: colors.raised }} />
+              <View style={{ width: '80%', height: 14, borderRadius: 4, backgroundColor: colors.raised }} />
+              <View style={{ width: '50%', height: 14, borderRadius: 4, backgroundColor: colors.raised }} />
+            </View>
+            <View style={appStyles.sheet}>
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={[styles.row, i ? styles.rowDivider : null, { height: 80 }]}>
+                  <View style={appStyles.row}>
+                    <View style={[styles.logo, { backgroundColor: colors.raised }]} />
+                    <View style={{ width: '40%', height: 14, borderRadius: 4, backgroundColor: colors.raised }} />
+                  </View>
+                </View>
+              ))}
+            </View>
+            <Text style={appStyles.label} accessibilityLiveRegion="polite">
               {LOADING_LINES[loadStep]}
             </Text>
           </>
         ) : null}
         {q.error ? (
-          <View style={appStyles.card}>
-            <Text style={appStyles.h2}>Could not read this wallet.</Text>
-            <Text style={appStyles.muted}>{String(q.error)}</Text>
+          <View style={[appStyles.card, { borderLeftWidth: 3, borderLeftColor: colors.danger, gap: space.s }]}>
+            <Text style={appStyles.h2} accessibilityRole="header">
+              Could not read this wallet.
+            </Text>
+            <Text style={appStyles.numSmall}>{String(q.error)}</Text>
             <Btn title="Try again" onPress={() => void q.refetch()} />
           </View>
         ) : null}
 
         {data ? (
           <>
-            <View style={[appStyles.card, { padding: 20 }]}>
+            <View style={appStyles.hero}>
               {hero ? (
                 <>
                   <Text
@@ -517,7 +545,7 @@ export default function PositionsScreen() {
                       appStyles.big,
                       {
                         color:
-                          hero.tone === 'loss' ? colors.danger : hero.tone === 'profit' ? colors.success : colors.text,
+                          hero.tone === 'loss' ? colors.danger : hero.tone === 'profit' ? colors.success : colors.lamp,
                       },
                     ]}
                     accessibilityRole="header"
@@ -528,14 +556,14 @@ export default function PositionsScreen() {
                     {hero.big}
                   </Text>
                   <Text style={appStyles.text}>{hero.label}</Text>
-                  {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
-                  <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
-                  <Text style={[appStyles.text, { fontWeight: '600' }]}>{rentHeroLine(data.summary)}</Text>
+                  {ledger ? <Text style={appStyles.muted}>{airdropLedgerText(ledger)}</Text> : null}
+                  <View style={[appStyles.divider, { marginVertical: space.xs }]} />
+                  <Text style={[appStyles.text, { fontFamily: fonts.sansSemi }]}>{rentHeroLine(data.summary)}</Text>
                   {heroButton}
                 </>
               ) : (
                 <>
-                  <Text style={appStyles.muted}>
+                  <Text style={appStyles.label}>
                     {data.summary.rent_reclaimable_sol > 0 ? 'You can get back' : 'Nothing to reclaim'}
                   </Text>
                   <Text
@@ -549,18 +577,18 @@ export default function PositionsScreen() {
                       : 'Wallet is clean'}
                   </Text>
                   {data.summary.rent_reclaimable_sol > 0 ? (
-                    <Text style={appStyles.muted}>
+                    <Text style={appStyles.text}>
                       from {data.summary.dead_count} dead account{data.summary.dead_count === 1 ? '' : 's'}
                     </Text>
                   ) : null}
                   {heroButton}
-                  <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 6 }} />
+                  <View style={[appStyles.divider, { marginVertical: space.xs }]} />
                   {coverage.unknown ? (
                     <Text style={appStyles.text}>
                       Cost unknown for {coverage.unknown} of {coverage.held} bags with a balance
                     </Text>
                   ) : null}
-                  {ledger ? <Text style={appStyles.text}>{airdropLedgerText(ledger)}</Text> : null}
+                  {ledger ? <Text style={appStyles.muted}>{airdropLedgerText(ledger)}</Text> : null}
                 </>
               )}
               <Text style={appStyles.muted}>
@@ -568,7 +596,7 @@ export default function PositionsScreen() {
                 <Link url="https://www.geckoterminal.com">GeckoTerminal</Link>. Not tax or financial advice.
               </Text>
               <SeekerBadge address={wallet} network={network} />
-              <Text style={appStyles.muted}>
+              <Text style={appStyles.numSmall}>
                 {ellipsify(data.wallet, 6)} on {data.network} · worth {formatUsd(data.summary.value_now_usd)} now
                 {data.summary.cost_basis_usd != null ? ` · cost ${formatUsd(data.summary.cost_basis_usd)}` : ''}
               </Text>
@@ -618,7 +646,7 @@ export default function PositionsScreen() {
                 />
               </>
             ) : (
-              <View style={[appStyles.card, { alignItems: 'center', padding: 20 }]}>
+              <View style={[appStyles.card, { alignItems: 'center', paddingVertical: space.xxl, gap: space.s }]}>
                 <Text style={[appStyles.title, { color: colors.success }]} accessibilityRole="header">
                   Clean wallet
                 </Text>
@@ -629,8 +657,10 @@ export default function PositionsScreen() {
             )}
 
             {canAct && network === 'devnet' ? (
-              <View style={appStyles.card}>
-                <Text style={appStyles.h2}>Devnet test kit</Text>
+              <View style={[appStyles.card, { gap: space.s }]}>
+                <Text style={appStyles.label} accessibilityRole="header">
+                  Devnet test kit
+                </Text>
                 <Btn
                   title="Request devnet airdrop (1 SOL)"
                   kind="ghost"
@@ -662,7 +692,7 @@ export default function PositionsScreen() {
       </ScrollView>
 
       {canAct && selectedRows.length ? (
-        <View style={{ position: 'absolute', left: 16, right: 16, bottom: 24 }}>
+        <View style={[styles.dock, { paddingBottom: space.xl + insets.bottom }]}>
           <Btn
             kind="danger"
             title={`Burn & close ${selectedRows.length} · get ~${burnSol} SOL`}
@@ -693,29 +723,52 @@ function Section({
 }) {
   const [open, setOpen] = useState(!collapsedHint)
   if (!rows.length) return null
-  const head = { color: verdictColor[verdict], fontSize: 13, fontWeight: '800' as const, letterSpacing: 1 }
+  const c = verdictColor[verdict]
+  const heading = (
+    <View style={[appStyles.row, { flexWrap: 'wrap', columnGap: space.xs, rowGap: 2 }]}>
+      <View style={{ width: 6, height: 6, backgroundColor: c }} />
+      <Text style={[appStyles.label, { color: colors.text }]}>{title}</Text>
+      {collapsedHint ? (
+        <Text style={[appStyles.label, { color: c }]}>{rows.length}</Text>
+      ) : meta ? (
+        <Text style={[appStyles.label, { color: c }]}>· {meta(rows.length)}</Text>
+      ) : null}
+    </View>
+  )
   return (
-    <View style={appStyles.stack}>
+    <View style={{ gap: space.s }}>
       {collapsedHint ? (
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           accessibilityLabel={`${title}, ${rows.length}${open ? '' : `. ${collapsedHint}`}`}
           onPress={() => setOpen(!open)}
-          style={{ minHeight: 48, justifyContent: 'center' }}
+          style={({ pressed }) => [
+            styles.collapsed,
+            open && { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0 },
+            pressed && { opacity: 0.85 },
+          ]}
         >
-          <Text style={head}>
-            {title.toUpperCase()} ({rows.length}) {open ? '▾' : '▸'}
-          </Text>
+          <View style={[appStyles.row, { justifyContent: 'space-between' }]}>
+            <View style={{ flex: 1 }}>{heading}</View>
+            <Text style={[appStyles.label, { fontSize: 16 }]}>{open ? '−' : '+'}</Text>
+          </View>
           {!open ? <Text style={appStyles.muted}>{collapsedHint}</Text> : null}
         </Pressable>
       ) : (
-        <Text style={head} accessibilityRole="header">
-          {title.toUpperCase()}
-          {meta ? ` · ${meta(rows.length)}` : ''}
-        </Text>
+        <View accessibilityRole="header" accessibilityLabel={`${title}${meta ? `, ${meta(rows.length)}` : ''}`}>
+          {heading}
+        </View>
       )}
-      {open ? rows.map(render) : null}
+      {open ? (
+        <View style={appStyles.sheet}>
+          {rows.map((p, i) => (
+            <View key={p.token_account} style={i ? styles.rowDivider : undefined}>
+              {render(p)}
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -752,31 +805,26 @@ function PositionRow({
       }`}
       disabled={!selectable}
       onPress={onToggle}
-      style={[appStyles.card, selected && { borderColor: colors.danger }]}
+      style={({ pressed }) => [
+        styles.row,
+        selected && styles.rowSelected,
+        pressed && selectable && { backgroundColor: colors.raised },
+      ]}
     >
       <View style={appStyles.row}>
         {p.image && !logoFailed ? (
           <Image
             source={p.image}
-            style={{ width: 36, height: 36, borderRadius: 18 }}
+            style={styles.logo}
             accessibilityIgnoresInvertColors
             onError={() => setLogoFailed(true)}
           />
         ) : (
-          <View
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: colors.border,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={appStyles.muted}>{p.symbol.slice(0, 2)}</Text>
+          <View style={styles.logo}>
+            <Text style={[appStyles.numSmall, { color: colors.steel }]}>{p.symbol.slice(0, 2)}</Text>
           </View>
         )}
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={appStyles.h2}>{p.symbol}</Text>
           {p.name && p.name !== p.symbol ? (
             <Text style={appStyles.muted} numberOfLines={1}>
@@ -786,53 +834,45 @@ function PositionRow({
         </View>
         <Chip verdict={p.verdict} />
         {selectable ? (
-          <View
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: 6,
-              borderWidth: 2,
-              borderColor: selected ? colors.danger : colors.muted,
-              backgroundColor: selected ? colors.danger : 'transparent',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {selected ? <Text style={{ color: '#fff', fontSize: 14, fontWeight: '800' }}>✓</Text> : null}
+          <View style={[styles.check, selected && { borderColor: colors.danger, backgroundColor: colors.danger }]}>
+            {selected ? <Text style={[type.button, { color: colors.tagInk, lineHeight: 18 }]}>✓</Text> : null}
           </View>
         ) : null}
       </View>
-      <View style={appStyles.row}>
-        <Text style={{ flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' }}>
+      <View style={[appStyles.row, { flexWrap: 'wrap', alignItems: 'baseline', paddingLeft: 48 }]}>
+        <Text style={[appStyles.num, { flex: 1, minWidth: 140 }]}>
           Worth {formatUsd(p.value_usd)}
           {sinceLanded(p) ? ` · ${sinceLanded(p)}` : ''}
         </Text>
         {pnl != null ? (
-          <Text style={[{ fontWeight: '600' }, pnl < 0 ? appStyles.textDanger : appStyles.textSuccess]}>
+          <Text style={[appStyles.num, pnl < 0 ? appStyles.textDanger : appStyles.textSuccess]}>
             {pnl > 0 ? '+' : ''}
             {formatUsd(pnl)}
           </Text>
         ) : null}
       </View>
-      {detail ? <Text style={appStyles.muted}>{detail}</Text> : null}
+      {detail ? <Text style={[appStyles.muted, { paddingLeft: 48 }]}>{detail}</Text> : null}
       {more.length ? (
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           accessibilityLabel={`${open ? 'Less' : 'More'} about ${p.symbol}`}
           onPress={() => setOpen(!open)}
-          style={{ minHeight: 48, justifyContent: 'center' }}
+          hitSlop={4}
+          style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginLeft: 48 }}
         >
-          <Text style={[appStyles.text, { fontWeight: '600' }]}>{open ? 'Less ▴' : 'More ▾'}</Text>
+          <Text style={appStyles.label}>{open ? 'Less ▴' : 'More ▾'}</Text>
         </Pressable>
       ) : null}
-      {open
-        ? more.map((l) => (
-            <Text key={l} style={appStyles.muted}>
+      {open ? (
+        <View style={styles.detail}>
+          {more.map((l) => (
+            <Text key={l} style={appStyles.numSmall}>
               {l}
             </Text>
-          ))
-        : null}
+          ))}
+        </View>
+      ) : null}
       {p.verdict === 'SELL' && canAct ? (
         network === 'mainnet' ? (
           <Btn title="Sell (Jupiter)" kind="ghost" busy={selling} onPress={onSell} />
@@ -846,6 +886,66 @@ function PositionRow({
     </Pressable>
   )
 }
+
+const styles = StyleSheet.create({
+  row: { paddingHorizontal: space.m, paddingVertical: space.m, gap: space.xs, minHeight: 72 },
+  rowDivider: { borderTopWidth: 1, borderTopColor: colors.border },
+  rowSelected: {
+    backgroundColor: colors.dangerWash,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.danger,
+    paddingLeft: space.m - 3,
+  },
+  logo: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.pill,
+    backgroundColor: colors.raised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  check: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detail: {
+    marginLeft: 48,
+    backgroundColor: colors.raised,
+    borderRadius: radii.s,
+    padding: space.s,
+    gap: space.xxs,
+  },
+  collapsed: {
+    minHeight: 56,
+    justifyContent: 'center',
+    gap: space.xxs,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.l,
+    paddingHorizontal: space.m,
+    paddingVertical: space.s,
+  },
+  dock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: space.m,
+    paddingTop: space.s,
+    paddingBottom: space.xl,
+    backgroundColor: colors.bg,
+    ...elevation.bar,
+  },
+})
 
 /** api -> chain (wallets only) -> bundled sample, each labelled by source. */
 async function load(

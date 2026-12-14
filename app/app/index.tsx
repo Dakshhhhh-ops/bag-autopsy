@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Clipboard from '@react-native-clipboard/clipboard'
 import { PublicKey } from '@solana/web3.js'
 import { useRouter } from 'expo-router'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { appStyles, colors } from '@/constants/app-styles'
+import { appStyles, colors, fonts, radii, space } from '@/constants/app-styles'
 import { SeekerBadge } from '@/components/seeker-badge'
 import { useNetwork } from '@/features/network/use-network'
-import { Btn, StatusLine, useAction } from '@/components/ui'
+import { Btn, Dot, StatusLine, useAction } from '@/components/ui'
+import { ToeTag } from '@/components/toe-tag'
 import { ellipsify } from '@/utils/ellipsify'
 import { PositionsResponse } from '@/lib/types'
 import sample from '@/fixtures/sample.json'
@@ -40,137 +41,180 @@ export default function HomeScreen() {
     router.push({ pathname: '/positions', params: { mode: 'xray', address: a } })
   }
 
+  // one lamp-white button per view: the demo until a wallet is connected, then the wallet's own autopsy
+  const demoKind = account ? 'ghost' : 'primary'
+
   return (
     <SafeAreaView style={appStyles.screen}>
-      <ScrollView contentContainerStyle={appStyles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={[appStyles.row, { gap: 12 }]}>
-          <Image
-            source={require('@/assets/images/icon.png')}
-            style={{ width: 56, height: 56, borderRadius: 14 }}
-            accessibilityIgnoresInvertColors
-          />
-          <Text style={[appStyles.title, { fontSize: 30, color: colors.brand }]} accessibilityRole="header">
-            Bag Autopsy
-          </Text>
+      <ScrollView contentContainerStyle={[appStyles.scroll, { gap: space.xxl }]} keyboardShouldPersistTaps="handled">
+        <View style={[appStyles.row, { justifyContent: 'space-between', paddingTop: space.xs }]}>
+          <View style={[appStyles.row, { gap: space.xs, flexShrink: 1 }]}>
+            <Image
+              source={require('@/assets/images/icon.png')}
+              style={{ width: 32, height: 32, borderRadius: radii.s }}
+              accessibilityIgnoresInvertColors
+            />
+            <Text style={[appStyles.label, { color: colors.text, flexShrink: 1 }]} accessibilityRole="header">
+              Bag Autopsy
+            </Text>
+          </View>
+          <Text style={appStyles.label}>{network}</Text>
         </View>
-        <Text style={[appStyles.text, { fontSize: 20, fontWeight: '700' }]}>
-          Find the dead bags in your wallet. Get your SOL back.
-        </Text>
-        <Text style={appStyles.muted}>
-          We price every token, show what you paid, and close the dead ones for rent. Airdrops are priced the day they
-          landed. You approve every transaction.
-        </Text>
 
-        <View style={appStyles.card}>
-          <Text style={appStyles.h2}>{REAL_DEMO ? 'See a real autopsy' : 'See an example autopsy'}</Text>
-          <Text style={appStyles.muted}>
-            {REAL_DEMO
-              ? 'A real mainnet wallet, read-only. No wallet needed.'
-              : 'Example rows, read-only. No wallet needed.'}
+        <View style={[appStyles.hero, { gap: space.m, paddingBottom: space.xl }]}>
+          <ToeTag text={REAL_DEMO ? 'Real mainnet wallet' : 'Example data'} ring={colors.lamp} />
+          <Text style={styles.headline}>
+            Find the dead bags in your wallet. <Text style={{ color: colors.lamp }}>Get your SOL back.</Text>
           </Text>
+          <Text style={appStyles.text}>
+            We price every token, show what you paid, and close the dead ones for rent. Airdrops are priced the day they
+            landed. You approve every transaction.
+          </Text>
+          <View style={appStyles.divider} />
+          <View style={{ gap: space.xxs }}>
+            <Text style={appStyles.h2}>{REAL_DEMO ? 'See a real autopsy' : 'See an example autopsy'}</Text>
+            <Text style={appStyles.muted}>
+              {REAL_DEMO
+                ? 'A real mainnet wallet, read-only. No wallet needed.'
+                : 'Example rows, read-only. No wallet needed.'}
+            </Text>
+          </View>
           <Btn
             title="Open demo autopsy"
+            kind={demoKind}
             onPress={() => router.push({ pathname: '/positions', params: { mode: 'demo' } })}
           />
         </View>
 
-        <View style={appStyles.card}>
-          <Text style={appStyles.h2}>Your wallet</Text>
-          {account ? (
-            <>
-              <Text style={appStyles.text}>Connected: {ellipsify(account.publicKey.toBase58(), 6)}</Text>
-              <SeekerBadge address={account.publicKey.toBase58()} network={network} />
-              <Btn
-                title="Autopsy my wallet"
-                onPress={() => router.push({ pathname: '/positions', params: { mode: 'wallet' } })}
-              />
-              <Btn
-                title="Disconnect"
-                kind="ghost"
-                label="Disconnect wallet"
-                busy={busy === 'Disconnect'}
-                onPress={() => void run('Disconnect', disconnect)}
-              />
-            </>
-          ) : (
-            <Btn
-              title="Connect wallet"
-              busy={busy === 'Connect'}
-              onPress={() =>
-                void run('Connect', async () => {
-                  await connect()
-                  router.push({ pathname: '/positions', params: { mode: 'wallet' } })
-                })
-              }
-            />
-          )}
-          <Text style={appStyles.muted}>
-            You approve every transaction in your wallet. Bag Autopsy never holds your keys.
-          </Text>
-          <Text style={appStyles.muted}>
-            On Devnet, your report has a test kit: a free airdrop and 10 test bags to burn and close.
-          </Text>
-        </View>
-
-        <View style={appStyles.card}>
-          <Text style={appStyles.h2}>X-ray any address</Text>
-          <Text style={appStyles.muted}>Read-only. Paste a {network} wallet address.</Text>
-          <View style={appStyles.row}>
-            <TextInput
-              accessibilityLabel="Wallet address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              placeholder="Wallet address"
-              placeholderTextColor="#5b6472"
-              style={[appStyles.input, { flex: 1, minHeight: 44 }]}
-              multiline={false}
-              value={address}
-              onChangeText={setAddressText}
-            />
-            <Btn
-              title="Paste"
-              kind="ghost"
-              label="Paste wallet address"
-              busy={busy === 'Paste'}
-              onPress={() => void run('Paste', async () => setAddressText(await Clipboard.getString()))}
-            />
-          </View>
-          {addressError ? (
-            <Text style={appStyles.textDanger} accessibilityLiveRegion="polite">
-              {addressError}
-            </Text>
-          ) : null}
-          <Btn title="X-ray" kind="ghost" label="X-ray this address" disabled={!address.trim()} onPress={xray} />
-        </View>
-
-        <View style={appStyles.card}>
-          <Text style={appStyles.h2}>Network (advanced)</Text>
-          <View style={appStyles.row}>
-            {networks.map((n) => (
-              <View key={n.id} style={{ flex: 1 }}>
+        <View style={appStyles.stack}>
+          <SectionLabel n="01" title="Your wallet" />
+          <View style={[appStyles.card, { gap: space.s }]}>
+            {account ? (
+              <>
+                <View style={[appStyles.row, { gap: space.xs }]}>
+                  <Dot color={colors.success} />
+                  <Text style={[appStyles.num, { flexShrink: 1 }]}>
+                    Connected: {ellipsify(account.publicKey.toBase58(), 6)}
+                  </Text>
+                </View>
+                <SeekerBadge address={account.publicKey.toBase58()} network={network} />
                 <Btn
-                  title={n.label}
-                  label={`Use ${n.label} network`}
-                  kind={n.id === selectedNetwork.id ? 'primary' : 'ghost'}
-                  selected={n.id === selectedNetwork.id}
-                  onPress={() => setSelectedNetwork(n)}
+                  title="Autopsy my wallet"
+                  onPress={() => router.push({ pathname: '/positions', params: { mode: 'wallet' } })}
                 />
-              </View>
-            ))}
+                <Btn
+                  title="Disconnect"
+                  kind="ghost"
+                  label="Disconnect wallet"
+                  busy={busy === 'Disconnect'}
+                  onPress={() => void run('Disconnect', disconnect)}
+                />
+              </>
+            ) : (
+              <>
+                <Btn
+                  title="Connect wallet"
+                  kind="ghost"
+                  busy={busy === 'Connect'}
+                  onPress={() =>
+                    void run('Connect', async () => {
+                      await connect()
+                      router.push({ pathname: '/positions', params: { mode: 'wallet' } })
+                    })
+                  }
+                />
+                {network === 'devnet' ? (
+                  <View style={[appStyles.row, { alignItems: 'flex-start', gap: space.xs }]}>
+                    <View style={{ paddingTop: 6 }}>
+                      <Dot color={colors.warn} size={6} />
+                    </View>
+                    <Text style={[appStyles.muted, { color: colors.steel, flex: 1 }]}>
+                      Using a real wallet on mainnet? Switch Network to Mainnet below first.
+                    </Text>
+                  </View>
+                ) : null}
+              </>
+            )}
+            <View style={[appStyles.divider, { marginVertical: space.xxs }]} />
+            <Text style={appStyles.muted}>
+              You approve every transaction in your wallet. Bag Autopsy never holds your keys.
+            </Text>
+            <Text style={appStyles.muted}>
+              On Devnet, your report has a test kit: a free airdrop and 10 test bags to burn and close.
+            </Text>
           </View>
-          <Text style={appStyles.muted}>
-            {network === 'mainnet'
-              ? 'Mainnet: live prices; cost basis where CoinGecko has it.'
-              : 'Devnet: test the connect, burn and close flow with test tokens.'}
-          </Text>
+        </View>
+
+        <View style={appStyles.stack}>
+          <SectionLabel n="02" title="X-ray any address" />
+          <View style={[appStyles.card, { gap: space.s }]}>
+            <Text style={appStyles.muted}>Read-only. Paste a {network} wallet address.</Text>
+            <View style={[appStyles.row, { gap: space.xs }]}>
+              <TextInput
+                accessibilityLabel="Wallet address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="Wallet address"
+                placeholderTextColor={colors.muted}
+                style={[appStyles.input, { flex: 1 }]}
+                multiline={false}
+                value={address}
+                onChangeText={setAddressText}
+              />
+              <Btn
+                title="Paste"
+                kind="ghost"
+                label="Paste wallet address"
+                busy={busy === 'Paste'}
+                onPress={() => void run('Paste', async () => setAddressText(await Clipboard.getString()))}
+              />
+            </View>
+            {addressError ? (
+              <Text style={[appStyles.text, appStyles.textDanger]} accessibilityLiveRegion="polite">
+                {addressError}
+              </Text>
+            ) : null}
+            <Btn title="X-ray" kind="ghost" label="X-ray this address" disabled={!address.trim()} onPress={xray} />
+          </View>
+        </View>
+
+        <View style={appStyles.stack}>
+          <SectionLabel n="03" title="Network (advanced)" />
+          <View style={[appStyles.card, { gap: space.s }]}>
+            <View style={styles.segment}>
+              {networks.map((n) => (
+                <View key={n.id} style={{ flex: 1 }}>
+                  <Btn
+                    title={n.label}
+                    label={`Use ${n.label} network`}
+                    kind="ghost"
+                    selected={n.id === selectedNetwork.id}
+                    onPress={() => setSelectedNetwork(n)}
+                  />
+                </View>
+              ))}
+            </View>
+            <Text style={appStyles.muted}>
+              {network === 'mainnet'
+                ? 'Mainnet: live prices; cost basis where CoinGecko has it.'
+                : 'Devnet: test the connect, burn and close flow with test tokens.'}
+            </Text>
+          </View>
         </View>
 
         <Pressable
           accessibilityRole="link"
+          accessibilityLabel="Your receipts"
           onPress={() => router.push('/receipts')}
-          style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}
+          style={({ pressed }) => [
+            appStyles.card,
+            styles.receiptsRow,
+            pressed && { backgroundColor: colors.raised },
+          ]}
         >
-          <Text style={[appStyles.link, { fontSize: 15 }]}>Your receipts</Text>
+          <View style={styles.tagEdge} />
+          <Text style={[appStyles.h2, { flex: 1 }]}>Your receipts</Text>
+          <Text style={[appStyles.label, { fontSize: 15 }]}>{'\u2192'}</Text>
         </Pressable>
 
         <StatusLine status={status} />
@@ -178,3 +222,30 @@ export default function HomeScreen() {
     </SafeAreaView>
   )
 }
+
+/** Mono evidence-number label over each home section. */
+function SectionLabel({ n, title }: { n: string; title: string }) {
+  return (
+    <View style={[appStyles.row, { gap: space.xs, paddingHorizontal: space.xxs }]}>
+      <View style={{ width: 6, height: 6, backgroundColor: colors.steel }} />
+      <Text style={[appStyles.label, { flexShrink: 1 }]} accessibilityRole="header">
+        <Text style={{ color: colors.muted }}>{n} </Text>
+        {title}
+      </Text>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  headline: { color: colors.text, fontFamily: fonts.sansSemi, fontSize: 36, lineHeight: 40, letterSpacing: -1.2 },
+  segment: { flexDirection: 'row', gap: space.xs },
+  receiptsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s,
+    minHeight: 56,
+    paddingVertical: space.m,
+    overflow: 'hidden',
+  },
+  tagEdge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors.tag },
+})

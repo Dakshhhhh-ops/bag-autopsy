@@ -1,6 +1,6 @@
 import { ReactNode, useRef, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
-import { appStyles, colors, verdictColor } from '@/constants/app-styles'
+import { appStyles, colors, fonts, radii, space, type, verdictColor } from '@/constants/app-styles'
 import { Network, Verdict } from '@/lib/types'
 import { actionErrorText } from '@/lib/wallet-errors'
 
@@ -23,7 +23,16 @@ export function Btn({
   /** For toggle groups: tells screen readers which option is active. */
   selected?: boolean
 }) {
-  const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent'
+  const off = !!disabled && !busy
+  const fill = off
+    ? colors.raised
+    : kind === 'primary'
+      ? colors.lamp
+      : kind === 'danger'
+        ? colors.dangerFill
+        : 'transparent'
+  const ink = off ? colors.muted : kind === 'primary' ? colors.tagInk : kind === 'danger' ? colors.white : colors.text
+  const edge = kind === 'ghost' ? (selected ? colors.lamp : colors.borderStrong) : fill
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,41 +41,71 @@ export function Btn({
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: bg,
-        borderColor: kind === 'ghost' ? colors.border : bg,
+        backgroundColor: pressed && kind === 'ghost' ? colors.raised : fill,
+        borderColor: edge,
         borderWidth: 1,
-        borderRadius: 12,
-        paddingVertical: 13,
-        paddingHorizontal: 16,
-        minHeight: 48,
+        borderRadius: radii.m,
+        paddingVertical: 14,
+        paddingHorizontal: space.l,
+        minHeight: 52,
         alignItems: 'center',
         justifyContent: 'center',
-        opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        opacity: pressed && kind !== 'ghost' ? 0.85 : 1,
       })}
     >
       {busy ? (
-        <ActivityIndicator color={colors.text} />
+        <ActivityIndicator color={ink} />
       ) : (
-        <Text style={{ color: kind === 'ghost' ? colors.text : '#fff', fontWeight: '700' }}>{title}</Text>
+        <Text style={[type.button, { color: ink, textAlign: 'center' }]}>{title}</Text>
       )}
     </Pressable>
   )
 }
 
+/** The verdict as a manila toe tag: punched hole ringed in the verdict colour, mono ink. */
 export function Chip({ verdict }: { verdict: Verdict }) {
-  const c = verdictColor[verdict]
   return (
     <View
       style={{
-        borderColor: c,
-        borderWidth: 1,
-        borderRadius: 999,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        backgroundColor: c + '22',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: colors.tag,
+        borderRadius: radii.tag,
+        paddingLeft: 6,
+        paddingRight: space.xs,
+        paddingVertical: 4,
+        minHeight: 24,
       }}
     >
-      <Text style={{ color: c, fontSize: 12, fontWeight: '800' }}>{verdict}</Text>
+      <View
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: radii.pill,
+          backgroundColor: colors.bg,
+          borderWidth: 2,
+          borderColor: verdictColor[verdict],
+        }}
+      />
+      <Text style={[type.label, { color: colors.tagInk, fontFamily: fonts.monoSemi }]}>{verdict}</Text>
+    </View>
+  )
+}
+
+/** Small status dot used before status lines and transaction lines. */
+export function Dot({ color, size = 8 }: { color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: radii.pill, backgroundColor: color }} />
+}
+
+/** Rail banner: demo/fallback notices (warn) and hard errors (danger). */
+export function Banner({ children, tone = 'warn' }: { children: ReactNode; tone?: 'warn' | 'danger' }) {
+  return (
+    <View
+      accessibilityRole="alert"
+      style={[appStyles.banner, { borderLeftColor: tone === 'danger' ? colors.danger : colors.warn }]}
+    >
+      <Text style={appStyles.bannerText}>{children}</Text>
     </View>
   )
 }
@@ -82,7 +121,7 @@ export function Link({ url, children }: { url: string; children: ReactNode }) {
 /** Required on every screen that shows CoinGecko / GeckoTerminal data. */
 export function Attribution() {
   return (
-    <View style={{ gap: 4, alignItems: 'center', paddingVertical: 8 }}>
+    <View style={{ gap: space.xs, alignItems: 'center', paddingVertical: space.s }}>
       <Link url="https://www.coingecko.com/en/api">Data provided by CoinGecko API</Link>
       <Link url="https://www.geckoterminal.com">On-chain data powered by GeckoTerminal</Link>
     </View>
@@ -118,5 +157,17 @@ export function useAction(network?: Network) {
 
 export function StatusLine({ status }: { status: Status }) {
   if (!status) return null
-  return <Text style={[appStyles.text, status.ok ? appStyles.textSuccess : appStyles.textDanger]}>{status.text}</Text>
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.s }}>
+      <View style={{ paddingTop: 7 }}>
+        <Dot color={status.ok ? colors.success : colors.danger} />
+      </View>
+      <Text
+        style={[appStyles.text, { flex: 1 }, status.ok ? appStyles.textSuccess : appStyles.textDanger]}
+        accessibilityLiveRegion="polite"
+      >
+        {status.text}
+      </Text>
+    </View>
+  )
 }

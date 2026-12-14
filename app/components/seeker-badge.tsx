@@ -1,8 +1,9 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import { Connection, PublicKey } from '@solana/web3.js'
 import { AppConfig } from '@/constants/app-config'
 import { colors } from '@/constants/app-styles'
+import { ToeTag } from '@/components/toe-tag'
 import { sgtLookupEnabled, getSgtMints } from '@/lib/seeker'
 import { Network } from '@/lib/types'
 
@@ -29,18 +30,8 @@ export function SeekerBadge({
   const sgt = useSgtMints(address, network).data ?? []
   if (!sgt.length) return null
   return (
-    <View style={{ flexDirection: 'row' }}>
-      <View
-        style={{
-          borderColor: colors.accent,
-          borderWidth: 1,
-          borderRadius: 999,
-          paddingHorizontal: 8,
-          paddingVertical: 2,
-        }}
-      >
-        <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800' }}>Seeker verified</Text>
-      </View>
+    <View accessible accessibilityLabel="Seeker verified">
+      <ToeTag text="Seeker verified" ring={colors.success} />
     </View>
   )
 }

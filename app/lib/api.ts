@@ -43,7 +43,7 @@ async function getJson(path: string, timeoutMs = 25000): Promise<PositionsRespon
 
 /** fresh skips the backend's one-minute report cache, for reloads after a sell or burn. */
 export function fetchPositions(wallet: string, network: Network, fresh = false) {
-  return getJson(`/positions/${encodeURIComponent(wallet)}?network=${network}${fresh ? '&fresh=1' : ''}`)
+  return getJson(`/positions/${encodeURIComponent(wallet)}?network=${network}${fresh ? '&fresh=1' : ''}`, 60_000) // Render free tier wakes in 30-50 s
 }
 
 /** The live demo can take longer than a wallet report on a cold backend, so callers may allow more time. */

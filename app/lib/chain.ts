@@ -210,7 +210,10 @@ export async function planBurn(
       if (!value.err) break
       const ixErr = (value.err as { InstructionError?: [number, unknown] }).InstructionError
       const bad = ixErr ? targetAtInstruction(batch, owner, ixErr[0]) : -1
-      if (bad < 0) throw new Error(`Simulation failed, nothing sent: ${JSON.stringify(value.err)}`)
+      const why = JSON.stringify(value.err)
+      if (bad < 0 && /AccountNotFound|InsufficientFundsForFee/.test(why))
+        throw new Error('Simulation failed, nothing sent: this wallet needs a little SOL (about 0.0001) for network fees.')
+      if (bad < 0) throw new Error(`Simulation failed, nothing sent: ${why}`)
       skipped.push({
         account: batch[bad].tokenAccount.toBase58(),
         reason: `would fail on chain (${JSON.stringify(ixErr![1])})`,

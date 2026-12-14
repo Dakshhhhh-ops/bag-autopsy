@@ -24,3 +24,4 @@ ios/
 id.json
 *.keystore
 *.jks
+.design-refs/

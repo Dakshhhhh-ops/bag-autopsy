@@ -39,6 +39,8 @@ export function walletErrorMessage(e: unknown, network: Network): string | null 
       return 'The wallet closed before answering. If you had approved a transaction it may still land, so check before trying again.'
     case 'ERROR_SESSION_TIMEOUT':
       return 'The wallet did not respond in time. Open your wallet app once, then try again.'
+    case -5: // ERROR_TOO_MANY_PAYLOADS
+      return 'Your wallet signs fewer transactions at once. Select 8 or fewer bags and try again.'
     case -4: // ERROR_NOT_SUBMITTED
       return `The wallet signed but could not submit: ${String(field(e, 'message') ?? 'unknown reason')}`
   }

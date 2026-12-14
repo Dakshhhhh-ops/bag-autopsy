@@ -87,4 +87,5 @@ export const LOADING_LINES = [
   'Pricing every bag…',
   'Looking up what you paid…',
   'Almost there…',
+  'Waking the server, the first load can take up to a minute…',
 ]
