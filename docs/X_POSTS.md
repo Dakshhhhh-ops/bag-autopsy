@@ -4,7 +4,7 @@ Drafts only. The thread that announces the demo film is in `video/publish/X_THRE
 
 Handles: @coingecko_api, @solanamobile, @superteam (as the listing asks).
 
-Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.6
+Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.7
 
 ## Launch thread (submit day)
 
@@ -58,7 +58,7 @@ Attach: screen recording of tick, Burn & close, approve, result card.
 >
 > Try it on devnet with Fake Wallet: mint 10 test bags, burn them, check the Solscan receipts.
 >
-> APK (v1.0.6): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.6
+> APK (v1.0.7): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.7
 > Code: https://github.com/Dakshhhhh-ops/bag-autopsy
 
 ## Standalone post 1: airdrops
