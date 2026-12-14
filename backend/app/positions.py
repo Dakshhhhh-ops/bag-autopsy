@@ -26,7 +26,8 @@ UNSETTLED_NOTES = ("timed_out", "lookup_failed", "not_tried", "too_many_receipts
 MAX_INFO_LOOKUPS = 25  # token info (gt_score, honeypot, mint authority) for the top rows only
 INFO_TIMEOUT = 10.0    # seconds for all token info calls together
 MIN_INFO_VALUE_USD = 1.0
-MAX_QUOTES = int(os.getenv("MAX_QUOTES", "5"))  # Jupiter quotes per report, top rows by spot value
+# Jupiter quotes per report, top rows by spot value. 3, not more: at ~1.05 s spacing only 3-4 fit QUOTE_TIMEOUT.
+MAX_QUOTES = int(os.getenv("MAX_QUOTES", "3"))
 QUOTE_TIMEOUT = float(os.getenv("QUOTE_TIMEOUT_S", "4"))  # unfinished quotes keep the pool estimate
 MIN_QUOTE_VALUE_USD = 10.0
 # Strong refs to airdrop lookups that outlived their report; asyncio only keeps weak refs to tasks.
@@ -58,7 +59,8 @@ def _bought_left(stat: dict, amount: float, decimals: int) -> float | None:
     left = bought - sold
     # shortcut: the docs don't say UI or raw units and no live response was checked; a count far above the
     # holding is read as raw. Replace with the confirmed unit once one live W response is checked.
-    if left > amount * 10 ** max(decimals - 2, 0):
+    # At 2 decimals or fewer raw and UI counts are too close to tell apart, so no raw guess there.
+    if decimals > 2 and left > amount * 10 ** (decimals - 2):
         left /= 10 ** decimals
     return max(left, 0.0)
 
@@ -66,7 +68,8 @@ def _bought_left(stat: dict, amount: float, decimals: int) -> float | None:
 def _pnl(row: dict, share: float):
     """Exit cost and unrealized PnL from the row's current value and basis. share: the bought part of the bag."""
     v, u = row["value_usd"], row["value_uncapped_usd"]
-    row["exit_cost_usd"] = u - v if row["exit_source"] and u is not None and v is not None else None
+    # Same share as the cost basis: the PnL only covers the bought part, so the exit cost must too.
+    row["exit_cost_usd"] = (u - v) * share if row["exit_source"] and u is not None and v is not None else None
     priced = row["basis_source"] in ("coingecko_wallet_pnl", "airdrop_value_at_receipt")
     row["unrealized_pnl_usd"] = v * share - row["cost_basis_usd"] if priced and v is not None else None
 
@@ -308,8 +311,13 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
     bases = [p["cost_basis_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
     pnls = [p["unrealized_pnl_usd"] for p in positions if p["unrealized_pnl_usd"] is not None]
     # How much of the PnL is the cost of selling into thin pools, over the same rows as the PnL.
-    exit_costs = [p["exit_cost_usd"] for p in positions
+    # Rows with no cost basis have no PnL, so they add nothing here.
+    # Per row, only the part of that row's own loss the pool causes: a bag sold at spot for more than it
+    # cost loses nothing to price, so its whole loss is the pool; a bag in profit adds nothing.
+    exit_costs = [min(p["exit_cost_usd"], max(0.0, -p["unrealized_pnl_usd"])) for p in positions
                   if p["unrealized_pnl_usd"] is not None and p["exit_cost_usd"] is not None]
+    # The app says "includes ~$X lost to thin pools": X can never be more than the loss it is part of.
+    exit_cost = min(sum(exit_costs), abs(sum(pnls))) if exit_costs else None
     return {
         "wallet": wallet,
         "network": network,
@@ -325,7 +333,7 @@ async def build(client: httpx.AsyncClient, wallet: str, network: str) -> dict:
             "value_now_usd": sum(p["value_usd"] or 0.0 for p in positions),
             "cost_basis_usd": sum(bases) if bases else None,
             "unrealized_pnl_usd": sum(pnls) if pnls else None,
-            "exit_cost_usd": sum(exit_costs) if exit_costs else None,
+            "exit_cost_usd": exit_cost,
             # Only rows on screen count: a hidden account cannot be picked for burning, so its rent is not on offer.
             "dead_count": sum(p["verdict"] == "BURN" for p in positions),
             "basis_counts": dict(Counter(p["basis_source"] for p in positions)),

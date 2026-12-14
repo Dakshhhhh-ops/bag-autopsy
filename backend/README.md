@@ -34,7 +34,7 @@ The app does not load `.env` by itself. Export the variables in your shell or le
 | `DEMO_WALLET` | empty | Optional. Default wallet for `scripts/snapshot_demo.py`; `GET /demo` never rebuilds it live |
 | `RATE_LIMIT_PER_MIN` | `60` | Per client, in memory. The key is `CF-Connecting-IP`, else the last `X-Forwarded-For` hop, else the socket address. A 429 carries `Retry-After` |
 | `JUP_API_KEY` | empty | Optional. Turns on Jupiter quotes for the top rows' exit value; without it no Jupiter call is made |
-| `MAX_QUOTES` | `5` | Jupiter quotes per report |
+| `MAX_QUOTES` | `3` | Jupiter quotes per report (more do not fit the 4 s quote timeout) |
 | `QUOTE_TIMEOUT_S` | `4` | Seconds a report waits for Jupiter quotes; unquoted rows keep the pool estimate |
 | `RENDER_GIT_COMMIT` | set by Render | Shown by `GET /version` |
 

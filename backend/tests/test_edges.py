@@ -762,6 +762,75 @@ def test_exit_cost_on_rows_and_summary(up, api):
     assert d["summary"]["exit_cost_usd"] == pytest.approx(p["exit_cost_usd"])
 
 
+
+@pytest.mark.parametrize("share", [1.0, 0.5])
+def test_exit_cost_scaled_to_the_bought_share(share):
+    from app.positions import _pnl
+    # NOAH-like row: tiny pool, so the spot value is far above what selling returns.
+    row = {"value_usd": 811.67, "value_uncapped_usd": 63500.88, "exit_source": "pool_estimate",
+           "basis_source": "coingecko_wallet_pnl", "cost_basis_usd": 4587.77 * share}
+    _pnl(row, share)
+    assert row["exit_cost_usd"] == pytest.approx(62689.21 * share)
+    assert row["unrealized_pnl_usd"] == pytest.approx(811.67 * share - 4587.77 * share)
+
+
+def test_partly_received_exit_cost_covers_the_bought_part(up, api):
+    up.spl = [acct("A1", W, amount="367146000000", decimals=6)]
+    up.markets = {W: attrs(W, price="0.05", reserve="1000")}
+    up.pnl = {W: {"average_buy_price_usd": "0.146", "total_buy_count": 4,
+                  "total_buy_token_amount": "66101", "total_sell_token_amount": "0"}}
+    p = rows(get(api))["A1"]
+    assert p["exit_cost_usd"] == pytest.approx((p["value_uncapped_usd"] - p["value_usd"]) * 66101 / 367146)
+
+
+def test_no_basis_row_adds_no_exit_cost(up, api):
+    up.spl = [acct("A1", "M1", amount="1000000000"), acct("A2", "M2", amount="1000000000")]
+    up.markets = {"M1": attrs("M1", price="10", reserve="200000"), "M2": attrs("M2", price="10", reserve="2000")}
+    up.pnl = {"M1": {"average_buy_price_usd": "20", "total_buy_count": 3}}  # M2: never bought
+    d = get(api)
+    assert rows(d)["A2"]["unrealized_pnl_usd"] is None
+    assert d["summary"]["exit_cost_usd"] == pytest.approx(rows(d)["A1"]["exit_cost_usd"])
+
+
+def test_summary_exit_cost_never_exceeds_the_loss(up, api):
+    up.spl = [acct("A1", "M1", amount="1000000000")]  # 1000 tokens at $10 into a $2000 pool
+    up.markets = {"M1": attrs("M1", price="10", reserve="2000")}
+    up.pnl = {"M1": {"average_buy_price_usd": "1.8", "total_buy_count": 1}}
+    d = get(api)
+    p, s = rows(d)["A1"], d["summary"]
+    assert p["exit_cost_usd"] > -p["unrealized_pnl_usd"] > 0  # the row's gap alone is bigger than the loss
+    assert s["exit_cost_usd"] == pytest.approx(abs(s["unrealized_pnl_usd"]))
+
+
+def test_summary_exit_cost_counts_each_rows_own_loss_only(up, api):
+    up.spl = [acct("A1", "M1", amount="1000000000"),  # thin pool, at a loss: its whole loss is the pool
+              acct("A2", "M2", amount="1000000000"),  # thin pool, in profit: adds nothing
+              acct("A3", "M3", amount="1000000000")]  # deep pool, price loss: adds ~nothing
+    up.markets = {"M1": attrs("M1", price="10", reserve="2000"), "M2": attrs("M2", price="10", reserve="2000"),
+                  "M3": attrs("M3", price="1", reserve="1000000000")}
+    up.pnl = {"M1": {"average_buy_price_usd": "1.8", "total_buy_count": 1},
+              "M2": {"average_buy_price_usd": "0.1", "total_buy_count": 1},
+              "M3": {"average_buy_price_usd": "10", "total_buy_count": 1}}
+    d = get(api)
+    r, s = rows(d), d["summary"]
+    assert r["A2"]["unrealized_pnl_usd"] > 0 and r["A2"]["exit_cost_usd"] > 0
+    want = sum(min(r[k]["exit_cost_usd"], max(0.0, -r[k]["unrealized_pnl_usd"])) for k in ("A1", "A2", "A3"))
+    assert want == pytest.approx(-r["A1"]["unrealized_pnl_usd"], rel=0.01)
+    assert s["exit_cost_usd"] == pytest.approx(want)
+    assert s["exit_cost_usd"] < abs(s["unrealized_pnl_usd"])  # not just the loss cap
+
+
+@pytest.mark.parametrize("decimals", [2, 0])
+def test_basis_low_decimals_is_not_read_as_raw(up, api, decimals):
+    # Bought 100, sent 50 away: the 50 left are all bought, not 1 token after a raw-units division.
+    up.spl = [acct("A1", W, amount=str(50 * 10 ** decimals), decimals=decimals)]
+    up.markets = {W: attrs(W)}
+    up.pnl = {W: {"average_buy_price_usd": "2", "total_buy_count": 1,
+                  "total_buy_token_amount": "100", "total_sell_token_amount": "0"}}
+    p = rows(get(api))["A1"]
+    assert p["cost_basis_usd"] == pytest.approx(100.0) and p["basis_note"] is None
+
+
 # ---------------------------------------------------------------- Jupiter quotes
 
 def _jup(out="900000000", status=200):
@@ -830,9 +899,9 @@ def test_jupiter_quotes_capped_and_cached(up, api, monkeypatch):
     _bags(up, n=8)
     up.cg = _jup()
     d = get(api)
-    assert len(jup_calls(up)) == 5  # MAX_QUOTES
+    assert len(jup_calls(up)) == 3  # MAX_QUOTES
     quoted = {p["mint"] for p in d["positions"] if p["exit_source"] == "jupiter_quote"}
-    assert quoted == {f"M{i}" for i in range(3, 8)}  # the 5 biggest by spot value
+    assert quoted == {f"M{i}" for i in range(5, 8)}  # the 3 biggest by spot value
     up.requests.clear()
     assert api.get(f"/positions/{WALLET}?fresh=1").status_code == 200
     assert not jup_calls(up)  # within 120 s: served from the quote cache
