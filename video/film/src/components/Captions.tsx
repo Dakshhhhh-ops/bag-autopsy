@@ -1,30 +1,24 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { T } from "../theme";
-import caps from "../captions.json";
+import { SCENES } from "../timing";
+import { zoomAt } from "../scenes/Product";
+import pages from "../captionPages.json";
 
-/** The one caption style (burned karaoke, OFF by default: film.json "captions": false; YouTube gets film.srt).
- *  Bold white, dark outline + soft shadow, no box; the spoken word in lamp-warm with a small pop.
- *  Sits in the bottom band, right of the phone (x > 700), so it never covers the app. */
-type W = { text: string; startMs: number; endMs: number };
-type Page = { words: W[]; fromMs: number; toMs: number };
-const LEAD = 80, TAIL = 350, MAXW = 7;
+/** Burned captions (film.json "captions": true): sentence pages from tools/pages.mjs (the same pages as the v2 SRT),
+ *  at most 2 lines of 42 characters, white 44 px semibold on a dark rounded pill, bottom band 48 px up. Centred right of
+ *  the phone while the phone is at native size, centred on the frame while it is pushed in. */
+type Page = { fromMs: number; toMs: number; lines: string[] };
+const PAGES = pages as Page[];
 
-const paginate = (ws: W[]): Page[] => {
-  const pages: Page[] = [];
-  let cur: W[] = [];
-  ws.forEach((w, i) => {
-    cur.push(w);
-    const next = ws[i + 1];
-    const end = /[.?!:]["”’]?$/.test(w.text.trim()) || !next || next.startMs - w.endMs > 450 || cur.length >= MAXW || (/,$/.test(w.text.trim()) && cur.length >= 4);
-    if (end) {
-      pages.push({ words: cur, fromMs: cur[0].startMs - LEAD, toMs: Math.min(w.endMs + TAIL, next ? next.startMs - LEAD : Infinity) });
-      cur = [];
-    }
-  });
-  return pages;
+const centreX = (f: number) => {
+  const s = SCENES.find((x) => f >= x.from && f < x.from + x.dur);
+  if (!s) return 960;
+  const r = f - s.from;
+  if (s.id === "S01") return r < 18 ? 1190 : 960;
+  if (s.id === "S03" || s.id === "S04") return zoomAt(s.id, r, s.dur).k < 0.3 ? 1190 : 960;
+  return 960;
 };
-const PAGES = paginate(caps as W[]);
 
 export const Captions: React.FC = () => {
   const f = useCurrentFrame();
@@ -32,14 +26,14 @@ export const Captions: React.FC = () => {
   const ms = (f / fps) * 1000;
   const page = PAGES.find((p) => ms >= p.fromMs && ms < p.toMs);
   if (!page) return null;
+  const x = centreX(f);
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 56, paddingLeft: 720, paddingRight: 80, pointerEvents: "none" }}>
-      <div style={{ maxWidth: 1100, textAlign: "center", fontFamily: T.sans, fontWeight: 600, fontSize: 46, lineHeight: 1.2, whiteSpace: "pre-wrap",
-        color: T.fg, WebkitTextStroke: "2.5px rgba(0,0,0,.6)", paintOrder: "stroke fill", textShadow: "0 3px 10px rgba(0,0,0,.6)" }}>
-        {page.words.filter((t) => ms >= t.startMs - LEAD).map((t, i) => {
-          const on = ms >= t.startMs && ms < t.endMs;
-          return <span key={i} style={{ display: "inline-block", whiteSpace: "pre", color: on ? T.lamp : T.fg, scale: on ? "1.08" : "1" }}>{i === 0 ? t.text.trimStart() : t.text}</span>;
-        })}
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{ position: "absolute", bottom: 48, left: x - 700, width: 1400, display: "flex", justifyContent: "center" }}>
+        <div style={{ fontFamily: T.sans, fontWeight: 600, fontSize: 44, lineHeight: 1.22, color: "#FFFFFF", textAlign: "center",
+          background: "rgba(0,0,0,0.72)", borderRadius: 12, padding: "10px 22px" }}>
+          {page.lines.map((l, i) => <div key={i}>{l}</div>)}
+        </div>
       </div>
     </AbsoluteFill>
   );

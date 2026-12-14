@@ -30,7 +30,7 @@ const Stamp: React.FC<{ f: number; at: number; text: string; sub: string; y: num
         <div key={i} style={{ position: "absolute", left: x, top: yy, width: 14, height: 14, borderRadius: 7, background: "radial-gradient(circle at 35% 35%, #c9d0d6, #4a535c)" }} />
       ))}
       <div style={{ fontFamily: T.sans, fontWeight: 600, fontSize: 44, lineHeight: 1.15, color: "#ECEEF0", letterSpacing: "-0.01em", textShadow: "0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.25)" }}>{text}</div>
-      <div style={{ fontFamily: T.mono, fontSize: 26, color: "#c3cad0", marginTop: 10 }}>{sub}</div>
+      <div style={{ fontFamily: T.mono, fontSize: 28, color: "#c3cad0", marginTop: 10 }}>{sub}</div>
     </div>
   );
 };
@@ -39,10 +39,10 @@ export const S05: React.FC<{ dur: number }> = () => {
   const f = useCurrentFrame();
   const r = refusal, p = pass;
   const inAt = 18; // after the lamp pass has swept the empty room (nothing half-lit leaks through the cone)
-  const needleAt = word("n05b", "lose", 0, -0.1);
+  const needleAt = word("n05b", "lose", 1, -0.1); // the second "lose": "...would lose 9.9%"
   const refusedAt = word("n05b", "Refused,", 0, -0.1);
   const passAt = word("n05b", "signed.", 0, 0.2);
-  const s2 = word("n05c", "Missing", 0, -0.1), s3 = word("n05c", "SKR", 0, -0.1);
+  const s3 = word("n05c", "SKR", 0, -0.1);
   const card = ramp(f, inAt, 12);
   const imp = r.impact_percent * ramp(f, needleAt, 22);
   const gx = (v: number) => (Math.min(MAX, v) / MAX) * 780;
@@ -51,11 +51,11 @@ export const S05: React.FC<{ dur: number }> = () => {
     <AbsoluteFill>
       <RoomBg poolX={30} poolY={45} />
       {/* a log record (not an app screen): mono key/value lines on the card surface, hairlines, the file it came from */}
-      <div style={{ position: "absolute", left: 110, top: 96, width: 900, opacity: card, translate: `0 ${(1 - card) * 12}px` }}>
-        <div style={{ fontFamily: T.mono, fontWeight: 500, fontSize: 26, color: T.fg, background: T.raised, borderLeft: `3px solid ${T.sell}`,
-          borderRadius: 8, padding: "8px 16px", lineHeight: 1.4, whiteSpace: "nowrap", letterSpacing: "-0.02em", width: "max-content" }}>
-          {/* one line: the test size sits in the amount row, assertPriceImpact on the stamp */}
-          Live mainnet Jupiter quote · run off-device · nothing signed
+      <div style={{ position: "absolute", left: 110, top: 56, width: 900, opacity: card, translate: `0 ${(1 - card) * 12}px` }}>
+        <div style={{ fontFamily: T.mono, fontWeight: 500, fontSize: 28, color: T.fg, background: T.raised, borderLeft: `3px solid ${T.sell}`,
+          borderRadius: 8, padding: "8px 16px", lineHeight: 1.4, letterSpacing: "-0.02em", width: 900, boxSizing: "border-box" }}>
+          {/* v3: honest title. The guard code ran off-device on a live quote; it did not run inside the app here */}
+          Same guard code the app runs, tested on a thin mainnet pool ({r.token.symbol}), logged in video/proof/refusal.json
         </div>
         <div style={{ marginTop: 18, background: T.card, border: `1px solid ${T.border}`, borderTopColor: T.borderTop, borderRadius: 20, padding: "26px 34px 24px",
           fontFamily: T.mono, fontSize: 28, color: T.fg }}>
@@ -74,28 +74,27 @@ export const S05: React.FC<{ dur: number }> = () => {
             <div style={{ position: "absolute", left: 0, top: 50, width: 780, height: 16, borderRadius: 3, background: T.raised }} />
             <div style={{ position: "absolute", left: 0, top: 50, width: gx(imp), height: 16, borderRadius: 3, background: imp > LIMIT ? T.loss : T.profit }} />
             <div style={{ position: "absolute", left: gx(LIMIT) - 2, top: 34, width: 4, height: 48, background: T.lamp }} />
-            <div style={{ position: "absolute", left: gx(LIMIT) - 80, top: 0, width: 160, textAlign: "center", fontSize: 26, color: T.lamp }}>5% limit</div>
+            <div style={{ position: "absolute", left: gx(LIMIT) - 80, top: 0, width: 160, textAlign: "center", fontSize: 28, color: T.lamp }}>5% limit</div>
             <div style={{ position: "absolute", left: Math.max(0, gx(imp) - 90), top: 82, fontWeight: 600, fontSize: 46, color: imp > LIMIT ? T.loss : T.fg,
               opacity: ramp(f, needleAt, 6) }}>{imp.toFixed(1)}%</div>
           </div>
           <div style={{ display: "flex", gap: 20, padding: "8px 0", borderTop: `1px solid ${T.border}`, opacity: ramp(f, refusedAt, 8) }}>
             <span style={{ width: 130, color: T.muted, flex: "none" }}>result</span>
             <span style={{ color: T.loss, lineHeight: 1.3, translate: `0 ${(1 - ramp(f, refusedAt, 10)) * 8}px` }}>
-              <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 7, background: T.loss, marginRight: 12 }} />{r.result} · "{r.error_message}"
+              <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 7, background: T.loss, marginRight: 12 }} />{r.result} · "{r.app_message}"
             </span>
           </div>
-          <div style={{ fontSize: 26, color: T.muted, marginTop: 10 }}>logged: video/proof/refusal.json</div>
+          <div style={{ fontSize: 28, color: T.muted, marginTop: 10 }}>logged: video/proof/refusal.json</div>
         </div>
         <div style={{ marginTop: 18, display: "inline-flex", gap: 12, alignItems: "center", fontFamily: T.mono, fontSize: 28, color: T.fg,
           background: T.raised, borderLeft: `3px solid ${T.profit}`, borderRadius: 8, padding: "8px 18px", opacity: ramp(f, passAt, 10), translate: `0 ${(1 - ramp(f, passAt, 10)) * 12}px` }}>
           <span style={{ width: 12, height: 12, borderRadius: 6, background: T.profit }} />
-          {p.token.symbol} → {p.output_symbol}, live {new Date(p.captured_at_utc).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}: {p.impact_percent.toFixed(2)}% · passes
+          {p.token.symbol}, same day: {p.impact_percent.toFixed(2)}% · live Jupiter quote · passes
         </div>
       </div>
       <Stamp f={f} at={needleAt} y={130} text=">5% price impact: refused" sub="assertPriceImpact · app/lib/jupiter.ts" />
-      <Stamp f={f} at={s2} y={370} text="Missing data: never BURN" sub="backend/app/verdict.py · app/lib/burn.ts" />
-      <Stamp f={f} at={s3} y={610} text="SKR & Seeker Genesis Token: never burned or sold" sub="majors.ts · dropGenesisTokens (chain.ts)" />
-      <div style={{ position: "absolute", left: 1090, top: 838, width: 730, fontFamily: T.mono, fontSize: 26, color: T.muted, lineHeight: 1.35,
+      <Stamp f={f} at={s3} y={400} text="SKR & Seeker Genesis Token: never burned or sold" sub="majors.ts · dropGenesisTokens (chain.ts)" />
+      <div style={{ position: "absolute", left: 1090, top: 640, width: 730, fontFamily: T.mono, fontSize: 28, color: T.muted, lineHeight: 1.35,
         opacity: interp(f, [s3 + 10, s3 + 22], [0, 1]) }}>
         Tests: app/__tests__/safety.test.ts<br />app/__tests__/swap-safety.test.ts
       </div>

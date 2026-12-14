@@ -78,7 +78,7 @@ add = lambda sid, frame, sfx, db, align="peak": cues.setdefault(sid, []).append(
 
 # S00: room tone under the cold open, the lamp click-on (S00.tsx ON = 42), the tag turn
 add("S00", 0, "room_tone", -30, "start")
-add("S00", 42, "lamp_click_on", -8)
+add("S00", 0, "lamp_click_on", -8)  # v2: the lamp is on at frame 0 (S00.tsx ON = -12)
 add("S00", dur("S00") - 44 + 10, "tag_flip", -16)
 # lamp passes: the cut lands on the scene's first frame
 for sid in film["lampPass"]:
@@ -89,7 +89,12 @@ for p in fs["S03"].get("pills", []):
     add("S03", at(p["on"]), "tick", -20)
 add("S03", at(fs["S03"]["bin"]["at"]) + 24, "tags_bin", -14, "start")
 # logged taps that play inside a remapped capture
-evp = {"S03": "s03_scroll.events.json", "S04": "s04_flow.events.json"}
+evp = {"S03": "s03_scroll.events.json"}
+# v2 S04: one click on each tap ripple the film draws (callout "tap": [x, y, cue]), so sound and ring land together
+for sid in ("S04", "S04B"):
+    for c in fs[sid].get("callouts", []):
+        if c.get("tap"):
+            add(sid, at(c["tap"][2]), "click", -18)
 for sid, ev in evp.items():
     taps = [e["t"] for e in json.load(open(os.path.join(V, "captures", ev)))["events"] if e["action"] == "tap"]
     for a, b, st, n in parts(fs[sid]):
@@ -98,16 +103,17 @@ for sid, ev in evp.items():
                 if a <= t < b:
                     add(sid, st + (t - a) / (b - a) * n, "click", -18)
 # S04: the single hit on "+0.00150 SOL back" (the result card arrives at end:n04d)
-add("S04", at("end:n04d"), "ding_sol", -15)
+add("S04", at("end:n04d+0.3"), "ding_sol", -15)  # v2: the result card callout
+add("S04", at("end:n04d+0.3"), "hit", -17)  # v3: a low hit under the payoff (music ducks here too, mix.json)
 # S05: stamps land ~3 frames after their cue (S05.tsx)
-for f in (word("n05b", "lose", -0.1),  # first stamp lands on "lose" (S05.tsx)
-           word("n05c", "Missing", -0.1), word("n05c", "SKR", -0.1)):
+for f in (word("n05b", "lose", -0.1, 1),  # v2: the second "lose" ("...would lose 9.9%"), S05.tsx
+           word("n05c", "SKR", -0.1)):
     add("S05", f + 3, "stamp_hit", -18)
 # S06: a drawer slides on each word (Film.tsx cueFrames); the file's clunk is ~0.95 s in
 # S06: no drawer sounds: every drawer opens while n06a is spoken and the slides masked "Jupiter" (drawers stay visual)
 # S07: count-ups, then the lamp clicks off (Recap.tsx offAt = dur - 27)
-for w, n in [("Forty-one", 0), ("Eighteen", 0), ("seventeen", 0), ("Two", 0), ("One", 0), ("Seventeen", 1)]:
-    add("S07", word("n07a", w, -0.5, n), "tick", -20)
+for w in ["41", "6", "1", "17"]:  # v2 recap: 4 tags (Film.tsx cueFrames)
+    add("S07", word("n07a", w, -0.3), "tick", -20)
 add("S07", rel(lines["n07a"], lines["n07a"]["end"] + 0.2), "tick", -18)  # the devnet chip (Recap FINAL)
 add("S07", dur("S07") - 14, "lamp_click_off", -9)
 

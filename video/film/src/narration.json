@@ -1,207 +1,168 @@
 [
- {
-  "scene": "S00",
-  "id": "n00a",
-  "caption": "Every wallet has a body count.",
-  "spoken": "Every wallet has a body count.",
-  "exaggeration": 0.4,
-  "cfg": 0.3,
-  "pauseBefore": 1.4
- },
- {
-  "scene": "S00",
-  "id": "n00b",
-  "caption": "Most people never look.",
-  "spoken": "Most people never look.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S00",
-  "id": "n00c",
-  "caption": "This is W. Paid about $9,656. Worth $466 now.",
-  "spoken": "This is Wormhole. Paid about nine thousand, six hundred and fifty six dollars. Worth four hundred and sixty six now.",
-  "exaggeration": 0.5,
-  "cfg": 0.3,
-  "pauseBefore": 0.3
- },
- {
-  "scene": "S01",
-  "id": "n01a",
-  "caption": "Bag Autopsy is a Seeker app that opens your Solana wallet token by token.",
-  "spoken": "Bag Autopsy is a Seeker app that opens your Solana wallet, token by token.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S01",
-  "id": "n01b",
-  "caption": "What each bag cost you, what it's worth now, and what to do with the remains.",
-  "spoken": "What each bag cost you, what it's worth now, and what to do with the remains.",
-  "exaggeration": 0.35,
-  "cfg": 0.5,
-  "pauseBefore": 0.3
- },
- {
-  "scene": "S02",
-  "id": "n02a",
-  "caption": "Most wallets show what you hold, not what you paid.",
-  "spoken": "Most wallets show what you hold, not what you paid.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S02",
-  "id": "n02b",
-  "caption": "And the dead ones, empty or worthless, still lock up rent. Most cleaners only judge what a token is worth today.",
-  "spoken": "And the dead ones, empty or worthless, still lock up rent. Most cleaners only judge what a token is worth today.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S03",
-  "id": "n03a",
-  "caption": "This is a real mainnet wallet, read-only.",
-  "spoken": "This is a real mainnet wallet, reed only.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S03",
-  "id": "n03b",
-  "caption": "The verdict comes first: down $32,421. Six bags at a loss, three in profit.",
-  "spoken": "The verdict comes first. Down thirty two thousand, four hundred and twenty one dollars. Six bags at a loss, three in profit.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S03",
-  "id": "n03c",
-  "caption": "Every cost comes from CoinGecko. Wallet PnL gives the average buy price.",
-  "spoken": "Every cost comes from CoinGecko. Wallet P and L gives the average buy price.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S03",
-  "id": "n03d",
-  "caption": "For tokens it never bought, transfers show when they landed, and pool candles price them at that time.",
-  "spoken": "For tokens it never bought, transfers show when they landed, and pool candles price them at that time.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S03",
-  "id": "n03e",
-  "caption": "Then the exit check: pool depth and volume decide if a loser can still be sold. W can, for about 0.2%. Verdict: sell, to USDC or SKR.",
-  "spoken": "Then the exit check. Pool depth and volume decide if a loser can still be sold. W can, for about zero point two percent. Verdict: sell, to U S D C or S K R.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S03",
-  "id": "n03f",
-  "caption": "Seventeen accounts are dead. Close them, and about 0.034 SOL comes back.",
-  "spoken": "Seventeen accounts are dead. Close them, and about zero point zero three four soul comes back.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S04",
-  "id": "n04a",
-  "caption": "Now the part that moves money. This is devnet, with a test wallet.",
-  "spoken": "Now the part that moves money. This is devnet, with a test wallet.",
-  "exaggeration": 0.5,
-  "cfg": 0.3,
-  "pauseBefore": 0.6
- },
- {
-  "scene": "S04",
-  "id": "n04b",
-  "caption": "Connect through Mobile Wallet Adapter. Here, a test wallet; on a Seeker, this request would go to the Seed Vault.",
-  "spoken": "Connect through Mobile Wallet Adapter. Here, a test wallet. On a Seeker, this request would go to the Seed Vault.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S04",
-  "id": "n04c",
-  "caption": "Pick the dead bags. The app says exactly what burns and what comes back.",
-  "spoken": "Pick the dead bags. The app says exactly what burns, and what comes back.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S04",
-  "id": "n04d",
-  "caption": "One signature. Burn and close, simulated first, then sent.",
-  "spoken": "One signature. Burn and close, simulated first, then sent.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S04",
-  "id": "n04e",
-  "caption": "The rent is back, with a receipt and an explorer link.",
-  "spoken": "The rent is back, with a receipt and an explorer link.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S05",
-  "id": "n05a",
-  "caption": "And when it shouldn't act, it doesn't.",
-  "spoken": "And when it shouldn't act, it doesn't.",
-  "exaggeration": 0.4,
-  "cfg": 0.3
- },
- {
-  "scene": "S05",
-  "id": "n05b",
-  "caption": "This live mainnet quote would lose 9.9% to price impact. Refused, before anything is signed.",
-  "spoken": "This live mainnet quote would lose nine point nine percent to price impact. Refused, before anything is signed.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S05",
-  "id": "n05c",
-  "caption": "Missing data never means burn. SKR and Seeker Genesis Tokens are never burned or sold.",
-  "spoken": "Missing data never means burn. S K R and Seeker Genesis Tokens are never burned or sold.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S06",
-  "id": "n06a",
-  "caption": "Under the hood: the phone signs. Our backend holds the CoinGecko key and asks five onchain endpoints. The sale goes through Jupiter, and Solana settles it.",
-  "spoken": "Under the hood. The phone signs. Our backend holds the CoinGecko key, and asks five onchain endpoints. The sale goes through Jupiter, and Solana settles it.",
-  "exaggeration": 0.45,
-  "cfg": 0.3
- },
- {
-  "scene": "S07",
-  "id": "n07a",
-  "caption": "Forty-one accounts. Eighteen costs found, seventeen never bought. Two airdrops priced when they landed. One to sell. Seventeen to burn.",
-  "spoken": "Forty one accounts. Eighteen costs found, seventeen never bought. Two airdrops priced when they landed. One to sell. Seventeen to burn.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- },
- {
-  "scene": "S07",
-  "id": "n07b",
-  "caption": "Know what it cost you. Then let it go.",
-  "spoken": "Know what it cost you. Then let it go.",
-  "exaggeration": 0.3,
-  "cfg": 0.5,
-  "pauseBefore": 0.3
- },
- {
-  "scene": "S08",
-  "id": "n08a",
-  "caption": "Bag Autopsy. On Seeker.",
-  "spoken": "Bag Autopsy. On Seeker.",
-  "exaggeration": 0.5,
-  "cfg": 0.3
- }
+  {
+    "scene": "S00",
+    "id": "n00c",
+    "caption": "Paid about $9,600. Worth $466 now.",
+    "spoken": "Paid about ninety six hundred dollars. Worth four hundred and sixty six now.",
+    "exaggeration": 0.5,
+    "cfg": 0.3,
+    "pauseBefore": 0
+  },
+  {
+    "scene": "S01",
+    "id": "n01a",
+    "caption": "This is Bag Autopsy, on a real mainnet wallet. It shows what every bag cost, and how much the pools will really pay back.",
+    "spoken": "This is Bag Autopsy, on a real mainnet wallet. It shows what every bag cost, and how much the pools will really pay back.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S02",
+    "id": "n02a",
+    "caption": "Six bags are down over $32,000. Only one is worth selling.",
+    "spoken": "Six bags are down over thirty-two thousand dollars. Only one is worth selling.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S02",
+    "id": "n02b",
+    "caption": "NOAH and MOSHI sit in pools so thin that selling would eat almost everything left.",
+    "spoken": "Noah and Mo-shee sit in pools so thin that selling would eat almost everything left.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S03",
+    "id": "n03c",
+    "caption": "Every cost comes from CoinGecko. Wallet PnL gives the average buy price.",
+    "spoken": "Every cost comes from CoinGecko. Wallet P and L gives the average buy price.",
+    "exaggeration": 0.45,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S03",
+    "id": "n03d",
+    "caption": "For tokens it never bought, transfers show when they landed, and pool candles price them at that time.",
+    "spoken": "For tokens it never bought, transfers show when they landed, and pool candles price them at that time.",
+    "exaggeration": 0.45,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S03",
+    "id": "n03e",
+    "caption": "Then the exit check. Pool depth decides if a loser can still be sold. W can, for well under 1%. Verdict: sell, to USDC or SKR.",
+    "spoken": "Then the exit check. Pool depth decides if a loser can still be sold. W can, for well under one percent. Verdict: sell, to U S D C or S K R.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S03",
+    "id": "n03f",
+    "caption": "Seventeen accounts are dead. Closing them gives back about 0.034 SOL.",
+    "spoken": "Seventeen accounts are dead. Closing them gives back about zero point zero three four S O L.",
+    "exaggeration": 0.45,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S04",
+    "id": "n04a",
+    "caption": "Now the part that moves money, on devnet.",
+    "spoken": "Now the part that moves money, on devnet.",
+    "exaggeration": 0.5,
+    "cfg": 0.3,
+    "pauseBefore": 0.6
+  },
+  {
+    "scene": "S04",
+    "id": "n04b",
+    "caption": "Connect through Mobile Wallet Adapter. Here, a test wallet. On a Seeker, this request would go to the Seed Vault.",
+    "spoken": "Connect through Mobile Wallet Adapter. Here, a test wallet. On a Seeker, this request would go to the Seed Vault.",
+    "exaggeration": 0.45,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S04",
+    "id": "n04c",
+    "caption": "Pick the dead bags. The app says exactly what burns, and what comes back.",
+    "spoken": "Pick the dead bags. The app says exactly what burns, and what comes back.",
+    "exaggeration": 0.45,
+    "cfg": 0.3,
+    "pauseBefore": 1.5
+  },
+  {
+    "scene": "S04",
+    "id": "n04d",
+    "caption": "One signature. The app burns the dust, then closes each account. Simulated first, then sent.",
+    "spoken": "One signature. The app burns the dust, then closes each account. Simulated first, then sent.",
+    "exaggeration": 0.5,
+    "cfg": 0.3,
+    "pauseBefore": 1.0
+  },
+  {
+    "scene": "S04",
+    "id": "n04e",
+    "caption": "The rent is back, with a receipt and an explorer link.",
+    "spoken": "The rent is back, with a receipt and an explorer link.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S04B",
+    "id": "n04f",
+    "caption": "On your own wallet, sign the toe tag. It's free: a message, not a transaction.",
+    "spoken": "On your own wallet, sign the toe tag. It's free: a message, not a transaction.",
+    "exaggeration": 0.5,
+    "cfg": 0.3,
+    "pauseBefore": 0
+  },
+  {
+    "scene": "S05",
+    "id": "n05b",
+    "caption": "And when a sale would lose too much, it refuses. This live mainnet quote would lose 9.9%. Refused, before anything is signed.",
+    "spoken": "And when a sale would lose too much, it refuses. This live mainnet quote would lose nine point nine percent. Refused, before anything is signed.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S05",
+    "id": "n05c",
+    "caption": "The app never burns or sells SKR, or Seeker Genesis Tokens.",
+    "spoken": "The app never burns or sells S K R, or Seeker Genesis Tokens.",
+    "exaggeration": 0.45,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S06",
+    "id": "n06a",
+    "caption": "The phone signs. Our backend holds the CoinGecko key and calls five onchain endpoints. Jupiter routes the sale, Solana settles it.",
+    "spoken": "The phone signs. Our backend holds the CoinGecko key and calls five onchain endpoints. Jupiter routes the sale, Solana settles it.",
+    "exaggeration": 0.45,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S07",
+    "id": "n07a",
+    "caption": "41 tokens. 6 at a loss. 1 worth selling. 17 dead.",
+    "spoken": "Forty one tokens. Six at a loss. One worth selling. Seventeen dead.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  },
+  {
+    "scene": "S07",
+    "id": "n07b",
+    "caption": "Know what it cost you. Then let it go.",
+    "spoken": "Know what it cost you. Then let it go.",
+    "exaggeration": 0.3,
+    "cfg": 0.5,
+    "pauseBefore": 0.3
+  },
+  {
+    "scene": "S08",
+    "id": "n08a",
+    "caption": "Bag Autopsy. Install the APK and open the demo, no wallet needed.",
+    "spoken": "Bag Autopsy. Install the APK and open the demo, no wallet needed.",
+    "exaggeration": 0.5,
+    "cfg": 0.3
+  }
 ]

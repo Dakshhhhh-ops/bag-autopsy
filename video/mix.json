@@ -1,5 +1,5 @@
 {
- "duration": 163.833,
+ "duration": 141.367,
  "vo": "narration/vo_full.wav",
  "music": [
   {
@@ -8,17 +8,35 @@
    "in": 0,
    "gain_db": -12,
    "fade_in": 0.5,
-   "fade_out": 0.03,
-   "end": 140.733
+   "fade_out": 0.3,
+   "end": 83.6
   },
   {
    "file": "audio/music_edit.wav",
-   "start": 140.733,
-   "in": 140.733,
+   "start": 83.3,
+   "in": 83.3,
+   "gain_db": -17,
+   "fade_in": 0.3,
+   "fade_out": 0.3,
+   "end": 86.05
+  },
+  {
+   "file": "audio/music_edit.wav",
+   "start": 85.75,
+   "in": 85.75,
+   "gain_db": -12,
+   "fade_in": 0.3,
+   "fade_out": 0.03,
+   "end": 133.93
+  },
+  {
+   "file": "audio/music_edit.wav",
+   "start": 133.9,
+   "in": 133.9,
    "gain_db": -16,
    "fade_in": 0.03,
    "fade_out": 2.5,
-   "end": 163.833
+   "end": 141.367
   }
  ],
  "sfx": [

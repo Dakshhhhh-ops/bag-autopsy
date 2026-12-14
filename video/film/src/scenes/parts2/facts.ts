@@ -9,6 +9,7 @@ export const FACTS = {
   neverBought: s.basis_counts.no_buy_on_record, // 17
   airdrops: s.basis_counts.airdrop_value_at_receipt, // 2
   sell: s.sell_count, // 1
+  losers: sample.positions.filter((p) => (p.unrealized_pnl_usd ?? 0) < 0).length, // 6
   burn: s.dead_count, // 17
   attribution: sample.attribution.text, // "Data provided by CoinGecko API"
 };

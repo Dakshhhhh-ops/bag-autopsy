@@ -1,25 +1,20 @@
-Every wallet has a body count.
-Most people never look.
-This is W. Paid about $9,656. Worth $466 now.
-Bag Autopsy is a Seeker app that opens your Solana wallet token by token.
-What each bag cost you, what it's worth now, and what to do with the remains.
-Most wallets show what you hold, not what you paid.
-And the dead ones, empty or worthless, still lock up rent. Most cleaners only judge what a token is worth today.
-This is a real mainnet wallet, read-only.
-The verdict comes first: down $32,421. Six bags at a loss, three in profit.
+Paid about $9,600. Worth $466 now.
+This is Bag Autopsy, on a real mainnet wallet. It shows what every bag cost, and how much the pools will really pay back.
+Six bags are down over $32,000. Only one is worth selling.
+NOAH and MOSHI sit in pools so thin that selling would eat almost everything left.
 Every cost comes from CoinGecko. Wallet PnL gives the average buy price.
 For tokens it never bought, transfers show when they landed, and pool candles price them at that time.
-Then the exit check: pool depth and volume decide if a loser can still be sold. W can, for about 0.2%. Verdict: sell, to USDC or SKR.
-Seventeen accounts are dead. Close them, and about 0.034 SOL comes back.
-Now the part that moves money. This is devnet, with a test wallet.
-Connect through Mobile Wallet Adapter. Here, a test wallet; on a Seeker, this request would go to the Seed Vault.
-Pick the dead bags. The app says exactly what burns and what comes back.
-One signature. Burn and close, simulated first, then sent.
+Then the exit check. Pool depth decides if a loser can still be sold. W can, for well under 1%. Verdict: sell, to USDC or SKR.
+Seventeen accounts are dead. Closing them gives back about 0.034 SOL.
+Now the part that moves money, on devnet.
+Connect through Mobile Wallet Adapter. Here, a test wallet. On a Seeker, this request would go to the Seed Vault.
+Pick the dead bags. The app says exactly what burns, and what comes back.
+One signature. The app burns the dust, then closes each account. Simulated first, then sent.
 The rent is back, with a receipt and an explorer link.
-And when it shouldn't act, it doesn't.
-This live mainnet quote would lose 9.9% to price impact. Refused, before anything is signed.
-Missing data never means burn. SKR and Seeker Genesis Tokens are never burned or sold.
-Under the hood: the phone signs. Our backend holds the CoinGecko key and asks five onchain endpoints. The sale goes through Jupiter, and Solana settles it.
-Forty-one accounts. Eighteen costs found, seventeen never bought. Two airdrops priced when they landed. One to sell. Seventeen to burn.
+On your own wallet, sign the toe tag. It's free: a message, not a transaction.
+And when a sale would lose too much, it refuses. This live mainnet quote would lose 9.9%. Refused, before anything is signed.
+The app never burns or sells SKR, or Seeker Genesis Tokens.
+The phone signs. Our backend holds the CoinGecko key and calls five onchain endpoints. Jupiter routes the sale, Solana settles it.
+41 tokens. 6 at a loss. 1 worth selling. 17 dead.
 Know what it cost you. Then let it go.
-Bag Autopsy. On Seeker.
+Bag Autopsy. Install the APK and open the demo, no wallet needed.

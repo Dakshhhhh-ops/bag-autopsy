@@ -58,6 +58,6 @@ Bag Autopsy, Solana, Solana Seeker, Solana Mobile, Seeker app, Mobile Wallet Ada
 
 - Visibility: Public preferred so judges can find it; Unlisted also meets the rule ("viewable with the link").
 - Audience: Not made for kids.
-- Upload `video/bag-autopsy-demo-v3.mp4` and `video/bag-autopsy-demo-v3.srt` as English subtitles (the captions are not burned into the picture).
+- Upload `video/bag-autopsy-demo-v3.mp4`. The captions are burned into the picture, so do not add `video/bag-autopsy-demo-v3.srt` as a YouTube caption track (viewers would see them twice). Keep the SRT only as a file, e.g. to share the transcript.
 - Thumbnail: `video/publish/thumbnail.jpg` (1280x720).
 - After a few minutes, check Content > Restrictions says None.

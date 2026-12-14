@@ -1,10 +1,9 @@
 // S08 end card: title, download line, CoinGecko attribution, one toe tag hanging beside the title.
 // Slow drift, breathing lamp light, dust in the light; nothing holds still.
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { T } from "../../theme";
 import { INOUT, lerp, ramp, rand } from "../../lib/anim";
-import { Tag } from "./Tag";
 import { FACTS } from "./facts";
 
 type Props = { durationInFrames: number; cueFrames?: number[] };
@@ -21,8 +20,6 @@ const EndCard: React.FC<Props> = ({ durationInFrames: dur, cueFrames }) => {
     const k = ramp(f, at, 18);
     return { opacity: k, transform: `translateY(${(1 - k) * 12}px)` };
   };
-  const tagT = f - cG;
-  const swing = f < cG ? 30 : 24 * Math.exp(-tagT / 16) * Math.cos((tagT * 2 * Math.PI) / 30) + 2.2 * Math.sin(f / 28);
   const underline = ramp(f, cL + 8, 18);
 
   return (
@@ -40,27 +37,28 @@ const EndCard: React.FC<Props> = ({ durationInFrames: dur, cueFrames }) => {
           opacity: lampUp * (0.08 + 0.22 * rand(k + 2)) * (0.6 + 0.4 * Math.sin(f / 19 + k)) }} />;
       })}
       <AbsoluteFill style={{ transform: `scale(${lerp(1, 1.035, drift)}) translateX(${lerp(0, -14, drift)}px)` }}>
-        <div style={{ position: "absolute", left: 170, top: 330, color: T.fg }}>
+        <div style={{ position: "absolute", left: 150, top: 250, color: T.fg }}>
           <div style={{ ...rise(cT), fontFamily: T.sans, fontWeight: 600, fontSize: 168, letterSpacing: "-0.02em", lineHeight: 1,
             textShadow: `0 0 ${30 + 20 * breathe}px rgba(255,244,220,.18)` }}>Bag Autopsy</div>
-          <div style={{ ...rise(cL), marginTop: 44, fontFamily: T.sans, fontSize: 44 }}>
-            <div style={{ color: T.muted, marginBottom: 6 }}>Download the APK:</div>
+          <div style={{ ...rise(cT + 4), marginTop: 22, fontFamily: T.sans, fontSize: 44, color: T.muted }}>What your bags cost, and what you can get back</div>
+          <div style={{ ...rise(cL), marginTop: 46, fontFamily: T.sans, fontSize: 40, color: T.fg }}>Install the APK · Open demo autopsy · no wallet needed</div>
+          <div style={{ ...rise(cL + 4), marginTop: 18, fontFamily: T.sans, fontSize: 40 }}>
             <span style={{ position: "relative", fontFamily: T.mono, color: T.fg }}>github.com/Dakshhhhh-ops/bag-autopsy
               <span style={{ position: "absolute", left: 0, bottom: -8, height: 3, width: `${underline * 100}%`, background: T.purple }} />
             </span>
           </div>
-          <div style={{ ...rise(cA), marginTop: 40, fontFamily: T.sans, fontSize: 36, color: T.fg }}>
+          <div style={{ ...rise(cA), marginTop: 44, fontFamily: T.sans, fontSize: 34, color: T.fg }}>
             {FACTS.attribution.replace("CoinGecko API", "")}<span style={{ color: T.lamp, textDecoration: "underline", textUnderlineOffset: 6 }}>CoinGecko API</span>
-          </div>
-          <div style={{ ...rise(cA + 8), marginTop: 22, fontFamily: T.mono, fontWeight: 500, fontSize: 28, letterSpacing: "0.1em", textTransform: "uppercase", color: T.labelC }}>
-            Built for Seeker · Solana Mobile
+            <span style={{ color: T.muted }}> · Not tax or financial advice</span>
           </div>
         </div>
-        {/* pin + tag */}
-        <div style={{ position: "absolute", left: 1409, top: 196, width: 22, height: 22, borderRadius: "50%", opacity: lampUp,
-          background: `radial-gradient(circle at 35% 35%, ${T.steelHi}, ${T.steelLo})` }} />
-        <Tag x={1420} y={207} angle={swing} yaw={6 * Math.sin(f / 37)} caseNo="Final report" value={String(FACTS.bags)} label="accounts shown"
-          opacity={ramp(f, cG, 10)} light={0.85 + 0.15 * breathe} width={290} stringLen={90} />
+        {/* QR to the latest GitHub release (dark on light: scans more reliably than inverted) */}
+        <div style={{ ...rise(cG), position: "absolute", left: 1450, top: 300, width: 300, textAlign: "center" }}>
+          <div style={{ background: "#FFFFFF", padding: 16, borderRadius: 12, boxShadow: "0 24px 40px -16px rgba(0,0,0,.85)" }}>
+            <Img src={staticFile("stills/qr.png")} style={{ width: 268, height: 268, display: "block" }} />
+          </div>
+          <div style={{ marginTop: 16, fontFamily: T.mono, fontSize: 28, letterSpacing: "0.08em", color: T.labelC, textTransform: "uppercase" }}>Scan: latest APK</div>
+        </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );

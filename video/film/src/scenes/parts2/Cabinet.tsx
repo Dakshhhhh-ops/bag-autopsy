@@ -15,7 +15,7 @@ const DRAWERS = [
   { title: "Phone", short: "Phone", sub: "Mobile Wallet Adapter signs" },
   { title: "Backend", short: "Backend", sub: "the CoinGecko key stays here" },
   { title: "CoinGecko onchain API", short: "CoinGecko", sub: "5 endpoints",
-    list: ["wallet PnL", "wallet transfers", "pool OHLCV", "tokens/multi + top_pools", "token info"] },
+    list: ["wallet PnL", "transfers", "price history · OHLCV", "pool depth · tokens/multi", "token info"] },
   { title: "Jupiter", short: "Jupiter", sub: "routes the sale" },
   { title: "Solana", short: "Solana", sub: "settles it" },
 ];

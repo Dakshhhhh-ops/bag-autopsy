@@ -1,328 +1,288 @@
 1
-00:00:01,580 --> 00:00:03,670
-Every wallet has a body count.
+00:00:00,000 --> 00:00:01,890
+Paid about $9,600.
 
 2
-00:00:04,460 --> 00:00:05,750
-Most people never look.
-
-3
-00:00:07,000 --> 00:00:08,010
-This is W.
-
-4
-00:00:08,320 --> 00:00:10,730
-Paid about $9,656.
-
-5
-00:00:11,920 --> 00:00:13,990
+00:00:02,600 --> 00:00:04,790
 Worth $466 now.
 
+3
+00:00:05,380 --> 00:00:06,630
+This is Bag Autopsy,
+
+4
+00:00:06,480 --> 00:00:08,150
+on a real mainnet wallet.
+
+5
+00:00:08,460 --> 00:00:10,050
+It shows what every bag cost,
+
 6
-00:00:15,640 --> 00:00:17,330
-Bag Autopsy is a Seeker app
+00:00:09,900 --> 00:00:11,510
+and how much the pools will
 
 7
-00:00:17,180 --> 00:00:19,250
-that opens your Solana wallet token
+00:00:11,360 --> 00:00:12,530
+really pay back.
 
 8
-00:00:19,100 --> 00:00:19,850
-by token.
+00:00:13,540 --> 00:00:16,190
+Six bags are down over $32,000.
 
 9
-00:00:21,060 --> 00:00:22,610
-What each bag cost you,
+00:00:16,780 --> 00:00:18,570
+Only one is worth selling.
 
 10
-00:00:22,780 --> 00:00:23,910
-what it's worth now,
+00:00:19,960 --> 00:00:21,410
+NOAH and MOSHI sit in pools
 
 11
-00:00:24,080 --> 00:00:25,590
-and what to do with the remains.
+00:00:21,260 --> 00:00:23,210
+so thin that selling would eat
 
 12
-00:00:26,820 --> 00:00:28,810
-Most wallets show what you hold,
+00:00:23,060 --> 00:00:24,330
+almost everything left.
 
 13
-00:00:29,000 --> 00:00:29,810
-not what you paid.
-
-14
-00:00:30,740 --> 00:00:31,530
-And the dead ones,
-
-15
-00:00:31,740 --> 00:00:32,630
-empty or worthless,
-
-16
-00:00:32,920 --> 00:00:33,810
-still lock up rent.
-
-17
-00:00:34,400 --> 00:00:35,970
-Most cleaners only judge what a
-
-18
-00:00:35,820 --> 00:00:36,870
-token is worth today.
-
-19
-00:00:38,200 --> 00:00:40,970
-This is a real mainnet wallet, read-only.
-
-20
-00:00:41,900 --> 00:00:43,130
-The verdict comes first:
-
-21
-00:00:43,480 --> 00:00:45,250
-down $32,421.
-
-22
-00:00:45,100 --> 00:00:47,670
-Six bags at a loss,
-
-23
-00:00:47,920 --> 00:00:48,630
-three in profit.
-
-24
-00:00:49,980 --> 00:00:51,950
+00:00:25,260 --> 00:00:27,630
 Every cost comes from CoinGecko.
 
-25
-00:00:51,800 --> 00:00:54,930
+14
+00:00:28,220 --> 00:00:30,550
 Wallet PnL gives the average buy price.
 
-26
-00:00:56,040 --> 00:00:57,570
+15
+00:00:31,660 --> 00:00:33,190
 For tokens it never bought,
 
-27
-00:00:58,000 --> 00:00:59,470
+16
+00:00:33,660 --> 00:00:35,070
 transfers show when they landed,
 
-28
-00:00:59,680 --> 00:01:01,370
+17
+00:00:34,920 --> 00:00:36,990
 and pool candles price them at
 
-29
-00:01:01,220 --> 00:01:01,930
+18
+00:00:36,840 --> 00:00:37,550
 that time.
 
-30
-00:01:03,040 --> 00:01:04,250
-Then the exit check:
+19
+00:00:38,620 --> 00:00:39,890
+Then the exit check.
 
-31
-00:01:04,960 --> 00:01:06,590
-pool depth and volume decide if
+20
+00:00:40,480 --> 00:00:41,930
+Pool depth decides if a loser
 
-32
-00:01:06,440 --> 00:01:07,850
-a loser can still be sold.
+21
+00:00:41,780 --> 00:00:42,870
+can still be sold.
 
-33
-00:01:08,220 --> 00:01:08,810
+22
+00:00:43,120 --> 00:00:43,750
 W can,
 
-34
-00:01:08,900 --> 00:01:10,610
-for about 0.2%.
+23
+00:00:43,600 --> 00:00:45,250
+for well under 1%.
 
-35
-00:01:10,460 --> 00:01:11,750
+24
+00:00:45,100 --> 00:00:46,350
 Verdict: sell,
 
-36
-00:01:12,000 --> 00:01:14,230
+25
+00:00:46,200 --> 00:00:48,630
 to USDC or SKR.
 
-37
-00:01:15,600 --> 00:01:16,970
+26
+00:00:49,340 --> 00:00:51,150
 Seventeen accounts are dead.
 
-38
-00:01:16,820 --> 00:01:17,990
-Close them,
+27
+00:00:51,660 --> 00:00:55,210
+Closing them gives back about 0.034 SOL.
 
-39
-00:01:18,160 --> 00:01:21,090
-and about 0.034 SOL comes back.
+28
+00:00:56,960 --> 00:00:59,050
+Now the part that moves money,
 
-40
-00:01:22,880 --> 00:01:24,670
-Now the part that moves money.
+29
+00:00:58,900 --> 00:00:59,950
+on devnet.
 
-41
-00:01:25,240 --> 00:01:26,470
-This is devnet,
-
-42
-00:01:26,320 --> 00:01:27,550
-with a test wallet.
-
-43
-00:01:28,420 --> 00:01:30,250
+30
+00:01:01,100 --> 00:01:02,770
 Connect through Mobile Wallet Adapter.
 
-44
-00:01:30,520 --> 00:01:31,010
+31
+00:01:03,020 --> 00:01:03,530
 Here,
 
-45
-00:01:30,860 --> 00:01:31,990
-a test wallet;
+32
+00:01:03,380 --> 00:01:04,490
+a test wallet.
 
-46
-00:01:32,440 --> 00:01:33,250
-on a Seeker,
+33
+00:01:04,940 --> 00:01:05,650
+On a Seeker,
 
-47
-00:01:33,380 --> 00:01:34,770
+34
+00:01:05,500 --> 00:01:07,270
 this request would go to the
 
-48
-00:01:34,620 --> 00:01:35,230
+35
+00:01:07,120 --> 00:01:07,770
 Seed Vault.
 
-49
-00:01:36,320 --> 00:01:37,410
+36
+00:01:10,140 --> 00:01:11,390
 Pick the dead bags.
 
-50
-00:01:37,680 --> 00:01:39,470
-The app says exactly what burns
+37
+00:01:11,700 --> 00:01:13,450
+The app says exactly what burns,
 
-51
-00:01:39,320 --> 00:01:40,670
+38
+00:01:13,300 --> 00:01:14,670
 and what comes back.
 
-52
-00:01:41,660 --> 00:01:42,470
+39
+00:01:16,220 --> 00:01:17,450
 One signature.
 
-53
-00:01:43,040 --> 00:01:43,850
-Burn and close,
+40
+00:01:17,860 --> 00:01:19,170
+The app burns the dust,
 
-54
-00:01:44,000 --> 00:01:44,950
-simulated first,
+41
+00:01:19,020 --> 00:01:20,470
+then closes each account.
 
-55
-00:01:45,100 --> 00:01:45,710
+42
+00:01:21,020 --> 00:01:22,110
+Simulated first,
+
+43
+00:01:21,960 --> 00:01:23,090
 then sent.
 
-56
-00:01:46,490 --> 00:01:47,670
+44
+00:01:24,180 --> 00:01:25,230
 The rent is back,
 
-57
-00:01:47,820 --> 00:01:49,890
+45
+00:01:25,080 --> 00:01:27,470
 with a receipt and an explorer link.
 
-58
-00:01:51,660 --> 00:01:52,850
-And when it shouldn't act,
+46
+00:01:30,440 --> 00:01:31,810
+On your own wallet,
 
-59
-00:01:53,000 --> 00:01:53,790
-it doesn't.
+47
+00:01:31,660 --> 00:01:32,910
+sign the toe tag.
 
-60
-00:01:54,620 --> 00:01:56,690
-This live mainnet quote would lose
+48
+00:01:33,200 --> 00:01:33,890
+It's free:
 
-61
-00:01:56,540 --> 00:01:58,870
-9.9% to price impact.
+49
+00:01:34,100 --> 00:01:34,610
+a message,
 
-62
-00:01:59,120 --> 00:01:59,670
+50
+00:01:34,460 --> 00:01:35,650
+not a transaction.
+
+51
+00:01:37,120 --> 00:01:38,330
+And when a sale would lose
+
+52
+00:01:38,180 --> 00:01:38,830
+too much,
+
+53
+00:01:38,680 --> 00:01:39,590
+it refuses.
+
+54
+00:01:40,200 --> 00:01:43,930
+This live mainnet quote would lose 9.9%.
+
+55
+00:01:43,780 --> 00:01:44,790
 Refused,
 
-63
-00:01:59,520 --> 00:02:01,150
+56
+00:01:44,640 --> 00:01:46,250
 before anything is signed.
 
-64
-00:02:02,420 --> 00:02:04,230
-Missing data never means burn.
+57
+00:01:47,540 --> 00:01:50,470
+The app never burns or sells SKR,
 
-65
-00:02:04,820 --> 00:02:07,350
-SKR and Seeker Genesis Tokens are
+58
+00:01:50,320 --> 00:01:52,110
+or Seeker Genesis Tokens.
 
-66
-00:02:07,200 --> 00:02:08,510
-never burned or sold.
+59
+00:01:53,640 --> 00:01:54,590
+The phone signs.
 
-67
-00:02:09,960 --> 00:02:10,830
-Under the hood:
-
-68
-00:02:11,420 --> 00:02:12,290
-the phone signs.
-
-69
-00:02:12,140 --> 00:02:14,970
+60
+00:01:55,480 --> 00:01:57,550
 Our backend holds the CoinGecko key
 
-70
-00:02:14,820 --> 00:02:16,930
-and asks five onchain endpoints.
+61
+00:01:57,400 --> 00:01:59,570
+and calls five onchain endpoints.
 
-71
-00:02:17,400 --> 00:02:18,610
-The sale goes through Jupiter,
+62
+00:02:00,260 --> 00:02:01,410
+Jupiter routes the sale,
 
-72
-00:02:18,460 --> 00:02:20,070
-and Solana settles it.
+63
+00:02:01,720 --> 00:02:02,830
+Solana settles it.
 
-73
-00:02:21,160 --> 00:02:22,090
-Forty-one accounts.
+64
+00:02:03,414 --> 00:02:04,384
+41 tokens.
 
-74
-00:02:22,620 --> 00:02:23,790
-Eighteen costs found,
+65
+00:02:04,874 --> 00:02:05,744
+6 at a loss.
 
-75
-00:02:24,160 --> 00:02:25,330
-seventeen never bought.
+66
+00:02:06,034 --> 00:02:06,984
+1 worth selling.
 
-76
-00:02:25,820 --> 00:02:27,750
-Two airdrops priced when they landed.
+67
+00:02:07,454 --> 00:02:08,464
+17 dead.
 
-77
-00:02:27,960 --> 00:02:28,810
-One to sell.
-
-78
-00:02:29,100 --> 00:02:30,270
-Seventeen to burn.
-
-79
-00:02:31,640 --> 00:02:32,990
+68
+00:02:09,973 --> 00:02:11,383
 Know what it cost you.
 
-80
-00:02:33,560 --> 00:02:34,990
+69
+00:02:11,233 --> 00:02:13,383
 Then let it go.
 
-81
-00:02:36,300 --> 00:02:37,230
+70
+00:02:14,613 --> 00:02:15,303
 Bag Autopsy.
 
-82
-00:02:37,800 --> 00:02:38,430
-On Seeker.
+71
+00:02:15,773 --> 00:02:17,763
+Install the APK and open the demo,
+
+72
+00:02:17,893 --> 00:02:18,703
+no wallet needed.
 

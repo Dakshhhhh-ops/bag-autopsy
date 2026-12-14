@@ -20,8 +20,8 @@ export const T = {
   borderTop: "#29313B", // brushed-steel top edge of a card
   borderStrong: "#2C3541",
   fg: "#ECEEF0",
-  muted: "#939DA8",
-  labelC: "#AEB7C0", // mono labels (the app's `steel` text token)
+  muted: "#BCC4CC", // v3: grey annotations >= #B8B8B8 on dark
+  labelC: "#C8CFD6", // mono labels (the app's `steel` text token)
   purple: "#F4E9CF", // old call sites: the action colour is lamp now (no purple)
   brand: "#F4E9CF", // no more cyan
   action: "#F4E9CF",
@@ -37,7 +37,7 @@ export const T = {
   cond: "'Instrument Sans', 'Segoe UI', sans-serif", // titles (was a condensed face; the app has none)
   mono: "'IBM Plex Mono', Consolas, monospace",
   // sizes at 1080p: nothing under 26
-  h1: 112, h2: 76, h3: 52, body: 40, small: 30, label: 26,
+  h1: 112, h2: 76, h3: 52, body: 40, small: 30, label: 28,
   safeX: 96, safeY: 72,
 } as const;
 

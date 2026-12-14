@@ -15,12 +15,10 @@ import { Chip } from "../../components/Panel";
 type Props = { durationInFrames: number; cueFrames?: number[] };
 
 const ITEMS = [
-  { n: FACTS.bags, label: "accounts" },
-  { n: FACTS.costsFound, label: "costs found" },
-  { n: FACTS.neverBought, label: "never bought" },
-  { n: FACTS.airdrops, label: "airdrops priced at receipt" },
-  { n: FACTS.sell, label: "to sell", stamp: { text: "SELL", color: "#9a5f00" } }, // app amber, darkened to read on manila
-  { n: FACTS.burn, label: "to burn", stamp: { text: "BURN", color: "#c23434" } }, // app loss red, darkened to read on manila
+  { n: FACTS.bags, label: "tokens" },
+  { n: FACTS.losers, label: "at a loss" },
+  { n: FACTS.sell, label: "worth selling", stamp: { text: "SELL", color: "#9a5f00" } }, // app amber, darkened to read on manila
+  { n: FACTS.burn, label: "dead", stamp: { text: "BURN", color: "#c23434" } }, // app loss red, darkened to read on manila
 ];
 const N = ITEMS.length;
 // the devnet run the film shows in S04 (captures/s04_flow: "Closed 2 accounts · +0.00150 SOL back")
@@ -41,8 +39,9 @@ const Recap: React.FC<Props> = ({ durationInFrames: dur, cueFrames }) => {
   const { fps, width: W, height: H } = useVideoConfig();
   const cues = cuesOr(cueFrames, N + 1, Math.round(fps * 0.5), Math.round(dur * 0.6));
   const offAt = dur - Math.round(fps * 0.45); // the click, after "go."
-  const p2s = Math.min(offAt - Math.round(fps * 2.6), cues[N] + Math.round(fps * 2.0));
-  const p2 = ramp(f, p2s, 36, INOUT);
+  // v3: the tray is on screen ~1 s (camera tilt included), not ~3 s
+  const p2s = Math.min(offAt - Math.round(fps * 1.2), cues[N] + Math.round(fps * 2.0));
+  const p2 = ramp(f, p2s, 24, INOUT);
   const drift = ramp(f, 0, dur, INOUT);
   const c = camAt(f, p2, drift);
   const proj = useProjector(c, FOV, W, H);

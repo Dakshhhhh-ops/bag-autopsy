@@ -259,19 +259,20 @@ def from_timeline(m, tl_path):
     L = {r["id"]: r for r in tl["lines"]}
     S = {s["id"]: s for s in tl["scenes"]}
     e = L["n03e"]
-    spoken = "Then the exit check. Pool depth and volume decide if a loser can still be sold. W can, for about zero point two percent. Verdict: sell, to U S D C or S K R."
-    frac = spoken.index("Verdict") / len(spoken)   # shortcut: char-fraction estimate of the word time; use captions.json word times if it is off by ear
+    # v2: the real word time of "Verdict:" from the word-timed captions
+    caps = json.load(open(os.path.join(HERE, "..", "film", "public", "captions", "captions.json")))
+    vt = next(c["startMs"] / 1000 for c in caps if c["text"].strip().startswith("Verdict") and e["start"] - 0.05 <= c["startMs"] / 1000 <= e["end"])
     h = m["hits"]
     h["motif"] = S["S01"]["start"]
     h["demo"] = S["S03"]["start"]
-    h["lift_sell"] = round(e["start"] + frac * (e["end"] - e["start"]), 2)
+    h["lift_sell"] = round(vt, 2)
     h["wallet_flow"] = S["S04"]["start"]
-    h["tension_refusal"] = round(L["n05a"]["start"] - 0.3, 2)
+    h["tension_refusal"] = round(L["n05b"]["start"] - 0.3, 2)  # v2: n05a was cut
     h["hood"] = S["S06"]["start"]
     h["recap"] = round(L["n07a"]["start"] - 0.2, 2)
     h["swell_close"] = round(L["n07b"]["start"] - 0.2, 2)
     h["endcard"] = S["S08"]["start"] if "S08" in S else round(L["n07b"]["end"] + 1.0, 2)
-    m["duration"] = round(float(tl["duration"]), 2)
+    m["duration"] = round(float(os.environ.get("FILM_DURATION", tl["duration"])), 3)  # v2: the rendered length (S08 hold)
     names = ["motif", "demo", "lift_sell", "wallet_flow", "tension_refusal", "hood", "recap", "swell_close", "endcard"]
     energy = [2, 3, 4, 3, 2, 3, 4, 5, 2]
     m["beats"] = [m["beats"][0]] + [dict(t=h[k], energy=en, name=old["name"]) for k, en, old in zip(names, energy, m["beats"][1:])]

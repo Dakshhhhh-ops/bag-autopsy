@@ -1,6 +1,6 @@
 {
  "source": "re-timed from ..\\narration\\timeline.json",
- "duration": 163.83,
+ "duration": 141.367,
  "beats": [
   {
    "t": 0,
@@ -8,60 +8,60 @@
    "name": "S00 cold open: room tone + cello drone, lamp click 1.4"
   },
   {
-   "t": 14.9,
+   "t": 5.1,
    "energy": 2,
    "name": "S01 felt piano motif enters"
   },
   {
-   "t": 37.833,
+   "t": 25.1,
    "energy": 3,
    "name": "lamp pass -> S03 product demo, steady pulse"
   },
   {
-   "t": 71.94,
+   "t": 45.1,
    "energy": 4,
    "name": "lift on 'Verdict: sell' (n03e)"
   },
   {
-   "t": 81.867,
+   "t": 56.233,
    "energy": 3,
    "name": "lamp pass -> S04 devnet burn flow, pulse"
   },
   {
-   "t": 111.17,
+   "t": 96.7,
    "energy": 2,
    "name": "lamp pass -> S05 refusal, tension"
   },
   {
-   "t": 129.567,
+   "t": 113.1,
    "energy": 3,
    "name": "S06 under the hood, drawers"
   },
   {
-   "t": 140.83,
+   "t": 122.97,
    "energy": 4,
    "name": "S07 recap lift (n07a)"
   },
   {
-   "t": 151.28,
+   "t": 129.68,
    "energy": 5,
    "name": "swell on 'Know what it cost you' (n07b)"
   },
   {
-   "t": 155.833,
+   "t": 133.9,
    "energy": 2,
    "name": "lamp click off -> S08 end card, tail"
   }
  ],
  "hits": {
-  "motif": 14.9,
-  "demo": 37.833,
-  "lift_sell": 71.94,
-  "wallet_flow": 81.867,
-  "tension_refusal": 111.17,
-  "hood": 129.567,
-  "recap": 140.83,
-  "swell_close": 151.28,
-  "endcard": 155.833
+  "motif": 5.1,
+  "demo": 25.1,
+  "lift_sell": 45.1,
+  "wallet_flow": 56.233,
+  "tension_refusal": 96.7,
+  "hood": 113.1,
+  "recap": 122.97,
+  "swell_close": 129.68,
+  "endcard": 133.9
  }
 }

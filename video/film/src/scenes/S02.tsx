@@ -1,103 +1,78 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { T } from "../theme";
-import { OUT, interp, rand, ramp } from "../lib/anim";
-import { sceneData, word } from "../timing";
+import { OUT, ramp } from "../lib/anim";
+import { at, sceneData, word } from "../timing";
 import { Kicker, RoomBg } from "../components/RoomBg";
-import { fmt } from "../components/Panel";
+import { Chip } from "../components/Panel";
 
-/** S02 split: left, a drawn "typical wallet view" (labelled illustration): what you hold. Right, the same four tokens
- *  with toe tags flipping down from each row showing what was PAID (sample.json cost_basis_usd). Then the dead ones:
- *  17 blank tags hang in a row and a counter says they still lock rent. */
-type Row = { sym: string; name: string; amount: string; value: string; paid: string };
+/** S02 (labelled graphic): the four biggest of the snapshot's six losing bags, each with what it cost, what it's worth,
+ *  what selling it would cost (pool exit impact) and the verdict. Figures computed from app/fixtures/sample.json into
+ *  film.json S02.rows. Rows stamp on as their names are spoken. STUCK = the app's thin-exit rows. */
+type Recon = { net: string; losers: string; winners: string; nW: number };
+type Row = { sym: string; name: string; paid: string; value: string; exit: string; verdict: "KEEP" | "STUCK" | "SELL"; at: string; note: string };
 
-const ROW_H = 112, TOP = 250, L = { x: 110, w: 760 }, R = { x: 1010, w: 800 };
-
-/** the app's position row: one card sheet per section, hairline dividers, raised-circle mono initials, symbol in Sans
- *  SemiBold, name muted, value mono */
-const Token: React.FC<{ r: Row; i: number }> = ({ r, i }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 22, height: ROW_H, padding: "0 28px", boxSizing: "border-box",
-    borderTop: i ? `1px solid ${T.border}` : "none" }}>
-    <div style={{ width: 60, height: 60, borderRadius: 30, background: T.raised, color: T.labelC, fontFamily: T.mono, fontWeight: 500, fontSize: 26,
-      display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{r.sym.slice(0, 2)}</div>
-    <div style={{ flex: 1 }}>
-      <div style={{ fontFamily: T.sans, fontWeight: 600, fontSize: 34, letterSpacing: "-0.01em", color: T.fg }}>{r.sym}</div>
-      <div style={{ fontFamily: T.sans, fontSize: 26, color: T.muted }}>{r.amount}</div>
-    </div>
-    <div style={{ fontFamily: T.mono, fontWeight: 500, fontSize: 34, color: T.fg }}>{r.value}</div>
-  </div>
-);
-const Sheet: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
-  <div style={{ position: "absolute", top: TOP, background: T.card, border: `1px solid ${T.border}`, borderTopColor: T.borderTop, borderRadius: 20, overflow: "hidden", ...style }}>{children}</div>
-);
+const X = 150, W = 1620, TOP = 350, RH = 118;
+const COLS = [{ k: "token", x: 0, w: 430 }, { k: "PAID (EST.)", x: 430, w: 260 }, { k: "WORTH NOW", x: 690, w: 250 }, { k: "EXIT COST", x: 940, w: 300 }, { k: "VERDICT", x: 1240, w: 380 }];
+const ring = (v: string) => (v === "SELL" ? T.sell : v === "STUCK" ? T.loss : T.fg);
 
 export const S02: React.FC<{ dur: number }> = () => {
   const f = useCurrentFrame();
-  const d = sceneData<{ rows: Row[]; dead: number }>("S02");
-  const paidAt = 10; // PAID tags come in from the start of the scene
-  const deadAt = word("n02b", "dead", 0, -0.1);
-  const rentAt = word("n02b", "rent.", 0, -0.2);
-  const inL = ramp(f, 2, 14), inR = ramp(f, 8, 14);
-  const dim = interp(f, [deadAt - 6, deadAt + 10], [1, 0.45]);
+  const d = sceneData<{ rows: Row[]; losers: { count: number; total: string }; recon: Recon }>("S02");
+  const head = ramp(f, word("n02a", "Six", 0, -0.2), 10);
+  const eat = word("n02b", "eat", 0, -0.1);
   return (
     <AbsoluteFill>
-      <RoomBg poolX={68} poolY={40} />
-      {/* left: the illustration */}
-      <div style={{ position: "absolute", left: L.x, top: 120, width: L.w, opacity: inL * dim, translate: `0 ${(1 - inL) * 12}px` }}>
-        <Kicker>What a wallet shows · illustration</Kicker>
-        <div style={{ fontFamily: T.sans, fontSize: T.body, color: T.fg, marginTop: 12 }}>Worth now (exit value)</div>
+      <RoomBg poolX={50} poolY={40} />
+      <div style={{ position: "absolute", left: X, top: 70, opacity: ramp(f, 2, 12) }}>
+        <Kicker>Graphic · snapshot figures · 12 Dec 2026</Kicker>
       </div>
-      <Sheet style={{ left: L.x, width: L.w, opacity: inL * dim }}>
-        {d.rows.map((r, i) => <Token key={r.sym} r={r} i={i} />)}
-      </Sheet>
-      {/* divider: a steel rail */}
-      <div style={{ position: "absolute", left: 938, top: 120, width: 4, height: interp(f, [0, 20], [0, 700], OUT), background: `linear-gradient(${T.steelHi}, ${T.steelLo})`, opacity: 0.5 }} />
-      {/* right: the same rows, tagged */}
-      <div style={{ position: "absolute", left: R.x, top: 120, width: R.w, opacity: inR, translate: `0 ${(1 - inR) * 12}px` }}>
-        <Kicker color={T.lamp}>The same tokens, examined</Kicker>
-        <div style={{ fontFamily: T.sans, fontSize: T.body, color: T.fg, marginTop: 12 }}>What you paid (est.)</div>
+      <div style={{ position: "absolute", left: X, top: 120, opacity: head, translate: `0 ${(1 - head) * 14}px`, display: "flex", alignItems: "baseline", gap: 28 }}>
+        <span style={{ fontFamily: T.sans, fontWeight: 600, fontSize: 84, color: T.fg, letterSpacing: "-0.02em" }}>{d.losers.count} losing bags:</span>
+        <span style={{ fontFamily: T.mono, fontWeight: 600, fontSize: 84, color: T.loss }}>{d.losers.total}</span>
       </div>
-      <Sheet style={{ left: R.x, width: R.w, opacity: inR * dim }}>
-        {d.rows.map((r, i) => <Token key={r.sym} r={{ ...r, value: "" }} i={i} />)}
-      </Sheet>
+      {/* v3: ties the hero's net total to this losers total (sums recomputed from app/fixtures/sample.json) */}
+      <div style={{ position: "absolute", left: X, top: 228, fontFamily: T.mono, fontWeight: 500, fontSize: 30, color: T.labelC, opacity: head }}>
+        net {d.recon.net} = {d.losers.count} losers {d.losers.total} + {d.recon.nW} winners {d.recon.winners}
+      </div>
+      <div style={{ position: "absolute", left: X, top: TOP - 52, width: W, display: "flex", opacity: ramp(f, 8, 12) }}>
+        {COLS.map((c) => (
+          <div key={c.k} style={{ position: "absolute", left: c.x + (c.k === "token" ? 28 : 0), fontFamily: T.mono, fontWeight: 500, fontSize: 28, letterSpacing: "0.1em", color: T.labelC, textTransform: "uppercase" }}>
+            {c.k === "token" ? "4 largest of 6" : c.k}
+          </div>
+        ))}
+      </div>
+      <div style={{ position: "absolute", left: X, top: TOP, width: W, height: RH * d.rows.length, background: T.card, border: `1px solid ${T.border}`,
+        borderTopColor: T.borderTop, borderRadius: 20, opacity: ramp(f, 6, 12) }} />
       {d.rows.map((r, i) => {
-        // tags flip down in the order the rows are read, hinged at the top, a small swing after landing
-        const st = paidAt + i * 6;
-        const k = ramp(f, st, 12);
-        const swing = Math.sin((f - st) / 7) * 7 * Math.exp(-Math.max(0, f - st - 12) / 18) * (k > 0 ? 1 : 0);
+        const st = at(r.at);
+        const k = ramp(f, st, 10, OUT);
+        const hot = r.verdict === "STUCK" ? ramp(f, eat, 10) * (0.75 + 0.25 * Math.sin((f - eat) / 5)) : 0;
         return (
-          <div key={r.sym} style={{ position: "absolute", left: R.x + R.w - 340, top: TOP + i * ROW_H + 12, width: 316, height: ROW_H - 24,
-            perspective: 800, opacity: (k > 0 ? 1 : 0) * dim }}>
-            <div style={{ position: "absolute", inset: 0, transformOrigin: "50% 0", transform: `rotateX(${(1 - k) * 88}deg) rotateZ(${swing}deg)`,
-              background: T.manila, borderRadius: 3, boxShadow: "0 14px 22px -10px rgba(0,0,0,.8)",
-              display: "flex", flexDirection: "column", justifyContent: "center", paddingLeft: 58, boxSizing: "border-box" }}>
-              <div style={{ position: "absolute", left: 20, top: "50%", marginTop: -10, width: 20, height: 20, borderRadius: 10, background: T.room, boxShadow: `0 0 0 4px ${T.loss}` }} />
-              <span style={{ fontFamily: T.mono, fontWeight: 500, fontSize: 26, color: "rgba(27,24,19,.72)", letterSpacing: "0.1em", lineHeight: 1 }}>PAID · EST.</span>
-              <span style={{ fontFamily: T.mono, fontWeight: 600, fontSize: 40, color: T.tagInk, lineHeight: 1.1 }}>{r.paid}</span>
+          <div key={r.sym} style={{ position: "absolute", left: X, top: TOP + i * RH, width: W, height: RH, borderTop: i ? `1px solid ${T.border}` : "none",
+            opacity: 0.25 + 0.75 * k }}>
+            <div style={{ position: "absolute", left: 28, top: 22, display: "flex", alignItems: "center", gap: 22 }}>
+              <div style={{ width: 64, height: 64, borderRadius: 32, background: T.raised, color: T.labelC, fontFamily: T.mono, fontWeight: 500, fontSize: 28,
+                display: "flex", alignItems: "center", justifyContent: "center" }}>{r.sym.slice(0, 2)}</div>
+              <div>
+                <div style={{ fontFamily: T.sans, fontWeight: 600, fontSize: 38, color: T.fg, lineHeight: 1.05 }}>{r.sym}</div>
+                <div style={{ fontFamily: T.sans, fontSize: 28, color: T.muted }}>{r.name}</div>
+              </div>
+            </div>
+            <div style={{ position: "absolute", left: COLS[1].x, top: 34, fontFamily: T.mono, fontWeight: 500, fontSize: 40, color: T.fg }}>{r.paid}</div>
+            <div style={{ position: "absolute", left: COLS[2].x, top: 34, fontFamily: T.mono, fontWeight: 500, fontSize: 40, color: T.fg }}>{r.value}</div>
+            <div style={{ position: "absolute", left: COLS[3].x, top: 26, opacity: k }}>
+              <div style={{ fontFamily: T.mono, fontWeight: 600, fontSize: 44, color: r.verdict === "STUCK" ? T.loss : T.fg, scale: `${1 + 0.08 * hot}`, transformOrigin: "0 50%" }}>{r.exit}</div>
+              <div style={{ fontFamily: T.sans, fontSize: 28, color: T.muted }}>{r.note}</div>
+            </div>
+            <div style={{ position: "absolute", left: COLS[4].x, top: 30, opacity: k, scale: `${1.25 - 0.25 * k}`, transformOrigin: "0 50%" }}>
+              <Chip text={r.verdict} ring={ring(r.verdict)} size={36} />
             </div>
           </div>
         );
       })}
-      {/* the dead ones: blank tags + the rent they still hold */}
-      <div style={{ position: "absolute", left: L.x, top: 770, width: 1700, height: 150 }}>
-        {Array.from({ length: d.dead }).map((_, i) => {
-          const st = deadAt + i * 2;
-          const k = ramp(f, st, 10);
-          const sw = Math.sin((f - st) / 8 + i) * 5 * Math.exp(-Math.max(0, f - st) / 30);
-          return (
-            <div key={i} style={{ position: "absolute", left: i * 64, top: 0, width: 3, height: 34 + (rand(i) * 10), background: "rgba(242,240,234,.5)", opacity: k }}>
-              <div style={{ position: "absolute", left: -22, top: 30 + rand(i) * 10, width: 46, height: 82, background: T.manila, opacity: 0.88,
-                transformOrigin: "50% 0", transform: `translateY(${(1 - k) * -40}px) rotate(${sw}deg)`,
-                clipPath: "polygon(0 14px, 50% 0, 100% 14px, 100% 100%, 0 100%)", boxShadow: "inset 0 0 0 3px #c9b88e" }} />
-            </div>
-          );
-        })}
-        <div style={{ position: "absolute", left: d.dead * 64 + 40, top: 22, opacity: ramp(f, deadAt + 20, 10) }}>
-          <div style={{ fontFamily: T.mono, fontWeight: 600, fontSize: 60, color: T.fg }}>
-            {fmt(Math.round(d.dead * ramp(f, deadAt, d.dead * 2 + 10)))} <span style={{ fontFamily: T.mono, fontWeight: 500, fontSize: 32, letterSpacing: "0.1em", color: T.labelC }}>DEAD ACCOUNTS</span>
-          </div>
-          <div style={{ fontFamily: T.sans, fontSize: 32, color: T.lamp, opacity: ramp(f, rentAt, 10) }}>still locking rent</div>
-        </div>
+      <div style={{ position: "absolute", left: X, top: TOP + RH * d.rows.length + 26, fontFamily: T.sans, fontSize: 28, color: T.muted, opacity: ramp(f, eat, 12) }}>
+        Exit cost = CoinGecko pool estimate of the price impact of selling the whole bag. STUCK = the app's thin-exit rows.
       </div>
     </AbsoluteFill>
   );

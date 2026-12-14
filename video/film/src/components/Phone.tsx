@@ -13,12 +13,12 @@ export const PX = 210, PY = Math.round((1080 - SH - BZ * 2) / 2); // centre-left
 export type Box = [number, number, number, number];
 
 export type Seg = { from: number; to: number; rate: number };
-type Slide = { src: string; at: string };
+type Slide = { src: string; at: string; cut?: boolean };
 /** cue-anchored time remap: capture seconds cap[0]→cap[1] play from cue `at` until `until` (default: the next part's
  *  `at`, or the scene end). cap[0] == cap[1] holds that frame (the UI was static there). */
 type Remap = { cap: [number, number]; at: string; until?: string };
 /** a frosted box over capture pixels while the capture time is inside cap (hides test-wallet debug controls) */
-type Mask = { cap: [number, number]; box: Box; fill?: string };
+type Mask = { cap?: [number, number]; slide?: string; box: Box; fill?: string; blur?: number };
 type SceneMedia = { slides?: Slide[]; segs?: Seg[]; remap?: Remap[]; masks?: Mask[] };
 type Part = { from: number; to: number; rate: number; st: number; len: number };
 
@@ -75,11 +75,8 @@ export const ScreenContent: React.FC<{ id: string; still?: string }> = ({ id, st
         ))}
         {(d.masks ?? []).map((m, i) => {
           const t = capTimeAt(id, f);
-          if (t < m.cap[0] || t > m.cap[1]) return null;
-          return (
-            // the wallet's own plain background, no text: disclosed once in the provenance strip ("debug text trimmed")
-            <div key={`m${i}`} style={{ position: "absolute", left: m.box[0], top: m.box[1], width: m.box[2], height: m.box[3], background: m.fill ?? "#FFFFFF" }} />
-          );
+          if (!m.cap || t < m.cap[0] || t > m.cap[1]) return null;
+          return <MaskBox key={`m${i}`} m={m} />;
         })}
       </div>
     );
@@ -90,12 +87,24 @@ export const ScreenContent: React.FC<{ id: string; still?: string }> = ({ id, st
       {slides.map((s, i) => {
         const next = slides[i + 1];
         if (f < s.f - 1 || (next && f > next.f + 8)) return null;
-        const o = i === 0 ? 1 : Math.min(1, Math.max(0, (f - s.f) / 8));
-        return <Img key={i} src={staticFile(s.src)} style={{ ...box, opacity: o }} />;
+        const o = i === 0 || s.cut ? (f >= s.f ? 1 : 0) : Math.min(1, Math.max(0, (f - s.f) / 8));
+        return (
+          <div key={i} style={{ ...box, opacity: o }}>
+            <Img src={staticFile(s.src)} style={box} />
+            {(d.masks ?? []).filter((m) => m.slide === s.src).map((m, j) => <MaskBox key={j} m={m} />)}
+          </div>
+        );
       })}
     </div>
   );
 };
+
+const MaskBox: React.FC<{ m: Mask }> = ({ m }) =>
+  m.blur
+    // soft blur over the test wallet's debug rows: no box, no text, the real controls stay sharp
+    ? <div style={{ position: "absolute", left: m.box[0], top: m.box[1], width: m.box[2], height: m.box[3], backdropFilter: `blur(${m.blur}px)`,
+        WebkitMaskImage: "linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent)" }} />
+    : <div style={{ position: "absolute", left: m.box[0], top: m.box[1], width: m.box[2], height: m.box[3], background: m.fill ?? "#FFFFFF" }} />;
 
 /** Seeker-proportion phone: graphite body, thin bezel, punch-hole camera, glass sheen. Children draw over the screen
  *  in capture pixels (highlight boxes). `tilt` turns it a little in 3D for establishing shots; detail beats stay flat. */
@@ -128,6 +137,22 @@ export const Phone: React.FC<{ id: string; still?: string; tilt?: number; x?: nu
   };
 
 export const usesStills = (id: string) => !hasCapture(id);
+
+/** Push-in on the real phone: the transform (origin 0 0) that brings capture box `box` to the focus point F at blend k.
+ *  The box is sized to fit W x H stage px (default 1120 x 640: left of the side column, above the caption band). */
+export type Focus = { maxS?: number; fx?: number; fy?: number; w?: number; h?: number; x?: number; y?: number };
+export const focusScale = (box: Box, o: Focus = {}) =>
+  Math.max(1, Math.min((o.w ?? 1120) / (box[2] * K), (o.h ?? 640) / (box[3] * K), o.maxS ?? 3.2));
+export const focusXf = (box: Box, k: number, o: Focus = {}) => {
+  const ox = (o.x ?? PX) + BZ, oy = (o.y ?? PY) + BZ;
+  const c = { x: ox + (box[0] + box[2] / 2) * K, y: oy + (box[1] + box[3] / 2) * K };
+  const s = focusScale(box, o);
+  const sk = 1 + (s - 1) * k;
+  const P = { x: c.x + ((o.fx ?? 660) - c.x) * k, y: c.y + ((o.fy ?? 480) - c.y) * k };
+  return { transform: `translate(${P.x - c.x * sk}px, ${P.y - c.y * sk}px) scale(${sk})`, s: sk, tx: P.x - c.x * sk, ty: P.y - c.y * sk,
+    // the box on the stage at this k (for the spotlight and the tap ripple)
+    rect: { x: P.x - (box[2] / 2) * K * sk, y: P.y - (box[3] / 2) * K * sk, w: box[2] * K * sk, h: box[3] * K * sk } };
+};
 
 /** A highlight frame drawn on the phone screen around a capture-pixel box (shows where the callout zoom came from). */
 export const ScreenBox: React.FC<{ box: Box; o: number; color?: string }> = ({ box, o, color = T.lamp }) => (

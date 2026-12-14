@@ -42,11 +42,12 @@ export const S00: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const d = sceneData<Data>("S00");
-  const ON = 42; // lamp click at 0:01.4 (storyboard)
+  const ON = -12; // lamp already on at frame 0: the number is the first thing on screen
   const turn = dur - 44; // squares up to camera
   const reveal = [
-    ramp(f, ON + 12, 10),
-    ramp(f, Math.min(word("n00c", "$9,656", 0, -0.2), 90), 8), // PAID by ~0:03, WORTH by ~0:05: the tag is never static
+    1,
+    1, // PAID ~$9,656 from frame 0
+
     ramp(f, Math.min(word("n00c", "Worth", 0, -0.1), 150), 8),
     ramp(f, Math.min(cueEnd("n00c", 0.1), turn - 8), 8),
   ];
@@ -75,11 +76,11 @@ const World: React.FC<{ f: number; on: number; turn: number; dur: number; tag: T
   // pendulum swing that settles for the turn; a slow twist on the string
   const settle = 1 - ramp(f, turn - 20, 40, INOUT);
   const swing = 0.07 * Math.sin((f / 100) * Math.PI * 2) * settle;
-  const yaw = (-0.55 + 0.1 * Math.sin(f / 70)) * (1 - ramp(f, turn, 34, INOUT));
+  const yaw = (-0.22 + 0.06 * Math.sin(f / 70)) * (1 - ramp(f, turn, 34, INOUT));
   // camera: slow push in, then square onto the card
   const k = Math.min(1, f / Math.max(1, turn));
-  const camA = new THREE.Vector3(-1.3 + 0.5 * k, 1.85 - 0.25 * k, 4.9 - 1.0 * k);
-  const lookA = new THREE.Vector3(0.7, 1.15, 0);
+  const camA = new THREE.Vector3(-0.55 + 0.25 * k, 1.5 - 0.1 * k, 3.1 - 0.3 * k); // close on the tag from frame 0: the number reads at once
+  const lookA = C_END.clone().add(new THREE.Vector3(0.1, -0.1, 0));
   const m = ramp(f, turn, 40, INOUT);
   const camB = C_END.clone().add(new THREE.Vector3(0, 0, D_END));
   camera.position.copy(camA.lerp(camB, m));

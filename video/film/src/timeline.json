@@ -1,236 +1,207 @@
 {
- "duration": 163.833,
+ "duration": 141.367,
  "scenes": [
   {
    "id": "S00",
    "start": 0.0,
-   "duration": 14.9,
+   "duration": 5.1,
    "voice": true
   },
   {
    "id": "S01",
-   "start": 14.9,
-   "duration": 11.7,
+   "start": 5.1,
+   "duration": 8.0,
    "voice": true
   },
   {
    "id": "S02",
-   "start": 26.6,
-   "duration": 11.233,
+   "start": 13.1,
+   "duration": 12.0,
    "voice": true
   },
   {
    "id": "S03",
-   "start": 37.833,
-   "duration": 44.033,
+   "start": 25.1,
+   "duration": 31.133,
    "voice": true
   },
   {
    "id": "S04",
-   "start": 81.867,
-   "duration": 29.3,
+   "start": 56.233,
+   "duration": 34.0,
+   "voice": true
+  },
+  {
+   "id": "S04B",
+   "start": 90.233,
+   "duration": 6.467,
    "voice": true
   },
   {
    "id": "S05",
-   "start": 111.167,
-   "duration": 18.4,
+   "start": 96.7,
+   "duration": 16.4,
    "voice": true
   },
   {
    "id": "S06",
-   "start": 129.567,
-   "duration": 11.167,
+   "start": 113.1,
+   "duration": 9.967,
    "voice": true
   },
   {
    "id": "S07",
-   "start": 140.733,
-   "duration": 15.1,
+   "start": 123.067,
+   "duration": 10.833,
    "voice": true
   },
   {
    "id": "S08",
-   "start": 155.833,
-   "duration": 8.0,
+   "start": 133.9,
+   "duration": 7.467,
    "voice": true
   }
  ],
  "lines": [
   {
-   "id": "n00a",
-   "scene": "S00",
-   "start": 1.7,
-   "end": 3.78,
-   "caption": "Every wallet has a body count."
-  },
-  {
-   "id": "n00b",
-   "scene": "S00",
-   "start": 4.33,
-   "end": 5.89,
-   "caption": "Most people never look."
-  },
-  {
    "id": "n00c",
    "scene": "S00",
-   "start": 6.864,
-   "end": 14.344,
-   "caption": "This is W. Paid about $9,656. Worth $466 now."
+   "start": 0.15,
+   "end": 5.19,
+   "caption": "Paid about $9,600. Worth $466 now."
   },
   {
    "id": "n01a",
    "scene": "S01",
-   "start": 15.2,
-   "end": 19.96,
-   "caption": "Bag Autopsy is a Seeker app that opens your Solana wallet token by token."
-  },
-  {
-   "id": "n01b",
-   "scene": "S01",
-   "start": 20.981,
-   "end": 26.021,
-   "caption": "What each bag cost you, what it's worth now, and what to do with the remains."
+   "start": 5.2,
+   "end": 12.48,
+   "caption": "This is Bag Autopsy, on a real mainnet wallet. It shows what every bag cost, and how much the pools will really pay back."
   },
   {
    "id": "n02a",
    "scene": "S02",
-   "start": 26.9,
-   "end": 29.94,
-   "caption": "Most wallets show what you hold, not what you paid."
+   "start": 13.4,
+   "end": 18.88,
+   "caption": "Six bags are down over $32,000. Only one is worth selling."
   },
   {
    "id": "n02b",
    "scene": "S02",
-   "start": 30.508,
-   "end": 37.188,
-   "caption": "And the dead ones, empty or worthless, still lock up rent. Most cleaners only judge what a token is worth today."
-  },
-  {
-   "id": "n03a",
-   "scene": "S03",
-   "start": 38.133,
-   "end": 41.173,
-   "caption": "This is a real mainnet wallet, read-only."
-  },
-  {
-   "id": "n03b",
-   "scene": "S03",
-   "start": 41.789,
-   "end": 49.029,
-   "caption": "The verdict comes first: down $32,421. Six bags at a loss, three in profit."
+   "start": 19.477,
+   "end": 24.437,
+   "caption": "NOAH and MOSHI sit in pools so thin that selling would eat almost everything left."
   },
   {
    "id": "n03c",
    "scene": "S03",
-   "start": 49.767,
-   "end": 55.247,
+   "start": 25.4,
+   "end": 30.88,
    "caption": "Every cost comes from CoinGecko. Wallet PnL gives the average buy price."
   },
   {
    "id": "n03d",
    "scene": "S03",
-   "start": 55.91,
-   "end": 62.23,
+   "start": 31.524,
+   "end": 37.844,
    "caption": "For tokens it never bought, transfers show when they landed, and pool candles price them at that time."
   },
   {
    "id": "n03e",
    "scene": "S03",
-   "start": 62.816,
-   "end": 74.576,
-   "caption": "Then the exit check: pool depth and volume decide if a loser can still be sold. W can, for about 0.2%. Verdict: sell, to USDC or SKR."
+   "start": 38.412,
+   "end": 48.572,
+   "caption": "Then the exit check. Pool depth decides if a loser can still be sold. W can, for well under 1%. Verdict: sell, to USDC or SKR."
   },
   {
    "id": "n03f",
    "scene": "S03",
-   "start": 75.285,
-   "end": 81.285,
-   "caption": "Seventeen accounts are dead. Close them, and about 0.034 SOL comes back."
+   "start": 49.264,
+   "end": 55.664,
+   "caption": "Seventeen accounts are dead. Closing them gives back about 0.034 SOL."
   },
   {
    "id": "n04a",
    "scene": "S04",
-   "start": 82.767,
-   "end": 87.687,
-   "caption": "Now the part that moves money. This is devnet, with a test wallet."
+   "start": 57.133,
+   "end": 60.013,
+   "caption": "Now the part that moves money, on devnet."
   },
   {
    "id": "n04b",
    "scene": "S04",
-   "start": 88.243,
-   "end": 95.443,
-   "caption": "Connect through Mobile Wallet Adapter. Here, a test wallet; on a Seeker, this request would go to the Seed Vault."
+   "start": 60.752,
+   "end": 67.952,
+   "caption": "Connect through Mobile Wallet Adapter. Here, a test wallet. On a Seeker, this request would go to the Seed Vault."
   },
   {
    "id": "n04c",
    "scene": "S04",
-   "start": 96.124,
-   "end": 100.924,
-   "caption": "Pick the dead bags. The app says exactly what burns and what comes back."
+   "start": 70.115,
+   "end": 74.915,
+   "caption": "Pick the dead bags. The app says exactly what burns, and what comes back."
   },
   {
    "id": "n04d",
    "scene": "S04",
-   "start": 101.528,
-   "end": 105.808,
-   "caption": "One signature. Burn and close, simulated first, then sent."
+   "start": 76.501,
+   "end": 83.381,
+   "caption": "One signature. The app burns the dust, then closes each account. Simulated first, then sent."
   },
   {
    "id": "n04e",
    "scene": "S04",
-   "start": 106.535,
-   "end": 110.215,
+   "start": 84.09,
+   "end": 87.77,
    "caption": "The rent is back, with a receipt and an explorer link."
   },
   {
-   "id": "n05a",
-   "scene": "S05",
-   "start": 111.467,
-   "end": 113.867,
-   "caption": "And when it shouldn't act, it doesn't."
+   "id": "n04f",
+   "scene": "S04B",
+   "start": 90.533,
+   "end": 96.053,
+   "caption": "On your own wallet, sign the toe tag. It's free: a message, not a transaction."
   },
   {
    "id": "n05b",
    "scene": "S05",
-   "start": 114.441,
-   "end": 121.401,
-   "caption": "This live mainnet quote would lose 9.9% to price impact. Refused, before anything is signed."
+   "start": 97.0,
+   "end": 106.52,
+   "caption": "And when a sale would lose too much, it refuses. This live mainnet quote would lose 9.9%. Refused, before anything is signed."
   },
   {
    "id": "n05c",
    "scene": "S05",
-   "start": 122.1,
-   "end": 128.98,
-   "caption": "Missing data never means burn. SKR and Seeker Genesis Tokens are never burned or sold."
+   "start": 107.2,
+   "end": 112.56,
+   "caption": "The app never burns or sells SKR, or Seeker Genesis Tokens."
   },
   {
    "id": "n06a",
    "scene": "S06",
-   "start": 129.867,
-   "end": 140.027,
-   "caption": "Under the hood: the phone signs. Our backend holds the CoinGecko key and asks five onchain endpoints. The sale goes through Jupiter, and Solana settles it."
+   "start": 113.4,
+   "end": 122.84,
+   "caption": "The phone signs. Our backend holds the CoinGecko key and calls five onchain endpoints. Jupiter routes the sale, Solana settles it."
   },
   {
    "id": "n07a",
    "scene": "S07",
-   "start": 141.033,
-   "end": 150.513,
-   "caption": "Forty-one accounts. Eighteen costs found, seventeen never bought. Two airdrops priced when they landed. One to sell. Seventeen to burn."
+   "start": 123.167,
+   "end": 128.927,
+   "caption": "41 tokens. 6 at a loss. 1 worth selling. 17 dead."
   },
   {
    "id": "n07b",
    "scene": "S07",
-   "start": 151.483,
-   "end": 155.283,
+   "start": 129.878,
+   "end": 133.678,
    "caption": "Know what it cost you. Then let it go."
   },
   {
    "id": "n08a",
    "scene": "S08",
-   "start": 156.133,
-   "end": 158.613,
-   "caption": "Bag Autopsy. On Seeker."
+   "start": 134.2,
+   "end": 138.88,
+   "caption": "Bag Autopsy. Install the APK and open the demo, no wallet needed."
   }
  ]
 }

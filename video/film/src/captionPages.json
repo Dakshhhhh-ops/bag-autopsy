@@ -1,0 +1,324 @@
+[
+ {
+  "fromMs": 0,
+  "toMs": 2090,
+  "lines": [
+   "Paid about $9,600."
+  ]
+ },
+ {
+  "fromMs": 2520,
+  "toMs": 4990,
+  "lines": [
+   "Worth $466 now."
+  ]
+ },
+ {
+  "fromMs": 5300,
+  "toMs": 8350,
+  "lines": [
+   "This is Bag Autopsy,",
+   "on a real mainnet wallet."
+  ]
+ },
+ {
+  "fromMs": 8380,
+  "toMs": 12730,
+  "lines": [
+   "It shows what every bag cost, and",
+   "how much the pools will really pay back."
+  ]
+ },
+ {
+  "fromMs": 13460,
+  "toMs": 16390,
+  "lines": [
+   "Six bags are down over $32,000."
+  ]
+ },
+ {
+  "fromMs": 16700,
+  "toMs": 18770,
+  "lines": [
+   "Only one is worth selling."
+  ]
+ },
+ {
+  "fromMs": 19880,
+  "toMs": 24530,
+  "lines": [
+   "NOAH and MOSHI sit in pools so thin that",
+   "selling would eat almost everything left."
+  ]
+ },
+ {
+  "fromMs": 25180,
+  "toMs": 27830,
+  "lines": [
+   "Every cost comes from CoinGecko."
+  ]
+ },
+ {
+  "fromMs": 28140,
+  "toMs": 30750,
+  "lines": [
+   "Wallet PnL gives the average buy price."
+  ]
+ },
+ {
+  "fromMs": 31580,
+  "toMs": 36340,
+  "lines": [
+   "For tokens it never bought, transfers show",
+   "when they landed, and pool candles price"
+  ]
+ },
+ {
+  "fromMs": 36340,
+  "toMs": 37750,
+  "lines": [
+   "them at that time."
+  ]
+ },
+ {
+  "fromMs": 38540,
+  "toMs": 40090,
+  "lines": [
+   "Then the exit check."
+  ]
+ },
+ {
+  "fromMs": 40400,
+  "toMs": 43040,
+  "lines": [
+   "Pool depth decides if a",
+   "loser can still be sold."
+  ]
+ },
+ {
+  "fromMs": 43040,
+  "toMs": 45020,
+  "lines": [
+   "W can, for well under 1%."
+  ]
+ },
+ {
+  "fromMs": 45020,
+  "toMs": 48830,
+  "lines": [
+   "Verdict: sell, to USDC or SKR."
+  ]
+ },
+ {
+  "fromMs": 49260,
+  "toMs": 51350,
+  "lines": [
+   "Seventeen accounts are dead."
+  ]
+ },
+ {
+  "fromMs": 51580,
+  "toMs": 55410,
+  "lines": [
+   "Closing them gives back about 0.034 SOL."
+  ]
+ },
+ {
+  "fromMs": 56880,
+  "toMs": 60150,
+  "lines": [
+   "Now the part that moves money, on devnet."
+  ]
+ },
+ {
+  "fromMs": 61020,
+  "toMs": 62940,
+  "lines": [
+   "Connect through Mobile Wallet Adapter."
+  ]
+ },
+ {
+  "fromMs": 62940,
+  "toMs": 64690,
+  "lines": [
+   "Here, a test wallet."
+  ]
+ },
+ {
+  "fromMs": 64860,
+  "toMs": 67970,
+  "lines": [
+   "On a Seeker, this request",
+   "would go to the Seed Vault."
+  ]
+ },
+ {
+  "fromMs": 70060,
+  "toMs": 71590,
+  "lines": [
+   "Pick the dead bags."
+  ]
+ },
+ {
+  "fromMs": 71620,
+  "toMs": 74870,
+  "lines": [
+   "The app says exactly what",
+   "burns, and what comes back."
+  ]
+ },
+ {
+  "fromMs": 76140,
+  "toMs": 77650,
+  "lines": [
+   "One signature."
+  ]
+ },
+ {
+  "fromMs": 77780,
+  "toMs": 80670,
+  "lines": [
+   "The app burns the dust,",
+   "then closes each account."
+  ]
+ },
+ {
+  "fromMs": 80940,
+  "toMs": 83290,
+  "lines": [
+   "Simulated first, then sent."
+  ]
+ },
+ {
+  "fromMs": 84100,
+  "toMs": 87670,
+  "lines": [
+   "The rent is back, with a",
+   "receipt and an explorer link."
+  ]
+ },
+ {
+  "fromMs": 90360,
+  "toMs": 93110,
+  "lines": [
+   "On your own wallet, sign the toe tag."
+  ]
+ },
+ {
+  "fromMs": 93120,
+  "toMs": 95850,
+  "lines": [
+   "It's free: a message, not a transaction."
+  ]
+ },
+ {
+  "fromMs": 97040,
+  "toMs": 99790,
+  "lines": [
+   "And when a sale would",
+   "lose too much, it refuses."
+  ]
+ },
+ {
+  "fromMs": 100120,
+  "toMs": 103700,
+  "lines": [
+   "This live mainnet quote would lose 9.9%."
+  ]
+ },
+ {
+  "fromMs": 103700,
+  "toMs": 106450,
+  "lines": [
+   "Refused, before anything is signed."
+  ]
+ },
+ {
+  "fromMs": 107460,
+  "toMs": 112310,
+  "lines": [
+   "The app never burns or sells",
+   "SKR, or Seeker Genesis Tokens."
+  ]
+ },
+ {
+  "fromMs": 113560,
+  "toMs": 114790,
+  "lines": [
+   "The phone signs."
+  ]
+ },
+ {
+  "fromMs": 115400,
+  "toMs": 119770,
+  "lines": [
+   "Our backend holds the CoinGecko",
+   "key and calls five onchain endpoints."
+  ]
+ },
+ {
+  "fromMs": 120180,
+  "toMs": 123030,
+  "lines": [
+   "Jupiter routes the sale,",
+   "Solana settles it."
+  ]
+ },
+ {
+  "fromMs": 123334,
+  "toMs": 124584,
+  "lines": [
+   "41 tokens."
+  ]
+ },
+ {
+  "fromMs": 124794,
+  "toMs": 125944,
+  "lines": [
+   "6 at a loss."
+  ]
+ },
+ {
+  "fromMs": 125954,
+  "toMs": 127184,
+  "lines": [
+   "1 worth selling."
+  ]
+ },
+ {
+  "fromMs": 127374,
+  "toMs": 128664,
+  "lines": [
+   "17 dead."
+  ]
+ },
+ {
+  "fromMs": 129893,
+  "toMs": 131153,
+  "lines": [
+   "Know what it cost you."
+  ]
+ },
+ {
+  "fromMs": 131153,
+  "toMs": 133583,
+  "lines": [
+   "Then let it go."
+  ]
+ },
+ {
+  "fromMs": 134533,
+  "toMs": 135503,
+  "lines": [
+   "Bag Autopsy."
+  ]
+ },
+ {
+  "fromMs": 135693,
+  "toMs": 138903,
+  "lines": [
+   "Install the APK and open",
+   "the demo, no wallet needed."
+  ]
+ }
+]

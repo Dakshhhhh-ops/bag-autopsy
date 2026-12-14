@@ -19,13 +19,14 @@ const BODY: Record<string, React.FC<{ dur: number }>> = {
   S00, S01, S02, S05,
   S03: ({ dur }) => <Product id="S03" dur={dur} />,
   S04: ({ dur }) => <Product id="S04" dur={dur} />,
+  S04B: ({ dur }) => <Product id="S04B" dur={dur} />,
   S06: ({ dur }) => <Cabinet durationInFrames={dur} cueFrames={["phone", "backend", "five", "Jupiter", "Solana"].map((w) => word("n06a", w))} />,
-  S07: ({ dur }) => <Recap durationInFrames={dur} cueFrames={[...([["Forty-one", 0], ["Eighteen", 0], ["seventeen", 0], ["Two", 0], ["One", 0], ["Seventeen", 1]] as [string, number][]).map(([w, n]) => word("n07a", w, n, -0.5)), cueEnd("n07a", 0.2)]} />,
+  S07: ({ dur }) => <Recap durationInFrames={dur} cueFrames={[...["41", "6", "1", "17"].map((w) => word("n07a", w, 0, -0.3)), cueEnd("n07a", 0.2)]} />,
   S08: ({ dur }) => <EndCard durationInFrames={dur} />, // its default cues: up as the lamp pass lands
 };
 
 // a slow camera drift on the flat scenes so no stretch reads as a frozen frame (S00/S01 keep the exact match cut)
-const DRIFT = ["S02", "S03", "S04", "S05"];
+const DRIFT = ["S01", "S02", "S03", "S04", "S04B", "S05"]; // v3: S01 drifts too (frame 0 is identity, the match cut holds)
 const Drift: React.FC<{ dur: number; children: React.ReactNode }> = ({ dur, children }) => {
   const f = useCurrentFrame();
   const k = f / Math.max(1, dur);
