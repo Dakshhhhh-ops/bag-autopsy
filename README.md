@@ -1,19 +1,22 @@
 # Bag Autopsy
 
-An Android app for Solana Seeker that shows what each memecoin and airdrop in your wallet cost you against what it is worth now, then lets you sell the losers or burn the dead ones and get the rent back.
-Other cleaners judge a token by its value today. Bag Autopsy also knows what you paid: per-bag cost basis from CoinGecko wallet PnL, airdrops valued at the minute they landed, and a check that the pool can actually take your exit before it suggests SELL.
+The post-mortem for your Solana bags, on your phone. For every memecoin and airdrop in your wallet it shows what you paid (CoinGecko wallet PnL), what it was worth the day it landed (pool OHLCV at that minute), and what the pool will really pay you now (CoinGecko pool reserve, not the paper price).
+
+**On a real mainnet wallet: 6 bags are down $32,610 and only one, W, is marked to sell. NOAH, MOSHI, PERRY and Bidenomics sit in pools so thin that selling would cost 3-99% of what is left; JUP is a major, so it stays KEEP. 17 dead accounts hold about 0.0341 SOL of rent.**
+
+Then act on it: sell what can be sold through Jupiter (to USDC or SKR), and burn and close the dead accounts for their rent. Every step is signed in your own wallet over Mobile Wallet Adapter (Seed Vault on Seeker). Not tax or financial advice.
 
 **[Download APK (v1.0.7)](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.7/bag-autopsy-v1.0.7.apk)** · [Release notes](https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.7) · **[Watch the demo](<!-- TODO VIDEO_URL -->)** · [Website](https://dakshhhhh-ops.github.io/bag-autopsy)
 
-<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="Further down the same report: empty accounts marked BURN, and W marked SELL, worth $465.97, down $9,190"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
+<img src="docs/img/02-demo-report.png" width="200" alt="Demo report for a real mainnet wallet: -$32,421 net, 6 bags at a loss: -$32,610 · 3 in profit; 2 airdrops were worth $0.19 the day they landed, now $0.70; get back about 0.0341 SOL from 17 dead accounts"> <img src="docs/img/03-xray.png" width="200" alt="Further down the same report: empty accounts marked BURN, and W marked SELL, the one bag at a loss whose pool can take the exit: worth $465.97, down $9,190"> <img src="docs/img/06-burn-confirm.png" width="200" alt="Burn and close confirm dialog for 2 devnet test accounts: each mint, 2 x 0.000754 SOL = 0.00151 SOL rent back, cannot be undone"> <img src="docs/img/08-receipts.png" width="200" alt="Receipts screen: SOL recovered total, Export CSV, and a Solscan link per transaction">
 
 ## Try it in 60 seconds
 
 1. Download the APK above and install it (allow installs from unknown sources when Android asks). About 83 MB, runs on arm64 phones and x86_64 emulators.
-2. Tap **Open demo autopsy**. No wallet needed. It shows a real mainnet wallet captured 11 Dec 2026 21:27 UTC, read-only. That is 12 Dec 02:57 in India, so a phone set to IST shows "Dec 12" in the banner; it is the same snapshot.
+2. Tap **Open demo autopsy**. Opens instantly from a snapshot in the APK, no wallet needed. It is a real mainnet wallet captured 11 Dec 2026 21:27 UTC (12 Dec in IST, so the banner may say "Dec 12"), read-only.
 3. Or set **Network** to **Mainnet**, tap **Connect wallet** and then **Autopsy my wallet** (Seed Vault on Seeker, any MWA wallet elsewhere).
 
-The backend runs on Render's free tier and can take about 50 s to wake up. While it does, the demo opens from a snapshot bundled in the APK.
+The backend runs on Render's free tier and can take about 50 s to wake up for a live report. The demo does not wait for it.
 
 ### Test the burn flow on devnet (no real funds)
 
@@ -21,9 +24,21 @@ The app opens on devnet. Install Fake Wallet ([releases](https://github.com/sola
 
 To look at any wallet read-only on live data, switch to **Mainnet** and paste its address into **X-ray any address**.
 
+## Why not a wallet cleaner?
+
+Good Seeker apps already tell you what to do with each token. [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox) gives every token that lands a sell, burn or leave verdict. [Haul](https://github.com/sieralabs/haul) compares the market mark, pool reserve and a Jupiter quote and says keep, sell or burn. [TailSweep](https://github.com/31nokalos/tailsweep) grades every token and burns and closes in one approval. [Exit Plan](https://github.com/emilhuseyn/exit-plan) shows paper value against what a full exit pays.
+They judge a token by its value today. Bag Autopsy measures it against what you paid, and shows which losses cannot be exited at all:
+
+- **Cost per bag.** CoinGecko wallet PnL average buy price for tokens you bought. Tokens with no known cost are marked unknown, not guessed.
+- **Airdrop value at receipt.** The pool price at the minute each airdrop landed, so "free" tokens get a real starting value.
+- **Exit check.** Value now is what selling the whole bag into the pool would return, and SELL is only suggested when the pool can take it.
+- **Guards before signing.** Every transaction is simulated; sells may only call an allowlist of programs, stop above 5% price impact and re-quote if you wait over 30 s; a burn takes at most 32 accounts; missing data gives REVIEW, never BURN. A live mainnet sell quote at 9.9% impact was refused by this guard on 14 Dec 2026 ([`video/proof/refusal.json`](video/proof/refusal.json)).
+
 ## How CoinGecko API is used
 
 Each number and verdict in a report comes from these CoinGecko onchain endpoints (`backend/app/coingecko.py`). The app calls a small FastAPI backend, so the key never ships in the APK.
+
+Each headline number names the endpoint behind it.
 
 | Endpoint | What it feeds | Why it matters |
 |---|---|---|
@@ -37,6 +52,7 @@ What that produced on the demo report, a snapshot of public wallet F2vLK…FVvm 
 
 - 41 rows shown. 35 have a cost answer from CoinGecko: 16 bought (wallet PnL average buy price), 2 airdrops priced at receipt and 17 where PnL shows no buy. 6 are marked unknown, not guessed.
 - 1 row is marked to sell: W, bought for $9,656, worth $466 now, in a pool that can take it (~0.2% impact). The demo is read-only; nothing was sold.
+- Of 6 bags at a loss, 1 is marked to sell. 4 sit in pools so thin that selling would cost 3-99% of what is left, so the app marks them for review instead of offering a sell it cannot back. The sixth, JUP, is a major and stays KEEP.
 - The 2 airdrops were worth $0.19 the day they landed and $0.70 at capture.
 - 17 rows are marked to burn, with about 0.0341 SOL of rent to reclaim.
 - Net across rows with a known cost: -$32,421 (6 bags at a loss, -$32,610; 3 in profit).
@@ -52,22 +68,13 @@ A token becomes BURN only on a positive dead signal (indexed by CoinGecko, pool 
 - Sell: Jupiter swap to USDC or SKR, stopped if price impact is over 5%, checked instruction by instruction and simulated before the wallet sees it.
 - SKR is never burned or sold. Seeker Genesis Tokens are detected on chain and skipped; a wallet holding one gets a **Seeker verified** badge.
 
-## What is different from other Seeker cleaners
-
-Good Seeker apps already sort tokens into sell, keep and burn and return the rent: [Airdrop Inbox](https://github.com/cyberhooman/airdrop-inbox), [Haul](https://github.com/sieralabs/haul) and [TailSweep](https://github.com/31nokalos/tailsweep), and Exit Plan shows what a full exit would pay. They judge a token by its value today. Bag Autopsy adds:
-
-- **Cost per bag.** CoinGecko wallet PnL average buy price for tokens you bought. Tokens with no known cost are marked unknown, not guessed.
-- **Airdrop value at receipt.** The pool price at the minute each airdrop landed, so "free" tokens get a real starting value.
-- **Exit check.** Value now is what selling the whole bag into the pool would return, and SELL is only suggested when the pool can take it.
-- **Guards before signing.** Every transaction is simulated; sells may only call an allowlist of programs, stop above 5% price impact and re-quote if you wait over 30 s; a burn takes at most 32 accounts; missing data gives REVIEW, never BURN. A live mainnet sell quote at 9.9% impact was refused by this guard on 14 Dec 2026 ([`video/proof/refusal.json`](video/proof/refusal.json)).
-
 ## Setup
 
 Both halves ship a `.env.example` with no real values: [`backend/.env.example`](backend/.env.example) and [`app/.env.example`](app/.env.example). All variables are listed under "Environment variables" below.
 
 Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --port 8000` (export `CG_API_KEY`; the backend does not read `.env` itself).
 App: `cd app && npm install && npx expo start --dev-client` (set `EXPO_PUBLIC_API_URL`; MWA needs a dev build, not Expo Go). Release APK: `eas build -p android --profile preview`.
-Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 226 passed; `cd app && npx jest` gives 200 passed in 23 suites (both run 14 Dec 2026 on v1.0.7).
+Tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest -q` gives 243 passed; `cd app && npx jest` gives 221 passed in 25 suites (both run 14 Dec 2026 on the main branch).
 Built for the Long Tail hackathon, which opened 1 December 2026 (first commit 9 Dec 2026; template scaffold commit 91fb6ba).
 
 <details><summary>More screenshots</summary>

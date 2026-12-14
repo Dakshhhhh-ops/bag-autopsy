@@ -22,11 +22,11 @@ Bag Autopsy
 
 ## One-line pitch
 
-A Seeker app that shows what each Solana memecoin and airdrop cost you against what it is worth now, then sells the losers to USDC or SKR or burns the dead ones for their rent.
+Bag Autopsy shows what your Solana bags cost you, how much of the loss the pools will actually pay back, and burns the dead ones for their rent, signed in your own wallet (Seed Vault on Seeker).
 
 ## What role does CoinGecko API play?
 
-Every number and verdict comes from CoinGecko onchain data. Wallet PnL gives the average buy price for tokens the wallet bought. For tokens it never bought, wallet transfers find when they landed and pool OHLCV prices them at that minute, so each airdrop gets a value at receipt. `tokens/multi` with `top_pools` gives price, pool reserve and 24 h volume: the exit value and market health. Token info adds rug signals. Real mainnet wallet snapshot (11 Dec 2026 21:27 UTC): 41 rows; 18 costs found (16 bought, priced from wallet PnL; 2 airdrops priced at receipt), 17 never bought; 1 to sell, 17 to burn, about 0.0341 SOL rent to reclaim, -$32,421 net. Nothing was sold or burned on mainnet.
+CoinGecko data is the autopsy: wallet PnL says what you paid, transfers plus pool OHLCV say what each airdrop was worth when it landed, and tokens/multi pool reserves say how much of that you can still get out. For tokens the wallet never bought, transfers find when they landed and OHLCV prices them at that minute. `tokens/multi` with `top_pools` gives price, reserve and 24 h volume: the exit value and market health. Token info adds rug signals. Real mainnet wallet snapshot (11 Dec 2026 21:27 UTC): 6 bags at a loss, 1 marked to sell, 17 dead accounts, about 0.0341 SOL rent. Nothing was sold or burned on mainnet.
 
 ## How does your app use Solana (MWA or Seeker Connect)?
 

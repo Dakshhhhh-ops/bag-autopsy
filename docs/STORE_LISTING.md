@@ -8,8 +8,8 @@ Final copy for the Publisher Portal, for the v1.0.7 APK (`version` 1.0.7, `versi
 | Field | Stated limit | Ours |
 |---|---|---|
 | App name | max 25 characters | 11 |
-| Short description | max 50 characters | 43 |
-| Long description | no limit stated ("concise overview") | about 1,050 |
+| Short description | max 50 characters | 46 |
+| Long description | no limit stated ("concise overview") | about 1,370 |
 | What's New | no limit stated | about 480 |
 | Category | not in the docs; the portal or review places the app "under an appropriate category" | see below |
 | Keywords | not in the docs | see below, use only if the portal asks |
@@ -20,11 +20,13 @@ Bag Autopsy
 
 ## Short description
 
-Sell or burn dead bags. Get your rent back.
+What your bags cost, and what you can get back
 
 ## Long description
 
-Bag Autopsy reads the tokens in your Solana wallet and shows what each one is worth now and, where it can be found, what it cost you. Prices and pool liquidity come from the CoinGecko API, and value now is what selling the whole bag into the token's pool would return, so you see what you could actually sell for.
+Bag Autopsy is the post-mortem for your Solana bags. It reads every token in your wallet and shows what you paid for it, what each airdrop was worth the day it landed, and what the token's pool will actually pay you if you sell now. Many losses are stuck in pools too thin to sell into. Bag Autopsy shows which ones, so you sell what can be sold and burn and close the dead ones to get their rent back.
+
+Prices and pool liquidity come from the CoinGecko API. Value now is what selling the whole bag into the token's pool would return, not the paper price.
 
 Each token gets a verdict:
 - SELL: there is a real market and you are at a loss. Sell it to USDC or SKR through Jupiter.

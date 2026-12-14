@@ -10,9 +10,11 @@ Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github
 
 **1/5**
 
-> Bag Autopsy: a Seeker app that shows what each memecoin and airdrop in your wallet cost you, next to what it's worth now.
+> 6 bags down $32,610. Four of those pools are too thin to let me out.
 >
-> Then it sells the losers to USDC or SKR, or burns the dead ones and gives you the rent back.
+> Bag Autopsy, a Seeker app: what each bag cost you, and what its pool will really pay now.
+>
+> Then sell the ones that can be sold, or burn the dead ones for their rent.
 >
 > Demo: {TODO video link}
 
