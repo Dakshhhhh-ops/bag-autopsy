@@ -1,3 +1,5 @@
+Posted 15 Dec 2026 (short version + "How it works" reply): https://x.com/not_dakshh/status/2132883226863767906
+
 # X posts: drafts
 
 Drafts only. The thread that announces the demo film is in `video/publish/X_THREAD.md`; the posts below are the longer launch thread and standalone posts. Daksh posts them from his own account. Keep each post under 280 characters, attach a real screenshot or screen recording, and only post what works in the release build at the time.

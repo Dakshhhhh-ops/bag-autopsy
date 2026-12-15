@@ -16,6 +16,10 @@ Release page: https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.9
 
 https://youtu.be/8xgl-fQGkoM
 
+## Tweet link
+
+https://x.com/not_dakshh/status/2132883226863767906
+
 ## Project name
 
 Bag Autopsy
