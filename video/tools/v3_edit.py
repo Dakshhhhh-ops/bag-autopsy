@@ -48,15 +48,18 @@ rm["n04d@Simulated"]["cap"] = [86.6, 90.05]  # send sheet to 90.1, blank after
 TITLE = [0, 150, 1080, 145]                  # "Fake Wallet app" bar
 s4["masks"] = [m for m in s4["masks"] if m.get("tag") != "v3"] + [
     {"cap": [15.4, 23.0], "box": TITLE, "blur": 22, "tag": "v3"},
-    {"cap": [15.4, 23.0], "box": [0, 815, 1080, 200], "blur": 22, "tag": "v3"},  # Status / Scope rows
+    {"cap": [15.4, 23.0], "box": [0, 825, 1080, 200], "fill": "#FFFFFF", "tag": "v3"},  # Status / Scope rows (v4: fill, blur stayed legible)
     {"cap": [77.0, 93.4], "box": TITLE, "blur": 22, "tag": "v3"},
-    {"cap": [77.0, 85.0], "box": [0, 505, 1080, 100], "blur": 22, "tag": "v3"},  # "Account: fakewallet account 0"
+    {"cap": [77.0, 85.0], "box": [0, 515, 1080, 100], "fill": "#FFFFFF", "tag": "v3"},  # "Account: fakewallet account 0"
 ]
 sb = S["S04B"]
 sb["masks"] = [m for m in sb["masks"] if m.get("tag") != "v3"] + [
     {"slide": "stills/23-fw-signmsg.png", "box": TITLE, "blur": 22, "tag": "v3"},
-    {"slide": "stills/23-fw-signmsg.png", "box": [0, 505, 1080, 100], "blur": 22, "tag": "v3"},
+    {"slide": "stills/23-fw-signmsg.png", "box": [0, 515, 1080, 100], "fill": "#FFFFFF", "tag": "v3"},
 ]
+rm["end:n04b+0.3"]["cap"] = [45.0, 46.8]    # v4: list already settled (the scroll ran under the spotlight)
+s4["provenance"] = ["Devnet · test wallet over MWA · no real funds · recorded on APK v1.0.6"]
+sb["provenance"] = ["Devnet · recorded on APK v1.0.8 · message signature, no transaction"]
 S["S06"]["hold"] = 0.0     # cut the static open-drawer hold before the shelf
 S["S07"]["leadIn"] = 0.1   # first tag drops sooner (empty shelf ~1 s incl. the lamp pass)
 S["S07"]["hold"] = 0.15    # tray ~1 s, then the end card

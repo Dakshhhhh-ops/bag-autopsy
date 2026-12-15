@@ -66,7 +66,7 @@ const Cabinet: React.FC<Props> = ({ durationInFrames: dur, cueFrames }) => {
         const showSub = isActive ? 1 - compact : i === 2 && active === 3 ? 1 - ramp(f, cues[3] + 12, 8) : 0; // the endpoint list stays readable past the next word
         const subIn = ramp(f, cues[i] + 6, 9) * showSub;
         return (
-          <div key={d.title} style={{ position: "absolute", left: ax, top: ay + (1 - inn) * 12, opacity: inn * (isActive || compact > 0 ? 1 : 0.62),
+          <div key={d.title} style={{ position: "absolute", left: ax, top: ay + (1 - inn) * 12, opacity: inn * (isActive || compact > 0 ? 1 : 0.62) * Math.min(1, Math.max(0, (ax - (d.list ? 300 : 150)) / 120)), // v4: fade a plate (half its width in) before the frame edge cuts it
             transform: `translate(-50%, -100%) scale(${lerp(1, 0.8, pb)})`, transformOrigin: "50% 100%" }}>
             <Plate n={i + 1} title={compact > 0.5 ? d.short : d.title} sub={d.sub} subIn={subIn} list={d.list} f={f} at={cues[i] + 10} lit={isActive ? 1 : 0} />
           </div>

@@ -1,0 +1,189 @@
+1
+00:00:00,000 --> 00:00:02,090
+Paid about $9,600.
+
+2
+00:00:02,520 --> 00:00:04,990
+Worth $466 now.
+
+3
+00:00:05,300 --> 00:00:08,350
+This is Bag Autopsy,
+on a real mainnet wallet.
+
+4
+00:00:08,380 --> 00:00:12,730
+It shows what every bag cost, and
+how much the pools will really pay back.
+
+5
+00:00:13,460 --> 00:00:16,390
+Six bags are down over $32,000.
+
+6
+00:00:16,700 --> 00:00:18,770
+Only one is worth selling.
+
+7
+00:00:19,880 --> 00:00:24,530
+NOAH and MOSHI sit in pools so thin that
+selling would eat almost everything left.
+
+8
+00:00:25,180 --> 00:00:27,830
+Every cost comes from CoinGecko.
+
+9
+00:00:28,140 --> 00:00:30,750
+Wallet PnL gives the average buy price.
+
+10
+00:00:31,580 --> 00:00:36,340
+For tokens it never bought, transfers show
+when they landed, and pool candles price
+
+11
+00:00:36,340 --> 00:00:37,750
+them at that time.
+
+12
+00:00:38,540 --> 00:00:40,090
+Then the exit check.
+
+13
+00:00:40,400 --> 00:00:43,040
+Pool depth decides if a
+loser can still be sold.
+
+14
+00:00:43,040 --> 00:00:45,020
+W can, for well under 1%.
+
+15
+00:00:45,020 --> 00:00:48,830
+Verdict: sell, to USDC or SKR.
+
+16
+00:00:49,260 --> 00:00:51,350
+Seventeen accounts are dead.
+
+17
+00:00:51,580 --> 00:00:55,410
+Closing them gives back about 0.034 SOL.
+
+18
+00:00:56,880 --> 00:01:00,150
+Now the part that moves money, on devnet.
+
+19
+00:01:01,020 --> 00:01:02,940
+Connect through Mobile Wallet Adapter.
+
+20
+00:01:02,940 --> 00:01:04,690
+Here, a test wallet.
+
+21
+00:01:04,860 --> 00:01:07,970
+On a Seeker, this request
+would go to the Seed Vault.
+
+22
+00:01:10,060 --> 00:01:11,590
+Pick the dead bags.
+
+23
+00:01:11,620 --> 00:01:14,870
+The app says exactly what
+burns, and what comes back.
+
+24
+00:01:16,140 --> 00:01:17,650
+One signature.
+
+25
+00:01:17,780 --> 00:01:20,670
+The app burns the dust,
+then closes each account.
+
+26
+00:01:20,940 --> 00:01:23,290
+Simulated first, then sent.
+
+27
+00:01:24,100 --> 00:01:27,670
+The rent is back, with a
+receipt and an explorer link.
+
+28
+00:01:30,360 --> 00:01:33,110
+On your own wallet, sign the toe tag.
+
+29
+00:01:33,120 --> 00:01:35,850
+It's free: a message, not a transaction.
+
+30
+00:01:37,040 --> 00:01:39,790
+And when a sale would
+lose too much, it refuses.
+
+31
+00:01:40,120 --> 00:01:43,700
+This live mainnet quote would lose 9.9%.
+
+32
+00:01:43,700 --> 00:01:46,450
+Refused, before anything is signed.
+
+33
+00:01:47,460 --> 00:01:52,310
+The app never burns or sells
+SKR, or Seeker Genesis Tokens.
+
+34
+00:01:53,560 --> 00:01:54,790
+The phone signs.
+
+35
+00:01:55,400 --> 00:01:59,770
+Our backend holds the CoinGecko
+key and calls five onchain endpoints.
+
+36
+00:02:00,180 --> 00:02:03,030
+Jupiter routes the sale,
+Solana settles it.
+
+37
+00:02:03,334 --> 00:02:04,584
+41 tokens.
+
+38
+00:02:04,794 --> 00:02:05,944
+6 at a loss.
+
+39
+00:02:05,954 --> 00:02:07,184
+1 worth selling.
+
+40
+00:02:07,374 --> 00:02:08,664
+17 dead.
+
+41
+00:02:09,893 --> 00:02:11,153
+Know what it cost you.
+
+42
+00:02:11,153 --> 00:02:13,583
+Then let it go.
+
+43
+00:02:14,533 --> 00:02:15,503
+Bag Autopsy.
+
+44
+00:02:15,693 --> 00:02:18,903
+Install the APK and open
+the demo, no wallet needed.

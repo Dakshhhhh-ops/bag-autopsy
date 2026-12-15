@@ -46,7 +46,7 @@ Data provided by CoinGecko API: https://www.coingecko.com/en/api
 
 ## Chapters
 
-Already filled in the description above, from the final v3 render (2:21.4): S00 0:00, S01 0:05.1 merged into the cold open, S02 0:13.1, S03 0:25.1, S04 0:56.2 with the toe-tag beat at 1:30.2 merged in, S05 1:36.7, S06 1:53.1, S07 2:03.1, end card at 2:13.9 merged into the recap. v3 cut ~1 s of holds only after 1:53, so every chapter start before the recap is unchanged.
+Already filled in the description above, from the final v4 render (2:21.4, same timings as v3): S00 0:00, S01 0:05.1 merged into the cold open, S02 0:13.1, S03 0:25.1, S04 0:56.2 with the toe-tag beat at 1:30.2 merged in, S05 1:36.7, S06 1:53.1, S07 2:03.1, end card at 2:13.9 merged into the recap. v3 cut ~1 s of holds only after 1:53, so every chapter start before the recap is unchanged.
 
 ## Tags
 
@@ -58,6 +58,6 @@ Bag Autopsy, Solana, Solana Seeker, Solana Mobile, Seeker app, Mobile Wallet Ada
 
 - Visibility: Public preferred so judges can find it; Unlisted also meets the rule ("viewable with the link").
 - Audience: Not made for kids.
-- Upload `video/bag-autopsy-demo-v3.mp4`. The captions are burned into the picture, so do not add `video/bag-autopsy-demo-v3.srt` as a YouTube caption track (viewers would see them twice). Keep the SRT only as a file, e.g. to share the transcript.
+- Upload `video/bag-autopsy-demo-v4.mp4`. The captions are burned into the picture, so do not add `video/bag-autopsy-demo-v4.srt` as a YouTube caption track (viewers would see them twice). Keep the SRT only as a file, e.g. to share the transcript.
 - Thumbnail: `video/publish/thumbnail.jpg` (1280x720).
 - After a few minutes, check Content > Restrictions says None.

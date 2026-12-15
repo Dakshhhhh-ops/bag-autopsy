@@ -360,7 +360,7 @@
       "duration": 34.0,
       "min": 34,
       "provenance": [
-        "Devnet · test wallet over MWA · no real funds · APK v1.0.6"
+        "Devnet · test wallet over MWA · no real funds · recorded on APK v1.0.6"
       ],
       "callouts": [
         {
@@ -499,8 +499,8 @@
         },
         {
           "cap": [
-            41.8,
-            45.2
+            45.0,
+            46.8
           ],
           "at": "end:n04b+0.3"
         },
@@ -673,12 +673,12 @@
           ],
           "box": [
             0,
-            815,
+            825,
             1080,
             200
           ],
-          "blur": 22,
-          "tag": "v3"
+          "tag": "v3",
+          "fill": "#FFFFFF"
         },
         {
           "cap": [
@@ -701,12 +701,12 @@
           ],
           "box": [
             0,
-            505,
+            515,
             1080,
             100
           ],
-          "blur": 22,
-          "tag": "v3"
+          "tag": "v3",
+          "fill": "#FFFFFF"
         }
       ],
       "rest": 1.4
@@ -718,7 +718,7 @@
       "min": 6,
       "hold": 0.6,
       "provenance": [
-        "Devnet · v1.0.8 · message signature, no transaction"
+        "Devnet · recorded on APK v1.0.8 · message signature, no transaction"
       ],
       "_stills": "qa/v108 emulator screenshots 08/09/10 (APK v1.0.8)",
       "slides": [
@@ -763,12 +763,12 @@
           "slide": "stills/23-fw-signmsg.png",
           "box": [
             0,
-            505,
+            515,
             1080,
             100
           ],
-          "blur": 22,
-          "tag": "v3"
+          "tag": "v3",
+          "fill": "#FFFFFF"
         }
       ],
       "callouts": [

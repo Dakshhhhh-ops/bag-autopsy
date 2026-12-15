@@ -64,6 +64,8 @@ export const Product: React.FC<{ id: string; dur: number }> = ({ id, dur }) => {
   const fx = fx0 && { ...fx0, rect: { x: fx0.tx + fx0.s * (REST_AX + bk * (fx0.rect.x - fx0.tx) / fx0.s - bk * REST_AX),
     y: fx0.ty + fx0.s * (REST_AY + bk * (fx0.rect.y - fx0.ty) / fx0.s - bk * REST_AY), w: fx0.rect.w * bk, h: fx0.rect.h * bk } };
   const side = c && f < c.end + 6 ? Math.min(ramp(f, c.f, 10), 1 - ramp(f, c.end - 2, 6)) : 0;
+  // v4: the "sped up" chip sits under the provenance strip; drop the side column below it while both show
+  const chipUp = speedAt(id, f) > 1.04 && (!d.provenanceHold || f < d.provenanceHold * 30 + 15);
   const tapF = c?.tap ? at(c.tap[2]) : -1;
   const tapK = c?.tap ? (f - tapF) / 14 : -1;
   const ring = 160 + 215 * tapK;
@@ -92,7 +94,7 @@ export const Product: React.FC<{ id: string; dur: number }> = ({ id, dur }) => {
       <Provenance items={d.provenance} speed={speedAt(id, f)} f={f} x={SIDE.x} top={40} w={SIDE.w}
         itemsO={d.provenanceHold ? 1 - ramp(f, d.provenanceHold * 30, 15, lin) : 1} />
       {c && side > 0 && (
-        <div style={{ position: "absolute", left: fx ? SIDE.x : COL.x, top: fx ? 210 : 300, width: fx ? SIDE.w : COL.w, opacity: side, translate: `0 ${(1 - side) * 12}px` }}>
+        <div style={{ position: "absolute", left: fx ? SIDE.x : COL.x, top: fx ? (chipUp ? 262 : 210) : 300, width: fx ? SIDE.w : COL.w, opacity: side, translate: `0 ${(1 - side) * 12}px` }}>
           <div style={{ display: "inline-block", background: "rgba(0,0,0,0.72)", borderRadius: 12, padding: "10px 20px" }}>
             <Kicker color={T.lamp} style={{ fontSize: 30, whiteSpace: "nowrap" }}>{c.title}</Kicker>
           </div>
