@@ -14,7 +14,7 @@ Release page: https://github.com/Dakshhhhh-ops/bag-autopsy/releases/tag/v1.0.9
 
 ## Demo video
 
-{TODO video link} (see `video/publish/FORM_SNIPPET.md` for every place the link goes)
+https://youtu.be/8xgl-fQGkoM
 
 ## Project name
 

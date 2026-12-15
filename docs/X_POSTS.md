@@ -16,7 +16,7 @@ Links: repo https://github.com/Dakshhhhh-ops/bag-autopsy, release https://github
 >
 > Then sell the ones that can be sold, or burn the dead ones for their rent.
 >
-> Demo: {TODO video link}
+> Demo: https://youtu.be/8xgl-fQGkoM
 
 Attach: the demo video.
 
@@ -79,7 +79,7 @@ Attach: an airdrop row.
 >
 > Bag Autopsy finds the dead ones, burns and closes them in one Mobile Wallet Adapter approval, and keeps a Solscan receipt.
 >
-> @solanamobile {TODO video link}
+> @solanamobile https://youtu.be/8xgl-fQGkoM
 
 Attach: the result card showing SOL back.
 

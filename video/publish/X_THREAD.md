@@ -7,7 +7,7 @@ Replace `{VIDEO_URL}` before posting. Each post is under 280 characters (X count
 Bag Autopsy is a Seeker app that opens your Solana wallet token by token: what each bag cost you, what it is worth now, and what to do with the remains.
 
 Demo film for the Long Tail hackathon on @superteam:
-{VIDEO_URL}
+https://youtu.be/8xgl-fQGkoM
 
 ## Post 2
 

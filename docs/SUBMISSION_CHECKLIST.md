@@ -21,7 +21,7 @@ Plan to submit on 15 Dec IST evening, not at 05:00 on 16 Dec. The listing is mar
 
 - [x] Public GitHub repository: https://github.com/Dakshhhhh-ops/bag-autopsy
 - [x] Link to installable APK (a GitHub release works): https://github.com/Dakshhhhh-ops/bag-autopsy/releases/download/v1.0.9/bag-autopsy-v1.0.9.apk
-- [ ] Demo video link, up to 3 minutes, YouTube / Loom / X, viewable by anyone with the link, showing the wallet flow: {TODO}
+- [x] Demo video link, up to 3 minutes, YouTube / Loom / X, viewable by anyone with the link, showing the wallet flow: https://youtu.be/8xgl-fQGkoM
 - [x] Project name and one-line pitch (drafted in `SUBMISSION_FORM.md`)
 - [x] What role does CoinGecko API play in your project? (drafted)
 - [x] How does your app use Solana (Mobile Wallet Adapter or Seeker Connect)? (drafted)
@@ -60,7 +60,7 @@ Answers are in `docs/SUBMISSION_FORM.md` and match the root `README.md` (pitch l
 ## Demo video
 
 - [ ] 3:00 or shorter
-- [ ] Shows the wallet flow (connect + sign) on a Seeker, an Android device, or an emulator with Fake Wallet
+- [x] Shows the wallet flow (connect + sign) on a Seeker, an Android device, or an emulator with Fake Wallet
 - [ ] Link works in a logged-out browser window
 - [ ] Only real data. Numbers on screen come from a real wallet, real chain, real CoinGecko responses
 - [ ] No wallet or address shown that Daksh is not allowed to show
