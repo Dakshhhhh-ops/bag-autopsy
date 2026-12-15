@@ -34,7 +34,7 @@ Scaffolded from the Solana Mobile Expo template. Every signature goes through Mo
 
 ## Team X handles
 
-@PATHAKHARSH_1, @ayushagarwalhere
+@not_dakshh, @PATHAKHARSH_1, @ayushagarwalhere
 
 ## CoinGecko API feedback (optional)
 
