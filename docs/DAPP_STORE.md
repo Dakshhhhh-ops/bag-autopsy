@@ -30,7 +30,7 @@ Fund the publisher wallet with **0.05 SOL** for the first app plus release. Add 
 
 ## 1. Before you start (no SOL needed)
 
-- [ ] Pick a support email and a contact email. Replace both `{TODO email}` values in `dapp-store/config.yaml`. Also add the email to the Contact sections of `site/privacy.html` and `site/terms.html` (they only list GitHub issues today).
+- [x] Pick a support email and a contact email (contact dakshwadhwa2007@gmail.com, support 24bee040@nith.ac.in, 15 Dec 2026). Replace both `{TODO email}` values in `dapp-store/config.yaml`. Also add the email to the Contact sections of `site/privacy.html` and `site/terms.html` (they only list GitHub issues today).
 - [x] Open these in a private window; all three must load (checked 200 on 12 Dec and again on 14 Dec):
   - https://dakshhhhh-ops.github.io/bag-autopsy/
   - https://dakshhhhh-ops.github.io/bag-autopsy/privacy.html
@@ -100,6 +100,6 @@ The policy does not name crypto, swaps or burns. The points that apply:
 | Use third-party services within their terms | Jupiter `lite-api.jup.ag` and the CoinGecko API (key on the server). The CoinGecko Analyst key ends 31 Dec 2026; after that cost basis shows unknown. Check the attribution still matches CoinGecko's terms for whatever plan is in use then. |
 
 Fixes before submitting:
-- [ ] Add the support email to the Contact sections of `site/privacy.html` and `site/terms.html` (not done: no email chosen yet).
+- [x] Add the support email to the Contact sections of `site/privacy.html` and `site/terms.html` (15 Dec 2026).
 - [x] Don't use "about 0.002 SOL per account" in store text (`docs/STORE_LISTING.md` and `config.yaml` now say "the rent SOL the account holds"). The app reads the real lamports from chain and the devnet capture shows 0.00075 SOL per account.
 - [ ] Home screen says "Get your SOL back." It means the rent in closed accounts; the subline and the burn dialog say "rent". Fine as is, but keep store text to "rent back".

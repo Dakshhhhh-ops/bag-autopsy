@@ -12,8 +12,8 @@
 publisher:
   name: Daksh Wadhwa
   website: https://dakshhhhh-ops.github.io/bag-autopsy/
-  email: "{TODO email}"          # contact email, required by the portal
-  support_email: "{TODO email}"  # support email for users, required by the portal
+  email: "dakshwadhwa2007@gmail.com"  # contact email, required by the portal
+  support_email: "24bee040@nith.ac.in"  # support email for users, required by the portal
 
 app:
   name: Bag Autopsy                          # 11 of 25 characters
